@@ -137,6 +137,14 @@ Common issue label combinations:
 - `blocked-by-spec`
   Use alone or with minimal context labels when code work should wait.
 
+## Quick Issue Searches
+
+Open-issue searches for common label combinations (pull requests excluded):
+
+- [Narrow AI-ready tasks (`ai-ready` + `well-scoped`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Aai-ready+label%3Awell-scoped) — bounded tasks with a clear entry point.
+- [Fixture-backed test tasks (`tests-needed` + `fixture-backed`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Atests-needed+label%3Afixture-backed) — validation and regression work backed by checked-in fixtures.
+- [Tasks waiting on a spec decision (`blocked-by-spec`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Ablocked-by-spec) — implementation paused until a normative rule or design decision is settled.
+
 ## Practical Rule
 
 If you are unsure:
