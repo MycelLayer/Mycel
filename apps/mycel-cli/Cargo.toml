@@ -21,7 +21,7 @@ thiserror = "2.0"
 
 [dev-dependencies]
 assert_cmd = "2.2"
-base64 = "0.22"
+base64 = "0.23"
 insta = { version = "1.47", features = ["json", "redactions"] }
 predicates = "3.1"
 sha2 = "0.11"

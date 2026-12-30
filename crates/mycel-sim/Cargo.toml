@@ -10,7 +10,7 @@ rust-version.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 ed25519-dalek.workspace = true
 jiff = { version = "1.1", default-features = false, features = ["std"] }
 mycel-core = { path = "../mycel-core" }
