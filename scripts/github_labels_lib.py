@@ -65,6 +65,8 @@ def load_tracked_labels(labels_path: Path) -> list[dict[str, str]]:
             color = entry["color"]
         except KeyError as exc:
             raise LabelToolError(f"invalid labels file entry missing {exc.args[0]!r}") from exc
+        if not name.strip():
+            raise LabelToolError("invalid labels file entry: label name must not be blank")
         if re.fullmatch(r"[0-9A-Fa-f]{6}", color) is None:
             raise LabelToolError(
                 f"invalid color {color!r} for label {name!r}: expected six ASCII hexadecimal digits"
