@@ -61,22 +61,9 @@ Keep local progress under `.agent-local/agents/<agent_uid>/checklists/`. If `end
 - A different chat uses `takeover` on a stale scope and receives a new UID. Read the source mailbox before acting.
 - Resolve any scope overlap with a live owner first. If `origin/main` moves, fetch and rebase only your own commits.
 
-## Hybrid Rule
+## Issue first
 
-Use issue-first for:
-
-- multi-commit work
-- multi-file work
-- bot-ready tasks
-- anything that needs acceptance criteria or handoff
-
-Use chat-first for:
-
-- formatting-only follow-up
-- tiny assertion alignment
-- one-file typo or wording cleanup
-
-If a chat-first fix expands, convert it into issue-first mode.
+Review PRs, find or open an independent issue, verify the claim, then edit. Check [pool rules and exceptions](../AGENTS.md#issue-first-development). A local registry claim alone cannot reserve a GitHub issue.
 
 ## Milestone Batch Done
 

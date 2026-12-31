@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -60,15 +61,23 @@ def load_tracked_labels(labels_path: Path) -> list[dict[str, str]]:
     normalized: list[dict[str, str]] = []
     for entry in labels:
         try:
-            normalized.append(
-                {
-                    "name": entry["name"],
-                    "color": entry["color"].lower(),
-                    "description": entry.get("description", ""),
-                }
-            )
+            name = entry["name"]
+            color = entry["color"]
         except KeyError as exc:
             raise LabelToolError(f"invalid labels file entry missing {exc.args[0]!r}") from exc
+        if not name.strip():
+            raise LabelToolError("invalid labels file entry: label name must not be blank")
+        if re.fullmatch(r"[0-9A-Fa-f]{6}", color) is None:
+            raise LabelToolError(
+                f"invalid color {color!r} for label {name!r}: expected six ASCII hexadecimal digits"
+            )
+        normalized.append(
+            {
+                "name": name,
+                "color": color.lower(),
+                "description": entry.get("description", ""),
+            }
+        )
     return normalized
 
 

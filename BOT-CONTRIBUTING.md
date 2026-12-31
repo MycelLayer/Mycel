@@ -19,13 +19,19 @@ Use it together with:
 - [`scripts/check-labels.py`](./scripts/check-labels.py) to verify GitHub labels still match the tracked set
 - [`scripts/check-plan-refresh.py`](./scripts/check-plan-refresh.py) to check whether planning-surface refresh is due
 
+## External first contributions
+
+Independent contributors can start on `external-only` and `open-pool` issues. The first 24 hours after a shared issue opens are reserved for outside contributors. Leave `internal-only` to maintainers. Check assignees, comments and open PRs including drafts. Self-assign or leave a short claim with your scope if you cannot assign yourself. Respect the first claim, then submit a PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
+
+Maintainer agents follow [issue-first development](AGENTS.md#issue-first-development) before editing.
+
 ## Agent Onboarding
 
 Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) needs Git and Python 3.10+ for startup. Check the following sources as the task requires.
 
 1. Read [README.md](./README.md) for scope and current positioning.
-2. Read [ROADMAP.md](./ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
-3. Read [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
+2. Read [ROADMAP.md](./docs/project/ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
+3. Read [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
 4. Read [`.github/labels.yml`](./.github/labels.yml) and [docs/LABELS.md](./docs/LABELS.md) before creating or triaging bot-ready issues.
 5. Run [`scripts/sync-labels.py`](./scripts/sync-labels.py) only if GitHub labels need to be applied or refreshed.
 6. Run [`scripts/check-labels.py`](./scripts/check-labels.py) if you need to verify that the tracked labels still match GitHub.
@@ -71,7 +77,9 @@ The JSON output includes:
 - `highest_commit_distance`
 - `remaining_commits`
 - `checks[]`
-- `surfaces[]` with `doc`, `issue`, and `web` thresholds/status
+- `surfaces[]` with `doc`, `issue`, `web`, `pr` and `backlog` thresholds, commit counts and status
+- `pr_review` with [external PR candidates](docs/AGENT-ENVIRONMENT.md#pull-request-review) when checked
+- `backlog` with pool inventory, shortfalls and candidates when checked
 - `due_surfaces[]`
 - `error` when the script itself cannot complete
 
@@ -99,10 +107,10 @@ Avoid broad cleanup or style-only churn unless it directly supports active imple
 Before changing code, read in this order:
 
 1. [README.md](./README.md) for project scope
-2. [ROADMAP.md](./ROADMAP.md) for milestone order
-3. [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md) for closure targets
-4. [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) for normative behavior
-5. [RUST-WORKSPACE.md](./RUST-WORKSPACE.md) for crate layout
+2. [ROADMAP.md](./docs/project/ROADMAP.md) for milestone order
+3. [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for closure targets
+4. [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md) for normative behavior
+5. [RUST-WORKSPACE.md](./docs/development/RUST-WORKSPACE.md) for crate layout
 6. [fixtures/README.md](./fixtures/README.md) and [sim/README.md](./sim/README.md) for verification surfaces
 
 If a change touches accepted-head behavior or governance semantics, also read:

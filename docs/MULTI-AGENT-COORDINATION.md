@@ -19,8 +19,8 @@ Use it together with:
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)
 - [AGENT-HANDOFF.md](./AGENT-HANDOFF.md)
 - [BOT-CONTRIBUTING.md](../BOT-CONTRIBUTING.md)
-- [ROADMAP.md](../ROADMAP.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
 - [docs/PROGRESS.md](./PROGRESS.md)
 - [docs/LABELS.md](./LABELS.md)
 
@@ -44,7 +44,7 @@ If a task cannot stay mostly inside one issue boundary, split the task instead o
 
 All tracked chats use `agent`. Select `coding`, `doc` or `delivery` checks for the current task. An agent may update implementation, tests and documentation together. If documentation work expands into code, check the latest completed CI before editing code and use the corresponding local tests.
 
-Use `.agent-local/agents.json` to identify owners, compare scopes and avoid overlapping edits. Multiple agents may select the same task.
+Use `.agent-local/agents.json` to identify owners, compare scopes and avoid overlapping edits. Each issue has one active owner.
 
 ## Identity Model
 
@@ -70,52 +70,14 @@ Recommended startup tools:
 
 See the [agent checklist](ROLE-CHECKLISTS/README.md) for task checks and local copies.
 
-## Hybrid Issue Mode
-
-Do not force every coding action through a GitHub issue first.
-
-Use a hybrid mode:
-
-- issue-first for scoped feature work, bot-ready tasks, multi-commit work, or anything another agent may need to pick up
-- chat-first for tiny fixes such as formatting-only changes, one-line assertion updates, or other obviously local cleanup
-
-Recommended issue-first triggers:
-
-1. the task will likely take more than one commit
-2. the task touches more than one primary file
-3. the task is intended for handoff to another agent
-4. the task changes roadmap or checklist meaning
-5. the task is large enough to deserve acceptance criteria and verify commands
-
-Recommended chat-first exceptions:
-
-1. formatting-only follow-up after a failed CI run
-2. narrow test assertion alignment after a behavior-preserving refactor
-3. trivial doc wording or typo cleanup in one file
-
-If a chat-first fix grows beyond that boundary, convert it into issue-first mode before widening scope.
-
-Practical default:
-
-- if the work needs a claim, handoff, labels, or batching, use a GitHub issue
-- if the work is obviously one short local correction, it can stay issue-free
-
 ## Claiming Work
 
-1. Read the registry and check active scopes and file ownership.
-2. For tracked work, use the [shared bootstrap or returning-agent flow](../AGENTS.md). Confirm the UID, scope, task and mailbox.
-3. For issue-first work, check the current owner. Post a claim only when authorized.
-4. Narrow overlapping work before editing. Keep the registry up to date when scope changes.
+Follow [issue-first development](../AGENTS.md#issue-first-development). The GitHub issue records the cross-checkout claim. The registry tracks local coordination. Keep both scopes consistent.
 
-Recommended claim format:
-
-- `Claiming #5 for protocol/parser work in protocol.rs plus direct tests.`
-
-Recommended chat-first start note:
-
-- `Taking a local follow-up fix for the latest formatting failure in protocol.rs only.`
-
-Do not let two agents actively write the same issue unless the work is explicitly split into separate file regions.
+1. Inspect active scopes and file ownership, including work by other sessions using the same account.
+2. For tracked work, confirm the UID, scope, task and mailbox.
+3. Verify a single issue owner before editing. For shared logins distinguish sessions, for example `Claiming #5 for parser tests in tests/parser.rs (session <uid>).`
+4. Resolve overlaps before starting. When ownership changes, update the issue and local registry together.
 
 ## File-Boundary Ownership
 
@@ -228,7 +190,7 @@ Recommended maintainer check:
 
 1. compare the landed commits against the issue scope, not against intent alone
 2. re-run the batch verification commands if the result is unclear
-3. update `ROADMAP.md` and `IMPLEMENTATION-CHECKLIST.*` if the batch meaningfully changed milestone status
+3. update `docs/project/ROADMAP.md` and `docs/development/IMPLEMENTATION-CHECKLIST.*` if the batch meaningfully changed milestone status
 4. only then mark the batch complete in docs, issue tracking, or handoff notes
 
 ## Spec Ambiguity Rule

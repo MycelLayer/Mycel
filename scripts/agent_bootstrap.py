@@ -12,7 +12,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from agent_tasks import AGENT_ROLE, READABLE_ROLES, TASKS, accepts_continuation
+from agent_tasks import AGENT_ROLE, READABLE_ROLES, TASKS, accepts_continuation, internal_handoff
 from agent_bootstrap_ci import (
     lookup_latest_completed_ci as probe_latest_completed_ci,
     next_ci_action,
@@ -32,7 +32,7 @@ FAST_PATH_STEPS = [
     "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
 ]
 DEFERRED_READS_COMMON = [
-    "ROADMAP.md and other broad planning docs",
+    "docs/project/ROADMAP.md and other broad planning docs",
     "full registry dumps beyond confirming active peers and the claimed agent state",
     "broad markdown sweeps outside the task area",
 ]
@@ -138,9 +138,10 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def run_command(command: list[str]) -> str:
+def run_command(command: list[str], *, stdin: str | None = None) -> str:
     proc = subprocess.run(
         command,
+        input=stdin,
         cwd=ROOT_DIR,
         text=True,
         capture_output=True,
@@ -983,8 +984,12 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         begin_command = [sys.executable, str(WORK_CYCLE_SCRIPT), "begin", agent_uid, "--scope", args.scope]
         if args.phase_timings:
             begin_command.append("--phase-timings")
-        begin_output = timed_call(phase_timings, "workcycle_begin", run_command, begin_command)
+        if report is not None:
+            begin_command.extend(["--github-context", "-"])
+        begin_output = timed_call(phase_timings, "workcycle_begin", run_command, begin_command,
+                                  stdin=json.dumps(report) if report is not None else None)
         begin_fields = parse_key_value_lines(begin_output)
+        selection = json.loads(begin_fields["issue_selection"])
         before_work_line = find_timestamp_line(begin_output)
         registry = timed_call(phase_timings, "load_registry", load_registry)
         task = claim_payload["task"]
@@ -1029,6 +1034,9 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
             same_role_handoff=same_role_handoff,
         ):
             surfaced_same_role_handoff = None
+        if surfaced_same_role_handoff:
+            filtered = internal_handoff(surfaced_same_role_handoff.get("handoff"), selection["internal_issues"])
+            surfaced_same_role_handoff = dict(surfaced_same_role_handoff, handoff=filtered) if filtered else None
         next_actions = next_actions_for_task(task, latest_completed_ci, locale=preferred_locale)
         handoff_action = handoff_review_action(
             role,
@@ -1132,6 +1140,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         "last_touched_at": begin_fields.get("last_touched_at"),
         "before_work_line": before_work_line,
         "repo_status": repo_status,
+        **selection,
         "begin_output": begin_output.strip().splitlines(),
         "startup_mode": "fresh-chat-fast-path",
         "fast_path_steps": fast_path_steps_for_task(task),
@@ -1308,6 +1317,8 @@ def main() -> int:
     if args.json:
         print(json.dumps(result, indent=2))
     elif args.coordinated:
+        from agent_environment import print_selection
+        print_selection(result)
         print_text_result(result, concise=args.concise)
     else:
         from agent_environment import print_portable

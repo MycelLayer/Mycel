@@ -255,14 +255,16 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def write_plan_refresh_surfaces(self) -> None:
         for relative_path in (
-            "ROADMAP.md",
-            "ROADMAP.zh-TW.md",
-            "ROADMAP.zh-CN.md",
-            "IMPLEMENTATION-CHECKLIST.en.md",
-            "IMPLEMENTATION-CHECKLIST.zh-TW.md",
-            "IMPLEMENTATION-CHECKLIST.zh-CN.md",
+            "docs/project/ROADMAP.md",
+            "docs/project/ROADMAP.zh-TW.md",
+            "docs/project/ROADMAP.zh-CN.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.en.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md",
         ):
-            (self.root / relative_path).write_text(f"# {relative_path}\n", encoding="utf-8")
+            path = self.root / relative_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"# {relative_path}\n", encoding="utf-8")
 
     def set_checklist_state(self, relative_path: str, item_id: str, state: str, label: str) -> None:
         path = self.root / relative_path
@@ -950,11 +952,52 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             self.load_next_work_items_markdown(agent_uid, 1),
         )
 
+    def test_pr_review_recurs_independently_of_planning_edits(self) -> None:
+        self.install_plan_refresh_checker()
+        self.write_plan_refresh_surfaces()
+        self.init_git_repo()
+
+        def check(expected: int, code: int, backlog_due: bool = False) -> None:
+            head = self.run_git("rev-parse", "HEAD").stdout.strip()
+            context = {"repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
+                       "pull_requests": [3], "pr_details": [
+                           {"number": 3, "author": "contributor", "title": "fix", "draft": False}]}
+            result = subprocess.run(
+                [sys.executable, "scripts/check-plan-refresh.py", "--json", "--github-context", "-"],
+                input=json.dumps(context), cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(code, result.returncode, result.stdout)
+            data = json.loads(result.stdout)
+            due = ["pr"] if expected >= 10 else []
+            if backlog_due:
+                due.append("backlog")
+            self.assertEqual(due, data["due_surfaces"])
+            self.assertEqual([3], data["pr_review"]["external"])
+            pr = next(s for s in data["surfaces"] if s["name"] == "pr")
+            self.assertEqual(expected, pr["commit_count"])
+            self.assertEqual(max(0, 10 - expected), pr["remaining_commits"])
+
+        for index in range(9):
+            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
+        check(9, 0)
+        for edition in (self.root / "docs").glob("*/*.md"):
+            edition.write_text("Updated\n", encoding="utf-8")
+        self.run_git("commit", "-am", "refresh planning docs")
+        check(10, 1)
+        self.run_git("commit", "--allow-empty", "-m", "another change")
+        check(11, 1)
+        self.run_git("commit", "--allow-empty", "-m", "regular work\n\nSync-PR: checked")
+        check(0, 0)
+        for index in range(10):
+            self.run_git("commit", "--allow-empty", "-m", f"next {index}")
+        check(10, 1, backlog_due=True)
+        self.run_git("commit", "--allow-empty", "-m", "audit\n\nSync-Backlog: checked")
+        check(11, 1)
+
     def test_plan_refresh_detects_stale_simplified_chinese_editions(self) -> None:
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
-        for edition in self.root.glob("*.md"):
+        for edition in (self.root / "docs").glob("*/*.md"):
             if not edition.name.endswith(".zh-CN.md"):
                 edition.write_text("Updated\n", encoding="utf-8")
         self.run_git("commit", "-am", "refresh only English and Traditional Chinese")
@@ -969,7 +1012,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(["doc"], report["due_surfaces"])
         self.assertEqual(
-            {"ROADMAP.zh-CN.md", "IMPLEMENTATION-CHECKLIST.zh-CN.md"},
+            {"docs/project/ROADMAP.zh-CN.md", "docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md"},
             {check["file"] for check in report["checks"] if check["commit_count"] == 1},
         )
 
@@ -1009,7 +1052,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             (
                 "目前 sync cadence：sync doc 已到期（30/30 commits）、"
                 "sync issue 已到期（30/30 commits）、"
-                "sync web 尚未到期（30/50 commits，還有 20 commits）"
+                "sync web 尚未到期（30/50 commits，還有 20 commits）、"
+                "sync pr 已到期（30/10 commits）、sync backlog 已到期（30/20 commits）"
             ),
             cadence_item["text"],
         )
@@ -1132,9 +1176,14 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         start = self.run_registry("start", agent_uid)
         self.mark_bootstrap_defaults(start["bootstrap_output"])
 
+        report = self.root / "context.json"
+        report.write_text(json.dumps({
+            "repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": "a" * 40,
+            "issues": [83, 77], "external_only": [83],
+        }))
         begin = self.run_cli(
             "begin",
-            agent_uid,
+            agent_uid, "--github-context", str(report),
             "--scope",
             "hotspot follow-up",
             extra_env={"CODEX_THREAD_ID": "019d23a1-c85f-7d53-a4bb-075ea6504302"},
@@ -1164,6 +1213,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 "- Current state:\n"
                 "  - The hotspot checker already accepts repo-relative file or directory paths.\n"
                 "- Next suggested step:\n"
+                "  - Take #83 as a quick fix.\n"
                 "  - tighten docs/ROLE-CHECKLISTS/coding.md so hotspot scans target touched files by default.\n"
                 "- Blockers:\n"
                 "  - none\n"
@@ -1200,8 +1250,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             "1. (最有價值) tighten docs/ROLE-CHECKLISTS/coding.md so hotspot scans target touched files by default. "
             "Tradeoff: builds on the latest confirmed state (The hotspot checker already accepts repo-relative file or directory paths.), "
             "but it may still need a quick implementation pass to land cleanly\n"
-            "2. review ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
-            "but it spends a little time on prioritization before implementation Roadmap: ROADMAP.md / next coding slice\n"
+            "2. review docs/project/ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
+            "but it spends a little time on prioritization before implementation Roadmap: docs/project/ROADMAP.md / next coding slice\n"
             "3. review the latest CQH issue and identify high-value work items Tradeoff: usually cheaper to land quickly, "
             "but it may be less directly tied to the main roadmap lane\n",
             self.load_next_work_items_markdown(agent_uid, 1),
@@ -1393,8 +1443,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(
             "1. (最有價值) 檢查最新的同角色 handoff（範圍：locale-fallback），決定是否接手這個後續工作 取捨: "
             "這是延續 coding-1 留下的最新上下文最直接的入口，但開始實作前可能還需要快速重整一次脈絡\n"
-            "2. 檢查 ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
-            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: ROADMAP.md / next coding slice\n"
+            "2. 檢查 docs/project/ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
+            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: docs/project/ROADMAP.md / next coding slice\n"
             "3. 檢查最新的 CQH issue，整理高價值工作項目 取捨: 通常比較快能落地，但可能沒有那麼直接貼近主要 roadmap 軌道\n",
             self.load_next_work_items_markdown(agent_uid, 1),
         )

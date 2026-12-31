@@ -46,6 +46,14 @@ Typical signs:
 - limited side effects
 - low ambiguity about what “done” means
 
+### `external-only`
+
+Reserve the issue for outside contributors. This takes precedence over `ai-ready` for internal task selection. The reservation stays active until an external contribution resolves it or a maintainer explicitly releases it. See the [reservation rules](../AGENTS.md#external-contributions).
+
+### `zero-setup`
+
+Use for tasks that can be completed and verified entirely in GitHub. Specify the files, reference material and preview checks in the issue. This describes the setup required and can be combined with `external-only`.
+
 ### `heavy-lift`
 
 Use when the task is substantial even if it is still well-scoped.
@@ -128,6 +136,14 @@ Common issue label combinations:
   For validation and regression tasks driven by checked-in examples.
 - `blocked-by-spec`
   Use alone or with minimal context labels when code work should wait.
+
+## Quick Issue Searches
+
+Open-issue searches for common label combinations (pull requests excluded):
+
+- [Narrow AI-ready tasks (`ai-ready` + `well-scoped`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Aai-ready+label%3Awell-scoped) — bounded tasks with a clear entry point.
+- [Fixture-backed test tasks (`tests-needed` + `fixture-backed`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Atests-needed+label%3Afixture-backed) — validation and regression work backed by checked-in fixtures.
+- [Tasks waiting on a spec decision (`blocked-by-spec`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Ablocked-by-spec) — implementation paused until a normative rule or design decision is settled.
 
 ## Practical Rule
 

@@ -11,7 +11,7 @@ from typing import Mapping
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-GITHUB_SLUG_PATTERN = re.compile(r"github\.com[:/](?P<slug>[^/]+/[^/.]+?)(?:\.git)?$")
+GITHUB_SLUG_PATTERN = re.compile(r"github\.com[:/](?P<slug>[^/]+/(?!\.+$)[^/]+)$")
 
 
 class RepoContextError(Exception):
@@ -26,7 +26,7 @@ def normalize_repo_slug(repo: str | None) -> str | None:
 
 
 def parse_repo_slug_from_remote(url: str) -> str | None:
-    match = GITHUB_SLUG_PATTERN.search(url.strip())
+    match = GITHUB_SLUG_PATTERN.search(url.strip().removesuffix(".git"))
     if not match:
         return None
     return match.group("slug")

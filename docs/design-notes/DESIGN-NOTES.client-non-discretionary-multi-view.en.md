@@ -177,7 +177,7 @@ Costs:
 **Open question.** If all of a community's view-maintainers die, how long
 should the last revision they endorsed together remain the default reading?
 
-Under [v0.1 selection rules](../../PROTOCOL.en.md#1013-maintainer-signals),
+Under [v0.1 selection rules](../protocol/PROTOCOL.en.md#1013-maintainer-signals),
 only Views from the current selector epoch contribute direct support. If all
 eligible heads score zero, the newer revision wins, followed by the
 lexicographically smaller revision ID if timestamps also tie. Crossing an

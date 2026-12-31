@@ -49,8 +49,8 @@
 
 主要文件：
 
-- `PROTOCOL.*`
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 
 若這一層不穩，其他層就無法可靠互通。
 
@@ -70,8 +70,8 @@
 
 主要文件：
 
-- `IMPLEMENTATION-CHECKLIST.*`
-- `PROTOCOL.*` 的部分內容
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
+- `docs/protocol/PROTOCOL.*` 的部分內容
 
 這是第一個真正落地成 client 或 node 的實作層。
 
@@ -89,8 +89,8 @@
 
 主要文件：
 
-- `WIRE-PROTOCOL.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
 這一層代表 Mycel 不再只是文本模型，而是實際的網路系統。
@@ -109,7 +109,7 @@
 
 主要文件：
 
-- `PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
 - `DESIGN-NOTES.client-non-discretionary-multi-view.*`
 - `DESIGN-NOTES.two-maintainer-role.*`
 - `DESIGN-NOTES.governance-history-security.*`
@@ -170,7 +170,7 @@
 
 主要文件：
 
-- `PROFILE.fund-auto-disbursement-v0.1.*`
+- `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.*`
 - `DESIGN-NOTES.policy-driven-threshold-custody.*`
 - `DESIGN-NOTES.auto-signer-consent-model.*`
 - `DESIGN-NOTES.sensor-triggered-donation.*`
@@ -193,7 +193,7 @@
 主要文件：
 
 - `DESIGN-NOTES.mycel-anonymity-model.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 
 這一層之所以重要，是因為 Mycel 的可驗證歷史很容易在時間上變得高度可連結。
 
@@ -213,7 +213,7 @@
 
 主要文件：
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - 各種 design notes 中偏 reader-oriented 的部分
 
 這一層目前還沒有被收成單一 UI note，但現有文件已經暗示一個 reader-first client 模型。
@@ -231,7 +231,7 @@
 
 主要文件：
 
-- `PROJECT-INTENT.*`
+- `docs/project/PROJECT-INTENT.*`
 - `DESIGN-NOTES.mycel-protocol-upgrade-philosophy.*`
 - `AGENTS.md`
 

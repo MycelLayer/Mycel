@@ -415,8 +415,8 @@ Current CLI policy:
       "status": "active",
       "scope": "planning sync for #17",
       "files": [
-        "ROADMAP.md",
-        "IMPLEMENTATION-CHECKLIST.en.md"
+        "docs/project/ROADMAP.md",
+        "docs/development/IMPLEMENTATION-CHECKLIST.en.md"
       ],
       "mailbox": ".agent-local/mailboxes/agt_e5f6g7h8.md",
       "recovery_of": null,

@@ -103,6 +103,30 @@ const reasons={
  early:['三份意見都在資料裡，但查詢只看到時間 1115。第三份在 1120 才簽署，尚未計分。','選版正確，理由有誤','1 比 1 時應依修訂時間決定。CLI 仍回報 higher_selector_score。這與第一組得到相同正文，原因卻不同。'],
  period:['將每期從 3600 秒改成 600 秒。時間 1200 已進入下一期，三份意見都屬於前一期。兩版都得 0 分，較新的修訂勝出。','識別碼相同，參數不同','對照第二組，物件、查詢時間和 profile_id 都相同，只有週期長度改變。若要重現這次選版，需要一併保存或驗證規則參數。']
 };
+function element(tag,className,...children){
+ const node=document.createElement(tag);
+ if(className) node.className=className;
+ node.append(...children);
+ return node;
+}
+function timelineItem(label,value,unit=''){
+ return element('span','',label+' ',element('strong','',String(value)),unit);
+}
+function branchRow(head,name,selected){
+ const info=element('div','',
+  element('span','name',name),
+  element('small','','修訂於 '+head.revision_timestamp)
+ );
+ if(selected) info.append(element('span','label','採用'));
+ const score=element('div','score',head.selector_score+' 分');
+ const bar=element('div','bar');
+ const points=Number.isFinite(head.selector_score) ? head.selector_score : 0;
+ bar.style.width=Math.min(100,Math.max(0,points*100/3))+'%';
+ return element('div',selected ? 'branch winner' : 'branch',
+  element('div','row',info,score),
+  element('div','track',bar)
+ );
+}
 let current;
 function display(key){
  current=key;const x=data[key],i=x.inspect,b=x.input,r=x.render,t=b.profile.effective_selection_time;
@@ -111,11 +135,14 @@ function display(key){
  const title=r.rendered_text.match(/「([^」]+)」/)[1];$('text').replaceChildren('村口老橋，舊稱「');const name=document.createElement('b');name.textContent=title;$('text').append(name,'」。');
  $('rev').textContent=r.selected_head.slice(0,14)+'…';
  const [why,caption,message]=reasons[key];$('why').textContent=why;$('caption').textContent=caption;$('explain').textContent=message;$('hint').classList.toggle('warn',key==='early'||key==='one-missing');
- $('timeline').innerHTML='<span>查詢時間 <strong>'+t+'</strong></span><span>每期 <strong>'+b.profile.epoch_seconds+'</strong> 秒</span><span>期別 <strong>'+i.selector_epoch+'</strong></span>';
- $('branches').innerHTML=sorted.map((h,j)=>{
-  const win=h.revision_id===i.selected_head;
-  return '<div class="branch '+(win?'winner':'')+'"><div class="row"><div><span class="name">'+['月橋','月牙橋'][j]+'</span><small>修訂於 '+h.revision_timestamp+'</small>'+(win?'<span class="label">採用</span>':'')+'</div><div class="score">'+h.selector_score+' 分</div></div><div class="track"><div class="bar" style="width:'+(h.selector_score*100/3)+'%"></div></div></div>';
- }).join('');
+ $('timeline').replaceChildren(
+  timelineItem('查詢時間',t),
+  timelineItem('每期',b.profile.epoch_seconds,' 秒'),
+  timelineItem('期別',i.selector_epoch)
+ );
+ $('branches').replaceChildren(...sorted.map((head,index)=>
+  branchRow(head,['月橋','月牙橋'][index],head.revision_id===i.selected_head)
+ ));
  $('votes').textContent='收到 '+b.views.length+' 份簽署意見，本期計入 '+sorted.reduce((n,h)=>n+h.supporter_count,0)+' 份。每位合格維護者在此例的權重為 1。';
  $('commands').textContent=['inspect','render'].map(command=>'cargo run -p mycel-cli -- head '+command+' doc:bridge --input bridge-'+key+'.json --json').join('\n');
  $('evidence').textContent=JSON.stringify({inspect:i,render:r},null,2);

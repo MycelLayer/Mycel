@@ -59,18 +59,16 @@ Use `--case <name>` when we want to run one case in isolation.
 
 ## CI
 
-GitHub Actions now runs this script as part of the main CI workflow:
+The `rust-and-validation` job in the [CI workflow](../../.github/workflows/ci.yml) runs these checks in order:
 
-```bash
-./sim/negative-validation/smoke.py --summary-only
-```
+1. Check formatting with `cargo fmt --all --check`.
+2. Run `cargo clippy --workspace --all-targets -- -D warnings`.
+3. Compile the workspace with `cargo check`.
+4. Run workspace tests with `cargo nextest run --workspace`.
+5. Run doctests separately with `cargo test --workspace --doc`.
+6. Run the smoke checks with `./sim/negative-validation/smoke.sh --summary-only`.
 
-The CI job currently runs:
-
-- `cargo fmt --all --check`
-- `cargo check`
-- `cargo test --workspace`
-- `./sim/negative-validation/smoke.py --summary-only`
+The [shell wrapper](./smoke.sh) runs [smoke.py](./smoke.py) with Python 3 and forwards all arguments, including `--summary-only`. For local runs, you can invoke the Python script directly as shown above.
 
 Some of the smoke coverage now also exists as Rust integration tests under:
 

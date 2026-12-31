@@ -184,10 +184,10 @@ Before implementation, a new feature proposal should usually answer:
 
 Use this checklist together with:
 
-- [ROADMAP.md](../ROADMAP.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
-- [PROTOCOL.en.md](../PROTOCOL.en.md)
-- [WIRE-PROTOCOL.en.md](../WIRE-PROTOCOL.en.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
+- [PROTOCOL.en.md](protocol/PROTOCOL.en.md)
+- [WIRE-PROTOCOL.en.md](protocol/WIRE-PROTOCOL.en.md)
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)
 
 If those surfaces disagree, follow the current planning-sync process in [PLANNING-SYNC-PLAN.md](./PLANNING-SYNC-PLAN.md).

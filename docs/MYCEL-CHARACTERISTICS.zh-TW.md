@@ -4,7 +4,7 @@
 
 這份文件用來說明幾個常被拿來描述 Mycel 的特性詞，在 Mycel 裡各自代表什麼，以及它們不應被誤解成什麼。
 
-這不是規範來源。若某個詞和實際資料模型、驗證規則或 accepted-head 推導有衝突，仍以 [`PROTOCOL.zh-TW.md`](../PROTOCOL.zh-TW.md)、[`ROADMAP.zh-TW.md`](../ROADMAP.zh-TW.md) 與相關實作為準。
+這不是規範來源。若某個詞和實際資料模型、驗證規則或 accepted-head 推導有衝突，仍以 [`PROTOCOL.zh-TW.md`](protocol/PROTOCOL.zh-TW.md)、[`ROADMAP.zh-TW.md`](project/ROADMAP.zh-TW.md) 與相關實作為準。
 
 ## 1. `content-addressed`
 

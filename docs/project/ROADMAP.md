@@ -2,7 +2,7 @@
 
 Updated 2026-12-29. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
-[Reader MVP draft](READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
+[Reader MVP draft](../reader/READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -99,7 +99,7 @@ Goal: reach a narrow first client that can parse, verify, store, replay, and ins
 
 ### Current Status
 
-Phase 1 exit criteria are now fully satisfied. The Ready-to-Build Gate in `IMPLEMENTATION-CHECKLIST.en.md` remains all green (7/7 items), and the checklist now retains that gate as a closed historical section while tracking active post-`M1` follow-up work separately.
+Phase 1 exit criteria are now fully satisfied. The Ready-to-Build Gate in `docs/development/IMPLEMENTATION-CHECKLIST.en.md` remains all green (7/7 items), and the checklist now retains that gate as a closed historical section while tracking active post-`M1` follow-up work separately.
 
 Already complete:
 
@@ -233,7 +233,7 @@ Implementation anchors:
 2. Key files:
    `crates/mycel-core/src/verify.rs`
    `crates/mycel-core/src/protocol.rs`
-   `IMPLEMENTATION-CHECKLIST.en.md`
+   `docs/development/IMPLEMENTATION-CHECKLIST.en.md`
    `fixtures/README.md`
 3. Expected next code areas:
    replay and `state_hash` logic will likely land first in `crates/mycel-core`
@@ -271,7 +271,7 @@ Goal: add a usable reader-oriented client layer with deterministic accepted-head
 
 ### Current Status
 
-Early partial. Readers can inspect a selection and render its text. The two commands perform different checks. See [the bridge cases](docs/reviews/2026-12-28/code-review.md) for examples where a reader needs a more precise explanation.
+Early partial. Readers can inspect a selection and render its text. The two commands perform different checks. See [the bridge cases](../reviews/2026-12-28/code-review.md) for examples where a reader needs a more precise explanation.
 
 Already in progress or partially implemented:
 
@@ -432,7 +432,7 @@ Completion gate:
 
 Current read:
 
-Early partial. Local tests cover the following cases. The [test matrix](sim/tests/test-matrix.md) separates successful syncs, rejected messages and warning outcomes.
+Early partial. Local tests cover the following cases. The [test matrix](../../sim/tests/test-matrix.md) separates successful syncs, rejected messages and warning outcomes.
 
 1. First-time sync with multi-peer convergence (`three-peer-consistency`)
 2. Incremental HEADS-based sync for follow-up revisions (`incremental-sync`)
@@ -445,7 +445,7 @@ Early partial. Local tests cover the following cases. The [test matrix](sim/test
 9. Advertised Snapshot and View metadata binding, rejected stale or unrequested deliveries, sender checks, `ERROR` handling, rejection after `BYE` and a warning for missing `BYE`
 10. Partial `HEADS` replacement preserves pending roots and transitive dependencies of unlisted documents, including dependencies shared with a replaced document.
 
-The [catch-up fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts the reader with genesis and one follow-up. It proves **depth 2 to 3**, one missing revision. [#23](https://github.com/MycelLayer/Mycel/issues/23) requires a genesis-only reader to fetch both missing revisions in one pass. [#24](https://github.com/MycelLayer/Mycel/issues/24) covers the two crossed optional-capability cases. The [simulator report](sim/reports/README.md#what-the-simulator-compares) distinguishes leaf comparisons from reader selection.
+The [catch-up fixture](../../fixtures/object-sets/depth-3-catchup/fixture.json) starts the reader with genesis and one follow-up. It proves **depth 2 to 3**, one missing revision. [#23](https://github.com/MycelLayer/Mycel/issues/23) requires a genesis-only reader to fetch both missing revisions in one pass. [#24](https://github.com/MycelLayer/Mycel/issues/24) covers the two crossed optional-capability cases. The [simulator report](../../sim/reports/README.md#what-the-simulator-compares) distinguishes leaf comparisons from reader selection.
 
 Implementation anchors:
 
@@ -460,8 +460,8 @@ Implementation anchors:
    `crates/mycel-sim/src/model.rs`
    `crates/mycel-sim/src/manifest.rs`
    `sim/README.md`
-   `WIRE-PROTOCOL.en.md`
-   `PROTOCOL.en.md`
+   `docs/protocol/WIRE-PROTOCOL.en.md`
+   `docs/protocol/PROTOCOL.en.md`
 3. Useful commands:
    `cargo test -p mycel-core wire::`
    `cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json`
@@ -490,9 +490,9 @@ Implementation anchors:
 
 1. Design and spec files:
    `docs/design-notes/`
-   `PROFILE.fund-auto-disbursement-v0.1.en.md`
-   `PROFILE.mycel-over-tor-v0.1.en.md`
-   `PROJECT-INTENT.md`
+   `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md`
+   `docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md`
+   `docs/project/PROJECT-INTENT.md`
 2. Key rule for this milestone:
    mature features should become profiles or schemas before they become protocol-core work
 

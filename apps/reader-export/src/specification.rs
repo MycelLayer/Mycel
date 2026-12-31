@@ -9,19 +9,28 @@ pub const PINS: &str = include_str!("../fixture/protocol.json");
 const DOC: &str = "doc:mycel-protocol";
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-fn git_text(source: &Value) -> Result<String> {
+// A signed import names the path at that commit, even after a repository move.
+fn protocol_blob(source: &Value) -> Result<String> {
     let commit = source["git_commit"].as_str().ok_or("Missing Git commit")?;
     let path = source["git_path"].as_str().ok_or("Missing Git path")?;
     if commit.len() != 40
         || !commit.bytes().all(|b| b.is_ascii_hexdigit())
         || !matches!(
             path,
-            "PROTOCOL.md" | "protocol.md" | "PROTOCOL.en.md" | "README.md"
+            "PROTOCOL.md"
+                | "protocol.md"
+                | "PROTOCOL.en.md"
+                | "README.md"
+                | "docs/protocol/PROTOCOL.en.md"
         )
     {
         return Err("Invalid protocol source".into());
     }
-    let blob = format!("{commit}:{path}");
+    Ok(format!("{commit}:{path}"))
+}
+
+fn git_text(source: &Value) -> Result<String> {
+    let blob = protocol_blob(source)?;
     let output = Command::new("git")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args(["--no-replace-objects", "cat-file", "blob", &blob])
@@ -138,4 +147,29 @@ pub fn export(dir: &Path, dataset: &str) -> Result<Value> {
         "documents":[{"doc_id":DOC,"title":"Mycel Protocol","revisions":revisions,
             "history":format!("{prefix}/history.json"),"profiles":[]}]
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_signed_paths_and_accepts_only_the_new_english_spec_location() {
+        let pins: Value = serde_json::from_str(PINS).unwrap();
+        for row in pins["revisions"].as_array().unwrap() {
+            let source = &row["source"];
+            let commit = source["git_commit"].as_str().unwrap();
+            let path = source["git_path"].as_str().unwrap();
+            assert_eq!(protocol_blob(source).unwrap(), format!("{commit}:{path}"));
+        }
+
+        let commit = "a".repeat(40);
+        let blob = |path: &str| protocol_blob(&json!({"git_commit":commit, "git_path":path}));
+        assert_eq!(
+            blob("docs/protocol/PROTOCOL.en.md").unwrap(),
+            format!("{commit}:docs/protocol/PROTOCOL.en.md")
+        );
+        assert!(blob("docs/protocol/WIRE-PROTOCOL.en.md").is_err());
+        assert!(blob("docs/protocol/../PROTOCOL.en.md").is_err());
+    }
 }

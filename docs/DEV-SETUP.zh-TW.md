@@ -7,7 +7,7 @@
 - [`README.zh-TW.md`](../README.zh-TW.md)
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 - [`BOT-CONTRIBUTING.md`](../BOT-CONTRIBUTING.md)
-- [`RUST-WORKSPACE.md`](../RUST-WORKSPACE.md)
+- [`RUST-WORKSPACE.md`](development/RUST-WORKSPACE.md)
 
 ## 0. 需要的工具
 
@@ -141,10 +141,10 @@ python3 -m unittest discover -s scripts/tests
 開始改任何東西前，建議依這個順序先讀：
 
 1. [`README.zh-TW.md`](../README.zh-TW.md)
-2. [`ROADMAP.zh-TW.md`](../ROADMAP.zh-TW.md)
-3. [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
-4. [`PROTOCOL.zh-TW.md`](../PROTOCOL.zh-TW.md)
-5. [`WIRE-PROTOCOL.zh-TW.md`](../WIRE-PROTOCOL.zh-TW.md)
+2. [`ROADMAP.zh-TW.md`](project/ROADMAP.zh-TW.md)
+3. [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
+4. [`PROTOCOL.zh-TW.md`](protocol/PROTOCOL.zh-TW.md)
+5. [`WIRE-PROTOCOL.zh-TW.md`](protocol/WIRE-PROTOCOL.zh-TW.md)
 6. 如果你是 AI coding agent，再讀 [`BOT-CONTRIBUTING.md`](../BOT-CONTRIBUTING.md)
 
 ## 4. 第一次應該跑的命令

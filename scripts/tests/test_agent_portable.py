@@ -7,11 +7,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
 from scripts import agent_environment as environment
 from scripts import agent_transport as transport
+from scripts.agent_tasks import internal_handoff
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,6 +101,137 @@ class ColdStartTest(unittest.TestCase):
                                      report=self.report)["latest_completed_ci"])
         self.assertFalse((self.root / ".agent-local").exists())
 
+    def test_pr_review_keeps_independent_agents_and_drafts(self):
+        examples = [
+            ("ctf2090", "work"), ("mycel-Agent", "docs"), ("dependabot[bot]", "ci: bump npm"),
+            ("renovate[bot]", "update lockfile"), ("github-actions[bot]", "chore: update dependencies"),
+            ("outside[bot]", "Fix #83"), ("reader", "Improve CI"), ("github-actions[bot]", "Fix replay"),
+        ]
+        rows = [{"number": n, "author": author, "title": title, "draft": n == 6}
+                for n, (author, title) in enumerate(examples, 1)]
+        report = {**self.report, "pull_requests": list(range(1, 9)), "pr_details": rows}
+        result = self.start("--github-context", "-", report=report)
+        self.assertEqual({"status": "ok", "external": [6, 7, 8], "drafts": [6],
+                          "excluded": [1, 2, 3, 4, 5]}, result["pr_review"])
+        for details in ([], rows[:-1], rows + [rows[0]], [{**rows[0], "author": None}] + rows[1:]):
+            self.assertEqual("unknown", environment.pr_review({**report, "pr_details": details})["status"])
+        self.assertIsNone(environment.pr_review(self.report)["external"])
+        self.assertEqual([], environment.pr_review({"pull_requests": [], "pr_details": []})["external"])
+
+    def test_pr_linkage_ignores_search_results_and_foreign_references(self):
+        body = ("Closes #89\nValidation: matched #90, #87, #77.\n"
+                "Fixes MycelLayer/Mycel#18, #19 and #20. Refs: https://github.com/MycelLayer/Mycel/issues/21\n"
+                "Resolves other/repo#23")
+        self.assertEqual([18, 19, 20, 21, 42, 89], environment.referenced_issues("Draft #42", body))
+
+    def test_pr_pages_are_complete_or_unknown(self):
+        rows = [{"number": n, "author": "dependabot[bot]", "title": "bump", "draft": False}
+                for n in range(1, 22)]
+        pages = json.dumps(rows) + "\n" + json.dumps([{**rows[0], "number": 22, "author": "dev[bot]"}])
+        with patch.object(environment, "probe", return_value=pages) as probe:
+            result = environment.pr_review(environment.open_prs(self.root, {}))
+        self.assertIn("--paginate", probe.call_args.args[0])
+        self.assertEqual([22], result["external"])
+        for raw in (None, "", pages + "\ninvalid", "[{}]"):
+            with patch.object(environment, "probe", return_value=raw):
+                self.assertEqual({}, environment.open_prs(self.root, {}))
+
+    def test_external_only_is_not_an_internal_candidate(self):
+        report = {**self.report, "issues": [83, 77, 84], "external_only": [83, 84, 3]}
+        result = self.start("--github-context", "-", report=report)
+        self.assertIsNone(result["internal_issues"])
+        self.assertEqual([3, 83, 84], result["external_only"])
+        self.assertEqual(3, result["external_only_count"])
+        self.assertIn("unknown", result["issue_notice"])
+        report["external_only"] = [83, 84, 83]
+        text = self.script("agent_bootstrap", "--model-id", "test", "--concise",
+                           "--github-context", "-", report=report)
+        self.assertIn("external_only_count: 2", text)
+        self.assertNotIn("internal_issues:", text)
+        self.assertIn("sync issue", text)
+
+    def test_unknown_inventory_is_not_empty(self):
+        for result in (self.start("--offline"), self.start("--github-context", "-", report=self.report)):
+            self.assertIsNone(result["external_only_count"])
+            self.assertIsNone(result["internal_issues"])
+            self.assertIn("unknown", result["issue_notice"])
+        result = self.start("--github-context", "-", report={**self.report, "external_only": []})
+        self.assertEqual(0, result["external_only_count"])
+        self.assertIsNone(result["internal_issues"])
+        self.assertIn("sync issue", result["issue_notice"])
+
+    def test_cli_inventory_includes_older_pages_and_rejects_partial_results(self):
+        recent = [self.issue(n, "internal-only") for n in range(30, 10, -1)]
+        recent[0]["labels"] = ["external-only"]
+        pages = json.dumps(recent) + "\n" + json.dumps([self.issue(4, "External-Only"), self.issue(3, "open-pool")])
+        with patch.object(environment, "probe", return_value=pages) as probe:
+            report = environment.open_issues(self.root, {})
+        self.assertIn("--paginate", probe.call_args.args[0])
+        pr = {"number": 31, "author": "dev", "title": "fix", "draft": True, "body": "Closes #29"}
+        with patch.object(environment, "probe", return_value=json.dumps([pr])):
+            report.update(environment.open_prs(self.root, {}))
+        result = environment.issue_selection(report)
+        self.assertEqual([4, 30], result["external_only"])
+        self.assertEqual([*range(28, 10, -1), 3], result["internal_issues"])
+        for raw in (None, "", pages + "\ninvalid", "[[12,null]]", "[[false,[]]]"):
+            with patch.object(environment, "probe", return_value=raw):
+                self.assertEqual({}, environment.open_issues(self.root, {}))
+
+    @staticmethod
+    def issue(number, *labels):
+        return {"number": number, "created_at": "2020-01-01T00:00:00Z",
+                "labels": list(labels), "assignees": []}
+
+    def test_external_notice_counts_available_tasks_and_requires_complete_data(self):
+        ids = list(range(1, 8))
+        rows = [self.issue(n, "external-only") for n in ids]
+        rows[0]["assignees"] = ["contributor"]
+        draft = {"number": 8, "author": "dev", "title": "docs", "draft": True, "linked_issues": [2]}
+        report = {"issues": ids, "issue_details": rows, "external_only": ids,
+                  "pull_requests": [8], "pr_details": [draft]}
+        self.assertIsNone(environment.issue_selection(report)["issue_notice"])
+        rows[2]["labels"].append("blocked")
+        result = environment.issue_selection(report)
+        self.assertEqual(7, result["external_only_count"])
+        self.assertIn("4 available", result["issue_notice"])
+        self.assertIn("replenish to 10", result["issue_notice"])
+        for partial in ({"pr_details": []}, {"issue_details": rows[:-1]}, {"issue_details": rows + rows}):
+            notice = environment.issue_selection({**report, **partial})["issue_notice"]
+            self.assertIn("unknown", notice)
+            self.assertNotIn("replenish to", notice)
+
+    def test_pool_ownership_claims_and_priority_window(self):
+        rows = [self.issue(1, "internal-only"), self.issue(2, "open-pool"),
+                self.issue(3, "external-only"), self.issue(4, "open-pool", "blocked-by-spec"),
+                self.issue(5, "open-pool", "internal-only"), self.issue(6, "periodic-review"),
+                self.issue(7, "internal-only"), self.issue(8, "open-pool")]
+        rows[6]["assignees"] = ["Mycel-agent"]
+        rows[7]["created_at"] = "2020-01-01T08:00:01+08:00"
+        now = datetime(2020, 1, 2, tzinfo=timezone.utc)
+        report = {"issues": list(range(1, 9)), "issue_details": rows, "external_only": [3],
+                  "pull_requests": [], "pr_details": []}
+        result = environment.backlog_report(report, now)
+        self.assertEqual([1, 2], result["candidates"])
+        self.assertEqual([8], result["external_priority"])
+        self.assertEqual([4, 5, 6, 7], result["skipped"])
+        self.assertEqual(8, result["pools"]["open-pool"]["shortfall"])
+        for bad in ({"external_only": []}, {"issues": [1]}, {"pr_details": None},
+                    {"issue_details": rows + rows}, {"pull_requests": [20]}):
+            self.assertIsNone(environment.backlog_report({**report, **bad}, now))
+        rows[7]["created_at"] = "invalid"
+        self.assertIsNone(environment.backlog_report(report, now))
+
+    def test_filter_handoff_without_changing_the_mailbox(self):
+        steps = ["take #83", "take #830", "review the roadmap"]
+        source = {"next_steps": steps, "next_steps_localized": {"zh-TW": ["接手 #83", "檢查規劃"]}}
+        result = internal_handoff(source, [830])
+        self.assertEqual(steps[1:], result["next_steps"])
+        self.assertEqual(["檢查規劃"], result["next_steps_localized"]["zh-TW"])
+        self.assertEqual(steps[2:], internal_handoff(source, None)["next_steps"])
+        self.assertIsNone(internal_handoff({"scope": "https://github.com/MycelLayer/Mycel/issues/83"}, [830]))
+        self.assertIsNone(internal_handoff({"next_suggested_step": ["處理 #83的問題"]}, [830]))
+        self.assertEqual(3, len(source["next_steps"]))
+
     def test_verified_login_cannot_establish_remote_state(self):
         self.git("remote", "set-url", "origin", "https://github.com/MycelLayer/Mycel.git")
         real_probe = transport.probe
@@ -118,7 +251,7 @@ class ColdStartTest(unittest.TestCase):
         self.assertEqual("unavailable", result["latest_completed_ci"]["status"])
 
     def test_invalid_host_observations_cannot_imply_empty_or_passing_results(self):
-        for bad in ({"issues": [True]}, {"pull_requests": "none"},
+        for bad in ({"issues": [True]}, {"pull_requests": "none"}, {"external_only": [0]},
                     {"runs": [{"status": "completed", "workflowName": "CI", "headSha": self.base}]}):
             self.script("agent_bootstrap", "--model-id", "test", "--github-context", "-",
                         report={**self.report, **bad}, error=True)

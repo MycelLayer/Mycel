@@ -7,7 +7,7 @@ Mycel, what each term means in Mycel, and what it should not be mistaken for.
 
 This is not a normative source. If a term here conflicts with the actual data
 model, validation rules, or accepted-head derivation, follow
-[`PROTOCOL.en.md`](../PROTOCOL.en.md), [`ROADMAP.md`](../ROADMAP.md), and the
+[`PROTOCOL.en.md`](protocol/PROTOCOL.en.md), [`ROADMAP.md`](project/ROADMAP.md), and the
 relevant implementation instead.
 
 ## 1. `content-addressed`

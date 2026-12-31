@@ -521,6 +521,21 @@ fn missing_seed_source_text_reports_warning_summary() {
 }
 
 #[test]
+fn missing_seed_source_strict_text_preserves_warning() {
+    let output = run_validate(&[
+        "validate",
+        "sim/reports/invalid/missing-seed-source.example.json",
+        "--strict",
+    ]);
+
+    assert_exit_code(&output, 1);
+    assert_stdout_contains(&output, "status: warning");
+    assert_stdout_contains(&output, "validation: warning");
+    assert_stderr_contains(&output, "warning:");
+    assert_stderr_contains(&output, "does not include seed_source");
+}
+
+#[test]
 fn invalid_random_seed_prefix_text_reports_failure_summary() {
     let output = run_validate(&[
         "validate",

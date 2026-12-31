@@ -1,6 +1,6 @@
 # Which chapter 1 is the reader quoting?
 
-[Reader roadmap](../../READER-ROADMAP.en.md) · [Source records and fingerprints](daodejing-01.sources.json) · [Reader API](../../READER-API.en.md)
+[Reader roadmap](READER-ROADMAP.en.md) · [Source records and fingerprints](daodejing-01.sources.json) · [Reader API](READER-API.en.md)
 
 ## R0.6 Edition selection
 

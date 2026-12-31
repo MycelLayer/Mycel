@@ -1,3 +1,5 @@
+import { fixedRoute } from './links'
+import { outline } from './outline'
 import { z } from 'zod'
 
 const id = z.string().min(1)
@@ -5,7 +7,9 @@ const envelope = z.object({ schema: z.literal(1), dataset: id.regex(/^[\w-]+$/) 
 const record = z.object({
   id, source_id: id, view: id,
   git_commit: z.string().regex(/^[a-f0-9]{40}$/).nullable(),
-  git_path: z.enum(['PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md']).optional(),
+  git_path: z.enum([
+    'PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md', 'docs/protocol/PROTOCOL.en.md',
+  ]).optional(),
   git_subject: id.optional(),
 })
 const sourceRecord = z.object({ id, label: id, origin: id, rights: id, transcription: id })
@@ -61,8 +65,19 @@ async function get(path: string, dataset?: string) {
   return response
 }
 
-function flatten(nodes: z.infer<typeof block>[]): z.infer<typeof block>[] {
-  return nodes.flatMap(node => [node, ...flatten(node.children)])
+function orderedBlocks(nodes: z.infer<typeof block>[], cid: string, doc: string, rid: string) {
+  const seen = new Set<string>()
+  const ordered: { block: z.infer<typeof block>, depth: number, route: string }[] = []
+  function visit(items: typeof nodes, depth: number) {
+    for (const item of items) {
+      if (seen.has(item.block_id)) throw new ReaderError('同一版本含有重複的區塊識別碼。')
+      seen.add(item.block_id)
+      ordered.push({ block: item, depth, route: fixedRoute(cid, doc, rid, item.block_id) })
+      visit(item.children, depth + 1)
+    }
+  }
+  visit(nodes, 0)
+  return ordered
 }
 
 function unique<T>(items: T[], matches: (item: T) => boolean): T {
@@ -71,16 +86,45 @@ function unique<T>(items: T[], matches: (item: T) => boolean): T {
   return found[0]
 }
 
-function fixedRoute(...ids: string[]) {
-  return '#/read/' + ids.map(encodeURIComponent).join('/')
+export async function readManifest() {
+  return manifest.parse(await (await get('v1/manifest.json')).json())
 }
 
-export async function readPassage(hash: string) {
-  const catalog = manifest.parse(await (await get('v1/manifest.json')).json())
+type Manifest = z.infer<typeof manifest>
+export type Transcription = z.infer<typeof edition>
+
+export function collectionIndex(catalog: Manifest) {
+  const chapter = unique(catalog.collections, c => c.id === 'daodejing')
+  const protocol = unique(catalog.collections, c => c.id === 'protocol')
+  const readings = unique(chapter.documents, d => d.doc_id === 'doc:daodejing-01')
+  const history = unique(protocol.documents, d => d.doc_id === 'doc:mycel-protocol')
+  const editions = readings.revisions.map(r => ({
+    source: edition.parse(unique(chapter.sources, s => s.id === r.source_id)),
+    route: fixedRoute(chapter.id, readings.doc_id, r.id, 'blk:source'),
+  }))
+  const git = unique(protocol.sources, s => s.id === 'git')
+  const revisions = history.revisions.map(r => {
+    if (r.source_id !== git.id || !r.git_commit || !r.git_path || !r.git_subject) {
+      throw new ReaderError('缺少原始 Git 提交紀錄。')
+    }
+    return {
+      commit: r.git_commit, path: r.git_path, subject: r.git_subject,
+      route: fixedRoute(protocol.id, history.doc_id, r.id, 'blk:source'),
+    }
+  })
+  return {
+    chapter: { title: chapter.title, editions },
+    protocol: { title: protocol.title, source: git, revisions },
+  }
+}
+
+export type CollectionIndex = ReturnType<typeof collectionIndex>
+
+export async function readPassage(hash: string, catalog: Manifest, previous?: z.infer<typeof view>) {
   const sample = hash === '#/demo'
   let route = hash
   const chapter = hash === '#/daodejing'
-  if (!hash || sample || chapter) {
+  if (hash === '#/protocol' || sample || chapter) {
     const initial = sample ? 'demo' : chapter ? 'daodejing' : 'protocol'
     const group = unique(catalog.collections, c => c.id === initial)
     const doc = group.documents[0]
@@ -113,11 +157,13 @@ export async function readPassage(hash: string) {
   const pinned = fixedRoute(cid, doc, rid, bid)
   const source = unique(collection.sources, s => s.id === revision.source_id)
   const transcription = cid === 'daodejing' ? edition.parse(source) : undefined
-  const data = view.parse(await (await get(revision.view, catalog.dataset)).json())
+  const data = previous?.revision_id === rid && previous.doc_id === doc
+    ? previous : view.parse(await (await get(revision.view, catalog.dataset)).json())
   if (data.dataset !== catalog.dataset || data.doc_id !== doc || data.revision_id !== rid) {
     throw new ReaderError('資料與指定版本不符。')
   }
-  const selected = unique(flatten(data.blocks), b => b.block_id === bid)
+  const blocks = orderedBlocks(data.blocks, cid, doc, rid)
+  const selected = unique(blocks, item => item.block.block_id === bid).block
   if (cid === 'protocol' && (!revision.git_commit || !revision.git_subject || !revision.git_path)) {
     throw new ReaderError('缺少原始 Git 提交紀錄。')
   }
@@ -125,7 +171,9 @@ export async function readPassage(hash: string) {
     ...item, label: unique(collection.sources, s => s.id === item.source_id).label,
     route: fixedRoute(cid, doc, item.id, bid),
   }))
-  return { cid, transcription, route, pinned, profiles, decision, source, data, selected, revision, versions }
+  const stops = cid !== 'demo' && selected.block_id === 'blk:source'
+    ? outline(selected.content, revision.source_id) : []
+  return { cid, blocks, stops, transcription, route, pinned, profiles, decision, source, data, selected, revision, versions }
 }
 
 export type Passage = Awaited<ReturnType<typeof readPassage>>

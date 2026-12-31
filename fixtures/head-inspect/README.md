@@ -13,6 +13,13 @@ Current example bundles:
 - `minimal-head-selection/bundle.json`: selects one accepted head from two eligible revisions using three signed View objects
 - `viewer-score-channels/bundle.json`: exercises bounded viewer bonus/penalty, anti-Sybil gating, expiry, and challenge review/freeze pressure without turning selector choice into raw popularity counting
 
+Each bundle's `expected` object specifies the following counts. A missing field leaves the count unspecified.
+
+| Bundle | `eligible_head_count` | `verified_revision_count` | `verified_view_count` | `viewer_signal_count` |
+| --- | ---: | ---: | ---: | ---: |
+| [minimal-head-selection](./minimal-head-selection/bundle.json) | 2 | 3 | 3 | not specified |
+| [viewer-score-channels](./viewer-score-channels/bundle.json) | 2 | 3 | 3 | 7 |
+
 Optional bundle fields:
 
 - `objects`: additional verified replay objects, such as `patch` objects, that `mycel head render` can use when rendering without `--store-root`

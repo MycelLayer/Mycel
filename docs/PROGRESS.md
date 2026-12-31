@@ -1,6 +1,6 @@
 # Mycel Progress View
 
-Updated 2026-12-29. The [roadmap](../ROADMAP.md) sets the build order. The [checklist](../IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
+Updated 2026-12-29. The [roadmap](project/ROADMAP.md) sets the build order. The [checklist](development/IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
 
 ## Current Work
 
@@ -69,8 +69,8 @@ The matrix describes each area across milestones. The minimal-client gate is com
 
 ## Suggested Reading Path
 
-1. Read [`ROADMAP.md`](../ROADMAP.md) for build order and milestone intent.
-2. Read [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md) for section-by-section closure items.
+1. Read [`ROADMAP.md`](project/ROADMAP.md) for build order and milestone intent.
+2. Read [`IMPLEMENTATION-CHECKLIST.en.md`](development/IMPLEMENTATION-CHECKLIST.en.md) for section-by-section closure items.
 3. Read [`DEV-SETUP.md`](./DEV-SETUP.md) if you are starting from a fresh environment or onboarding a new agent.
 4. Read [`GITHUB-ADOPTION-PLAN.md`](./GITHUB-ADOPTION-PLAN.md) for repo workflow and security-adoption status, including the enabled GitHub CodeQL default setup and the already-fixed first workflow-permissions findings.
 5. Use [`progress.html`](../pages/progress.html) for the public visual summary.

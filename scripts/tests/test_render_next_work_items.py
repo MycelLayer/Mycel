@@ -64,9 +64,9 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
         proc = self.run_cli("-", stdin_text=json.dumps({"role": "coding"}))
 
         self.assertEqual(
-            "1. (最有價值) review ROADMAP.md and identify the highest-value next coding work Tradeoff: "
+            "1. (最有價值) review docs/project/ROADMAP.md and identify the highest-value next coding work Tradeoff: "
             "best roadmap alignment, but it spends a little time on prioritization before implementation "
-            "Roadmap: ROADMAP.md / next coding slice\n"
+            "Roadmap: docs/project/ROADMAP.md / next coding slice\n"
             "2. review the latest CQH issue and identify high-value work items Tradeoff: usually cheaper "
             "to land quickly, but it may be less directly tied to the main roadmap lane\n",
             proc.stdout,
@@ -96,7 +96,7 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
         proc = self.run_cli("-", stdin_text=json.dumps(spec))
 
         self.assertIn(
-            "1. (最有價值) review ROADMAP.md and identify the highest-value next coding work",
+            "1. (最有價值) review docs/project/ROADMAP.md and identify the highest-value next coding work",
             proc.stdout,
         )
 
@@ -117,8 +117,8 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
         self.assertEqual(
             "1. (最有價值) tighten the hotspot-scan checklist wording to touched files only Tradeoff: "
             "matches the confirmed tool behavior, but it still leaves broader UX improvements for later\n"
-            "2. review ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
-            "but it spends a little time on prioritization before implementation Roadmap: ROADMAP.md / next coding slice\n"
+            "2. review docs/project/ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
+            "but it spends a little time on prioritization before implementation Roadmap: docs/project/ROADMAP.md / next coding slice\n"
             "3. review the latest CQH issue and identify high-value work items Tradeoff: usually cheaper to land quickly, "
             "but it may be less directly tied to the main roadmap lane\n",
             proc.stdout,
@@ -128,8 +128,8 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
         proc = self.run_cli("-", stdin_text=json.dumps({"role": "coding", "locale": "zh-TW"}))
 
         self.assertEqual(
-            "1. (最有價值) 檢查 ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
-            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: ROADMAP.md / next coding slice\n"
+            "1. (最有價值) 檢查 docs/project/ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
+            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: docs/project/ROADMAP.md / next coding slice\n"
             "2. 檢查最新的 CQH issue，整理高價值工作項目 取捨: 通常比較快能落地，但可能沒有那麼直接貼近主要 roadmap 軌道\n",
             proc.stdout,
         )
@@ -143,7 +143,7 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
         )
 
         self.assertIn(
-            "1. (最有價值) 檢查 ROADMAP.md，找出最高價值的下一個 coding 工作",
+            "1. (最有價值) 檢查 docs/project/ROADMAP.md，找出最高價值的下一個 coding 工作",
             proc.stdout,
         )
 

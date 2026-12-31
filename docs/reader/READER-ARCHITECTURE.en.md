@@ -6,9 +6,9 @@ A reader should be able to open a passage, compare two editions and take a quota
 
 ## Decision
 
-Use a native Rust exporter, a React and TypeScript site built with Vite, and a small Rust WebAssembly verifier exposed through wasm-bindgen. Publish static assets under the existing [Pages deployment](.github/workflows/pages.yml). The Reader API consists of versioned, read-only JSON resources. A production application server and database are unnecessary for these collections.
+Use a native Rust exporter, a React and TypeScript site built with Vite, and a small Rust WebAssembly verifier exposed through wasm-bindgen. Publish static assets under the existing [Pages deployment](../../.github/workflows/pages.yml). The Reader API consists of versioned, read-only JSON resources. A production application server and database are unnecessary for these collections.
 
-The [R0.5 smoke test](apps/reader/README.md) exercises the browser build and signed replay for one nested passage. The standalone offline verifier and full collections remain planned.
+The [R0.5 smoke test](../../apps/reader/README.md) exercises the browser build and signed replay for one nested passage. The standalone offline verifier and full collections remain planned.
 
 | Component | Responsibilities | Boundary |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ The [R0.5 smoke test](apps/reader/README.md) exercises the browser build and sig
 | React, TypeScript and Vite in `apps/reader` | Fetch static resources, render ordered blocks, align passages, manage comparison settings, navigate history and export the selected evidence. | Keep shared view state in the URL. Display filters must preserve the original quotation. Keep protocol decisions in Rust. |
 | Shared Rust verification code with a thin WASM adapter | Parse original object bytes, check dependencies, call the indexed Core verifier, replay and compare the exact quoted range. Use the same checks in native tests and in the browser. | Accept in-memory inputs only. No store paths, uploads or network lookups. Keep browser bindings out of Core. |
 
-React provides shared state for two reading panes and history navigation at the cost of a client runtime. TypeScript describes the resource contract, with runtime checks for downloaded data. Vite builds static assets and serves them locally. Keep the app's dependencies separate from the [documentation lint package](package.json) and reuse the repository's [Node version](.nvmrc).
+React provides shared state for two reading panes and history navigation at the cost of a client runtime. TypeScript describes the resource contract, with runtime checks for downloaded data. Vite builds static assets and serves them locally. Keep the app's dependencies separate from the [documentation lint package](../../package.json) and reuse the repository's [Node version](../../.nvmrc).
 
 ## Why this split
 
@@ -26,7 +26,7 @@ React provides shared state for two reading panes and history navigation at the 
 | All Core operations in browser WASM | Would require adapting store and profile loading and shipping their inputs to each browser. | Can reuse the same browser runtime. | Pushes file access refactoring and large history loads into the first reading milestone. |
 | **Native export + targeted WASM** | Static views cover both collections and precomputed profile decisions. | A separate verifier can recheck original evidence on the reader's device. | Requires a rebuild for new data, a second Rust target and tests for agreement between targets. |
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) hosts static output. Core's [store](crates/mycel-core/src/store.rs) and [profile selection](crates/mycel-core/src/head.rs) read files. The [Rust browser target](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) cannot use those filesystem operations. By contrast, [verify_object_value_with_object_index](crates/mycel-core/src/verify.rs) accepts an explicit object map and [replay_revision_from_index](crates/mycel-core/src/replay.rs) reconstructs state from memory. That makes them candidates for a narrow WASM adapter. R0.5 exercises both calls on the browser target. Multi-parent histories still need coverage.
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) hosts static output. Core's [store](../../crates/mycel-core/src/store.rs) and [profile selection](../../crates/mycel-core/src/head.rs) read files. The [Rust browser target](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) cannot use those filesystem operations. By contrast, [verify_object_value_with_object_index](../../crates/mycel-core/src/verify.rs) accepts an explicit object map and [replay_revision_from_index](../../crates/mycel-core/src/replay.rs) reconstructs state from memory. That makes them candidates for a narrow WASM adapter. R0.5 exercises both calls on the browser target. Multi-parent histories still need coverage.
 
 ## Reading and sharing
 
@@ -48,7 +48,7 @@ Report signature, object integrity, replay and quote agreement separately. Missi
 | Milestone | Evidence required |
 | --- | --- |
 | R0.4 | Specify static resource names, schema versions, IDs, range units and error examples. Map missing files, unsupported schemas and unavailable profiles to distinct reader messages. Include one fixed link and one profile lookup. |
-| R0.5 | Start export and local serving with one command. Smoke-test a fixed nested block under the Pages project prefix. Build the WASM adapter early and run one signed revision with a real patch in native Rust and a browser. Compare IDs, replayed hash and text. Adapt the [render test fixture](apps/mycel-cli/tests/head_inspect_smoke/render.rs). |
+| R0.5 | Start export and local serving with one command. Smoke-test a fixed nested block under the Pages project prefix. Build the WASM adapter early and run one signed revision with a real patch in native Rust and a browser. Compare IDs, replayed hash and text. Adapt the [render test fixture](../../apps/mycel-cli/tests/head_inspect_smoke/render.rs). |
 | R0 exit | From a clean checkout, serve both collections with source notes. Regenerate from identical pinned inputs and compare manifests. Record output size and the bytes fetched for a first passage before adding caches. |
 | R4 | In a fresh browser profile with networking disabled, open the saved verifier and test a genuine bundle, changed quotation, invalid signature and missing parent or patch. Confirm no network requests and compare outcomes with native checks. |
 | R5–R6 | Exercise both fictional profiles on one history, including no consensus and no eligible head. Test old deep links after redeployment. Extend the Pages build and change triggers to cover Reader code, inputs and dependencies before publishing. |

@@ -273,9 +273,9 @@ Current CI-backed `ast-grep` gates:
 
 Use this checklist together with:
 
-- [ROADMAP.md](../ROADMAP.md)
-- [RUST-WORKSPACE.md](../RUST-WORKSPACE.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [RUST-WORKSPACE.md](development/RUST-WORKSPACE.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
 - [docs/FEATURE-REVIEW-CHECKLIST.md](./FEATURE-REVIEW-CHECKLIST.md)
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)
 

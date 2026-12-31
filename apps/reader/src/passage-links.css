@@ -1,0 +1,24 @@
+.catalog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.catalog-heading h1 { margin: 0; }
+.catalog-heading button { background: var(--paper); }
+.open-passage {
+  margin-bottom: 24px;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.open-passage > div { display: flex; gap: 8px; align-items: flex-start; }
+.open-passage button { flex: none; color: var(--on-ink); background: var(--ink); }
+.open-passage button:hover { background: var(--ink-hover); }
+.manual-copy, .actions .link-help { flex-basis: 100%; margin: 0; font-size: 13px; }
+.manual-copy textarea { margin-top: 6px; }
+.open-passage p { margin: 8px 0 0; font-size: 13px; }
+.open-passage [role="alert"] { color: var(--error); }

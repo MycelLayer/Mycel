@@ -30,7 +30,7 @@ Related notes and profiles:
 - `DESIGN-NOTES.signature-role-matrix.*` for signer and runtime roles
 - `DESIGN-NOTES.signature-priority.*` for record-signing priorities
 - `DESIGN-NOTES.policy-driven-threshold-custody.*` for the custody flow
-- `PROFILE.fund-auto-disbursement-v0.1.*` for the narrow interoperable profile
+- `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.*` for the narrow interoperable profile
 - `DESIGN-NOTES.blind-address-threat-model.*` for limited-disclosure signing
 
 ## 0. Goal and Scope

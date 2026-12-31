@@ -2,7 +2,7 @@
 
 2026-12-29 更新。`M1` 已通過，`M2` 的重播、儲存與重建已完成既定範圍。目前推進 `M3` 和 `M4`，`M5` 留待後續。
 
-[Reader MVP 草案](READER-ROADMAP.zh-TW.md)另列唯讀客戶端提案與 R0–R7 里程碑。
+[Reader MVP 草案](../reader/READER-ROADMAP.zh-TW.md)另列唯讀客戶端提案與 R0–R7 里程碑。
 
 這份 roadmap 將目前 README 的優先順序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 層級的實作推進順序。
 
@@ -99,7 +99,7 @@
 
 ### Current Status
 
-Phase 1 exit criteria 現在已完全滿足。`IMPLEMENTATION-CHECKLIST.zh-TW.md` 中的 Ready-to-Build Gate 仍維持全綠（7/7），而 checklist 現在把這個 gate 保留為已關閉的歷史區塊，並另外追蹤仍在進行中的 post-`M1` 後續工作。
+Phase 1 exit criteria 現在已完全滿足。`docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md` 中的 Ready-to-Build Gate 仍維持全綠（7/7），而 checklist 現在把這個 gate 保留為已關閉的歷史區塊，並另外追蹤仍在進行中的 post-`M1` 後續工作。
 
 已完成：
 
@@ -233,7 +233,7 @@ Implementation anchors：
 2. Key files:
    `crates/mycel-core/src/verify.rs`
    `crates/mycel-core/src/protocol.rs`
-   `IMPLEMENTATION-CHECKLIST.zh-TW.md`
+   `docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md`
    `fixtures/README.md`
 3. Expected next code areas:
    replay 與 `state_hash` logic 很可能會先落在 `crates/mycel-core`
@@ -271,7 +271,7 @@ Implementation anchors：
 
 ### Current Status
 
-部分完成。讀者可以檢視版本選擇，也可以重播並呈現文字。兩個操作的驗證範圍不同，詳見[橋名案例](docs/reviews/2026-12-28/code-review.md)。
+部分完成。讀者可以檢視版本選擇，也可以重播並呈現文字。兩個操作的驗證範圍不同，詳見[橋名案例](../reviews/2026-12-28/code-review.md)。
 
 ### 本階段的里程碑
 
@@ -394,7 +394,7 @@ Implementation anchors：
 
 目前判讀：
 
-部分完成。[測試矩陣](sim/tests/test-matrix.md) 涵蓋同步成功、拒絕錯誤訊息與警告等情境。
+部分完成。[測試矩陣](../../sim/tests/test-matrix.md) 涵蓋同步成功、拒絕錯誤訊息與警告等情境。
 
 1. 多節點首次同步、以 `HEADS` 增量更新與 `WANT` 補取遺漏物件。
 2. `SNAPSHOT_OFFER` 與 `VIEW_ANNOUNCE` 的能力檢查及公告內容與實際物件的一致性。
@@ -402,7 +402,7 @@ Implementation anchors：
 4. 局部替換 `HEADS` 後，保留未列出文件的待取根物件及間接相依物件，包括仍由其他文件使用的共用相依物件。
 5. 本機跨程序傳輸可用 `mycel sync stream --store <peer-store> --signing-key <file> --node-id <id> | mycel sync pull - --into <reader-store>` 驗證。
 
-[增量測試資料](fixtures/object-sets/depth-3-catchup/fixture.json) 的讀者已有初始修訂與一次後續修訂，只需再取得一筆，驗證的是**深度 2 到 3**。[#23](https://github.com/MycelLayer/Mycel/issues/23) 仍需從初始修訂開始，一次取回兩筆修訂。[#24](https://github.com/MycelLayer/Mycel/issues/24) 追蹤兩種能力交叉宣告的測試。[模擬器審查](docs/reviews/2026-12-28/code-review.md) 也指出，葉節點集合相同並不足以證明讀者選取及呈現相同文字。
+[增量測試資料](../../fixtures/object-sets/depth-3-catchup/fixture.json) 的讀者已有初始修訂與一次後續修訂，只需再取得一筆，驗證的是**深度 2 到 3**。[#23](https://github.com/MycelLayer/Mycel/issues/23) 仍需從初始修訂開始，一次取回兩筆修訂。[#24](https://github.com/MycelLayer/Mycel/issues/24) 追蹤兩種能力交叉宣告的測試。[模擬器審查](../reviews/2026-12-28/code-review.md) 也指出，葉節點集合相同並不足以證明讀者選取及呈現相同文字。
 
 Implementation anchors：
 
@@ -417,8 +417,8 @@ Implementation anchors：
    `crates/mycel-sim/src/model.rs`
    `crates/mycel-sim/src/manifest.rs`
    `sim/README.md`
-   `WIRE-PROTOCOL.en.md`
-   `PROTOCOL.en.md`
+   `docs/protocol/WIRE-PROTOCOL.en.md`
+   `docs/protocol/PROTOCOL.en.md`
 3. Useful commands:
    `cargo test -p mycel-core wire::`
    `cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json`
@@ -447,9 +447,9 @@ Implementation anchors：
 
 1. Design 與 spec files:
    `docs/design-notes/`
-   `PROFILE.fund-auto-disbursement-v0.1.en.md`
-   `PROFILE.mycel-over-tor-v0.1.en.md`
-   `PROJECT-INTENT.md`
+   `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md`
+   `docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md`
+   `docs/project/PROJECT-INTENT.md`
 2. 這個 milestone 的關鍵規則：
    成熟功能應先成為 profiles 或 schemas，再變成 protocol-core work
 
