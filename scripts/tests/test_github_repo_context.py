@@ -20,6 +20,26 @@ class GitHubRepoContextTest(unittest.TestCase):
             repo_context.parse_repo_slug_from_remote("git@github.com:example-org/example-repo.git"),
         )
 
+    def test_parse_repo_slug_preserves_dots_in_repository_name(self) -> None:
+        for remote in (
+            "https://github.com/example-org/reader.ui.git",
+            "https://github.com/example-org/reader.ui",
+            "git@github.com:example-org/reader.ui.git",
+            "git@github.com:example-org/reader.ui",
+        ):
+            with self.subTest(remote=remote):
+                self.assertEqual("example-org/reader.ui", repo_context.parse_repo_slug_from_remote(remote))
+
+    def test_parse_repo_slug_requires_a_repository_name(self) -> None:
+        for remote in (
+            "https://github.com/example-org/",
+            "git@github.com:example-org/.git",
+            "https://github.com/example-org/.",
+            "git@github.com:example-org/..",
+        ):
+            with self.subTest(remote=remote):
+                self.assertIsNone(repo_context.parse_repo_slug_from_remote(remote))
+
     def test_resolve_repo_slug_prefers_explicit_value(self) -> None:
         self.assertEqual(
             "explicit-org/explicit-repo",
