@@ -84,27 +84,29 @@ Use `info` to confirm the workspace paths. Then check the two JSON summaries sep
 | `validate` | `status: "ok"`, `fixture_count: 1` | The selected fixture passed validation. |
 | `sim run` | `result: "pass"`, `peer_count: 3` | The three peers completed sync. Inspect [`checks`](./sim/reports/README.md#reading-a-run) for each outcome and assertion. A leaf comparison covers revision IDs only. |
 
-Open the file named by `report_path` in the second summary. Look for `seed-advertise` in the `events` array to see when the seed announced its verified objects. This example runs in one process. See [Rust Workspace](./RUST-WORKSPACE.md) for the local multi-process example.
+Open the file named by `report_path` in the second summary. Look for `seed-advertise` in the `events` array to see when the seed announced its verified objects. This example runs in one process. See [Rust Workspace](./docs/development/RUST-WORKSPACE.md) for the local multi-process example.
 
 ## Current Status
 
 - Protocol stage: `v0.1` conceptual specification with growing profile and design-note layers
-- `M3` covers reader decisions and indexed governance history. `M4` covers peer sync and evidence from simulator runs. See [current progress](./docs/PROGRESS.md) and the [implementation checklist](./IMPLEMENTATION-CHECKLIST.en.md).
+- `M3` covers reader decisions and indexed governance history. `M4` covers peer sync and evidence from simulator runs. See [current progress](./docs/PROGRESS.md) and the [implementation checklist](./docs/development/IMPLEMENTATION-CHECKLIST.en.md).
 - Current CLI boundary: suitable for internal validation, object inspection, object verification, accepted-head inspection/render with human/debug text modes plus JSON detail, report inspection, and simulator runs inside this repository
 - Not yet delivered: production node behavior, public-network wire sync, or a finished end-user client
 
 ## Read By Goal
 
+[Documentation by topic and language](./docs/README.md) · [Reader MVP roadmap](./docs/reader/READER-ROADMAP.en.md)
+
 If you want the shortest useful path:
 
 - Start by understanding the gap Mycel is trying to fill: [docs/MYCEL-GAP.md](./docs/MYCEL-GAP.md)
-- [Project intent and scope](./PROJECT-INTENT.md)
+- [Project intent and scope](./docs/project/PROJECT-INTENT.md)
 - [Practical problems Mycel addresses](./docs/MYCEL-VALUE.md)
 - [Use cases and expected outcomes](./docs/MYCEL-GRANT-CONCEPT-NOTE.md)
-- Start here for the protocol core: [PROTOCOL.en.md](./PROTOCOL.en.md)
-- Read transport rules next: [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md)
-- See implementation order: [ROADMAP.md](./ROADMAP.md)
-- See build checklist: [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md)
+- Start here for the protocol core: [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md)
+- Read transport rules next: [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md)
+- See implementation order: [ROADMAP.md](./docs/project/ROADMAP.md)
+- See build checklist: [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md)
 
 If you want to contribute from a fresh environment:
 
@@ -122,7 +124,7 @@ For more structured task intake, start with issues labeled `ai-ready` and `well-
 
 If you want to understand the current Rust implementation:
 
-- Workspace map: [RUST-WORKSPACE.md](./RUST-WORKSPACE.md)
+- Workspace map: [RUST-WORKSPACE.md](./docs/development/RUST-WORKSPACE.md)
 - Simulator scaffold: [sim/README.md](./sim/README.md)
 - Fixture layout: [fixtures/README.md](./fixtures/README.md)
 
@@ -138,12 +140,12 @@ If you want the design layer behind current decisions:
 
 ### Specs
 
-- [PROTOCOL.en.md](./PROTOCOL.en.md): core protocol specification
-- [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md): transport message format and sync flow draft
-- [ROADMAP.md](./ROADMAP.md): phased build order from first client to later expansion
-- [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md): implementation checklist for a narrow interoperable client
-- [PROFILE.fund-auto-disbursement-v0.1.en.md](./PROFILE.fund-auto-disbursement-v0.1.en.md): narrow app-layer custody profile draft
-- [PROFILE.mycel-over-tor-v0.1.en.md](./PROFILE.mycel-over-tor-v0.1.en.md): narrow Tor-oriented deployment profile draft
+- [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md): core protocol specification
+- [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md): transport message format and sync flow draft
+- [ROADMAP.md](./docs/project/ROADMAP.md): phased build order from first client to later expansion
+- [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md): implementation checklist for a narrow interoperable client
+- [PROFILE.fund-auto-disbursement-v0.1.en.md](./docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md): narrow app-layer custody profile draft
+- [PROFILE.mycel-over-tor-v0.1.en.md](./docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md): narrow Tor-oriented deployment profile draft
 
 ### Design Notes
 
@@ -158,7 +160,7 @@ If you want the design layer behind current decisions:
 
 ### Meta
 
-- [PROJECT-INTENT.md](./PROJECT-INTENT.md): project-intent boundary notes
+- [PROJECT-INTENT.md](./docs/project/PROJECT-INTENT.md): project-intent boundary notes
 - [docs/PROJECT-NAMING.md](./docs/PROJECT-NAMING.md): naming boundary between `Mycel` and the public-facing `MycelLayer`
 - [CONTRIBUTING.md](./CONTRIBUTING.md): contribution expectations
 - [docs/DEV-SETUP.md](./docs/DEV-SETUP.md): shortest path from fresh checkout to a usable dev environment

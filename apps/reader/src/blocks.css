@@ -1,0 +1,43 @@
+.block-list { margin: 22px 0; text-align: start; }
+.block-row {
+  min-width: 0;
+  margin-block: 8px;
+  padding: 10px 16px;
+  border-inline-start: 3px solid var(--rule);
+  scroll-margin-top: 12px;
+}
+.block-row:has(.block-link[aria-current]) {
+  border-color: var(--ink);
+  background: var(--tint);
+}
+.block-link {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+.block-link[aria-current] { font-weight: 700; text-decoration: none; }
+.block-link[aria-current]::after { content: '　已選取'; }
+.block-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+  min-height: 1lh;
+  font: 18px/1.8 "Noto Serif CJK TC", "PMingLiU", serif;
+  color: inherit;
+}
+:is(h1, h2, h3, h4, h5, h6).block-content { font-size: 23px; font-weight: 600; letter-spacing: .03em; }
+blockquote.block-content { border-inline-start: 2px solid var(--rule); padding-inline-start: 1em; }
+[data-kind="verse"] .block-content { line-height: 2.1; }
+[data-kind="annotation"] .block-content, [data-kind="metadata"] .block-content {
+  font: 14px/1.75 system-ui, sans-serif;
+  color: var(--muted);
+}
+.sample { min-width: 0; }
+.sample article { padding: 22px 0 12px; }
+.sample [data-block="blk:line"] {
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.6;
+  letter-spacing: .06em;
+  color: var(--ink);
+}

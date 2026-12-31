@@ -84,23 +84,25 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 | `validate` | `status: "ok"`、`fixture_count: 1` | 指定的测试样例通过验证。 |
 | `sim run` | `result: "pass"`、`peer_count: 3` | 三个节点已完成同步。可在 [`checks`](./sim/reports/README.md#reading-a-run) 逐项查看结果与断言。叶节点比对只检查修订 ID。 |
 
-打开第二份摘要中 `report_path` 指向的文件，在 `events` 数组中查找 `seed-advertise`，就能看到种子节点何时公布已验证的对象。这个示例在单个进程中运行。本地多进程示例请参阅 [Rust 工作区](./RUST-WORKSPACE.md)。
+打开第二份摘要中 `report_path` 指向的文件，在 `events` 数组中查找 `seed-advertise`，就能看到种子节点何时公布已验证的对象。这个示例在单个进程中运行。本地多进程示例请参阅 [Rust 工作区](./docs/development/RUST-WORKSPACE.md)。
 
 ## 当前状态
 
 - 协议阶段：`v0.1` 概念规格，并持续补充 profile 和 design-note 层
-- `M3` 聚焦阅读版本的选取依据与治理历史索引，`M4` 聚焦节点同步与模拟结果的验证。详见[当前进度](./docs/PROGRESS.md)与[实现清单](./IMPLEMENTATION-CHECKLIST.zh-CN.md)。
+- `M3` 聚焦阅读版本的选取依据与治理历史索引，`M4` 聚焦节点同步与模拟结果的验证。详见[当前进度](./docs/PROGRESS.md)与[实现清单](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)。
 - 当前 CLI 边界：适合在本仓库内做验证、对象检查、对象校验、accepted-head 检查、报告检查和模拟器运行
 - 尚未交付：正式可上线的节点行为、公开网络 wire sync，或完整的终端用户客户端
 
 ## 按目标阅读
+
+[按主题和语言查找文档](./docs/README.md) · [Reader MVP 路线图](./docs/reader/READER-ROADMAP.zh-CN.md)
 
 当前 `zh-CN` 支持已经覆盖主要入口文件，但还不是全量三语同步。
 
 如果你想用简体中文先建立整体理解，建议按这个顺序读：
 
 - 先理解 Mycel 想补上的空白：[docs/MYCEL-GAP.zh-CN.md](./docs/MYCEL-GAP.zh-CN.md)
-- [项目初衷与范围](./PROJECT-INTENT.zh-CN.md)
+- [项目初衷与范围](./docs/project/PROJECT-INTENT.zh-CN.md)
 - [Mycel 能解决的实际问题](./docs/MYCEL-VALUE.zh-CN.md)
 - [应用场景与预期成果（英文）](./docs/MYCEL-GRANT-CONCEPT-NOTE.md)
 - 再看本地化术语约定：[docs/TERMINOLOGY.zh-CN.md](./docs/TERMINOLOGY.zh-CN.md)
@@ -108,15 +110,15 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 如果你接下来要深入协议和实现，当前建议按这个顺序继续读：
 
-- 协议核心：[PROTOCOL.zh-CN.md](./PROTOCOL.zh-CN.md)
-- 传输规则：[WIRE-PROTOCOL.zh-CN.md](./WIRE-PROTOCOL.zh-CN.md)
-- 实现顺序：[ROADMAP.zh-CN.md](./ROADMAP.zh-CN.md)
-- 实现检查清单：[IMPLEMENTATION-CHECKLIST.zh-CN.md](./IMPLEMENTATION-CHECKLIST.zh-CN.md)
+- 协议核心：[PROTOCOL.zh-CN.md](./docs/protocol/PROTOCOL.zh-CN.md)
+- 传输规则：[WIRE-PROTOCOL.zh-CN.md](./docs/protocol/WIRE-PROTOCOL.zh-CN.md)
+- 实现顺序：[ROADMAP.zh-CN.md](./docs/project/ROADMAP.zh-CN.md)
+- 实现检查清单：[IMPLEMENTATION-CHECKLIST.zh-CN.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
 
 如果你需要对照当前最原始的规范表述，再回看英文版：
 
-- [PROTOCOL.en.md](./PROTOCOL.en.md)
-- [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md)
+- [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md)
+- [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md)
 
 ## 从这里开始参与贡献
 
@@ -139,11 +141,11 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 - [docs/MYCEL-GAP.zh-CN.md](./docs/MYCEL-GAP.zh-CN.md)
 - [docs/DEV-SETUP.zh-CN.md](./docs/DEV-SETUP.zh-CN.md)
 - [docs/TERMINOLOGY.zh-CN.md](./docs/TERMINOLOGY.zh-CN.md)
-- [ROADMAP.zh-CN.md](./ROADMAP.zh-CN.md)
-- [IMPLEMENTATION-CHECKLIST.zh-CN.md](./IMPLEMENTATION-CHECKLIST.zh-CN.md)
-- [PROTOCOL.zh-CN.md](./PROTOCOL.zh-CN.md)
-- [WIRE-PROTOCOL.zh-CN.md](./WIRE-PROTOCOL.zh-CN.md)
-- [PROJECT-INTENT.zh-CN.md](./PROJECT-INTENT.zh-CN.md)
+- [ROADMAP.zh-CN.md](./docs/project/ROADMAP.zh-CN.md)
+- [IMPLEMENTATION-CHECKLIST.zh-CN.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
+- [PROTOCOL.zh-CN.md](./docs/protocol/PROTOCOL.zh-CN.md)
+- [WIRE-PROTOCOL.zh-CN.md](./docs/protocol/WIRE-PROTOCOL.zh-CN.md)
+- [PROJECT-INTENT.zh-CN.md](./docs/project/PROJECT-INTENT.zh-CN.md)
 - [docs/PLANNING-SYNC-PLAN.zh-CN.md](./docs/PLANNING-SYNC-PLAN.zh-CN.md)
 
 后续如果继续扩展，优先顺序应该是：

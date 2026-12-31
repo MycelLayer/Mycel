@@ -7,7 +7,7 @@ Use it together with:
 - [`README.md`](../README.md)
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 - [`BOT-CONTRIBUTING.md`](../BOT-CONTRIBUTING.md)
-- [`RUST-WORKSPACE.md`](../RUST-WORKSPACE.md)
+- [`RUST-WORKSPACE.md`](development/RUST-WORKSPACE.md)
 
 ## 0. What You Need
 
@@ -141,10 +141,10 @@ python3 -m unittest discover -s scripts/tests
 Before changing anything, read in this order:
 
 1. [`README.md`](../README.md)
-2. [`ROADMAP.md`](../ROADMAP.md)
-3. [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md)
-4. [`PROTOCOL.en.md`](../PROTOCOL.en.md)
-5. [`WIRE-PROTOCOL.en.md`](../WIRE-PROTOCOL.en.md)
+2. [`ROADMAP.md`](project/ROADMAP.md)
+3. [`IMPLEMENTATION-CHECKLIST.en.md`](development/IMPLEMENTATION-CHECKLIST.en.md)
+4. [`PROTOCOL.en.md`](protocol/PROTOCOL.en.md)
+5. [`WIRE-PROTOCOL.en.md`](protocol/WIRE-PROTOCOL.en.md)
 6. [`BOT-CONTRIBUTING.md`](../BOT-CONTRIBUTING.md) if you are using an AI coding agent
 
 ## 4. First Commands To Run

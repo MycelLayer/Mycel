@@ -29,7 +29,7 @@ def read_connector(path: str) -> dict:
         raise ValueError(f"expected a connector report for {ACTOR} on {REPOSITORY}")
     if not isinstance(data.get("head"), str) or not re.fullmatch("[0-9a-f]{40}", data["head"]):
         raise ValueError("connector report needs the full main commit SHA")
-    for key in ("issues", "pull_requests"):
+    for key in ("issues", "pull_requests", "external_only"):
         if key in data and (not isinstance(data[key], list)
                             or any(type(n) is not int or n < 1 for n in data[key])):
             raise ValueError(f"{key} must contain positive GitHub numbers")

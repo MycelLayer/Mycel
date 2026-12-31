@@ -49,8 +49,8 @@ Responsibilities:
 
 Primary documents:
 
-- `PROTOCOL.*`
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 
 If this layer is unstable, the rest of the stack cannot interoperate reliably.
 
@@ -70,8 +70,8 @@ Responsibilities:
 
 Primary documents:
 
-- `IMPLEMENTATION-CHECKLIST.*`
-- parts of `PROTOCOL.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
+- parts of `docs/protocol/PROTOCOL.*`
 
 This is the first concrete implementation layer for a real client or node.
 
@@ -89,8 +89,8 @@ Responsibilities:
 
 Primary documents:
 
-- `WIRE-PROTOCOL.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
 This is where Mycel stops being only a text model and becomes an actual networked system.
@@ -109,7 +109,7 @@ Responsibilities:
 
 Primary documents:
 
-- `PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
 - `DESIGN-NOTES.client-non-discretionary-multi-view.*`
 - `DESIGN-NOTES.two-maintainer-role.*`
 - `DESIGN-NOTES.governance-history-security.*`
@@ -170,7 +170,7 @@ Responsibilities:
 
 Primary documents:
 
-- `PROFILE.fund-auto-disbursement-v0.1.*`
+- `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.*`
 - `DESIGN-NOTES.policy-driven-threshold-custody.*`
 - `DESIGN-NOTES.auto-signer-consent-model.*`
 - `DESIGN-NOTES.sensor-triggered-donation.*`
@@ -193,7 +193,7 @@ Responsibilities:
 Primary documents:
 
 - `DESIGN-NOTES.mycel-anonymity-model.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 
 This layer matters because Mycel's verifiable history can otherwise become highly linkable over time.
 
@@ -213,7 +213,7 @@ Responsibilities:
 
 Primary documents:
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - reader-oriented parts of the various design notes
 
 This layer is not yet fully formalized in one UI note, but the current docs imply a reader-first client model.
@@ -231,7 +231,7 @@ Instead, it defines:
 
 Primary documents:
 
-- `PROJECT-INTENT.*`
+- `docs/project/PROJECT-INTENT.*`
 - `DESIGN-NOTES.mycel-protocol-upgrade-philosophy.*`
 - `AGENTS.md`
 

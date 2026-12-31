@@ -26,9 +26,9 @@ ROLE_DEFAULT_ITEMS: dict[str, dict[str, list[dict[str, str]]]] = {
     "en": {
         "coding": [
             {
-                "text": "review ROADMAP.md and identify the highest-value next coding work",
+                "text": "review docs/project/ROADMAP.md and identify the highest-value next coding work",
                 "tradeoff": "best roadmap alignment, but it spends a little time on prioritization before implementation",
-                "roadmap": "ROADMAP.md / next coding slice",
+                "roadmap": "docs/project/ROADMAP.md / next coding slice",
             },
             {
                 "text": "review the latest CQH issue and identify high-value work items",
@@ -59,9 +59,9 @@ ROLE_DEFAULT_ITEMS: dict[str, dict[str, list[dict[str, str]]]] = {
     "zh-TW": {
         "coding": [
             {
-                "text": "檢查 ROADMAP.md，找出最高價值的下一個 coding 工作",
+                "text": "檢查 docs/project/ROADMAP.md，找出最高價值的下一個 coding 工作",
                 "tradeoff": "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷",
-                "roadmap": "ROADMAP.md / next coding slice",
+                "roadmap": "docs/project/ROADMAP.md / next coding slice",
             },
             {
                 "text": "檢查最新的 CQH issue，整理高價值工作項目",

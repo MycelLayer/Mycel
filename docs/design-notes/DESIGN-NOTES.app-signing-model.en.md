@@ -19,8 +19,8 @@ The main design principles are:
 
 Related notes and specifications:
 
-- `PROTOCOL.*` for the normative v0.1 object-signature matrix
-- `WIRE-PROTOCOL.*` for transport-envelope signatures
+- `docs/protocol/PROTOCOL.*` for the normative v0.1 object-signature matrix
+- `docs/protocol/WIRE-PROTOCOL.*` for transport-envelope signatures
 - `DESIGN-NOTES.signature-role-matrix.*` for app-layer signer roles
 - `DESIGN-NOTES.signature-priority.*` for app-layer signing priorities
 - `DESIGN-NOTES.mycel-app-layer.*` for effect requests and receipts

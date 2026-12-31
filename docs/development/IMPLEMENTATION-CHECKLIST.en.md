@@ -2,7 +2,7 @@
 
 Updated 2026-12-29. `M1` and the narrow scope of `M2` are closed. Sections 15 and 16 track the remaining `M3` and `M4` work.
 
-[Reader MVP draft](READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
+[Reader MVP draft](../reader/READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
 
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
@@ -227,7 +227,7 @@ Use this section as the active implementation checklist for the still-open post-
 
 - [x] Exercise first and incremental sync between peer stores and across local processes.
 - [x] Verify that a repeated sync writes no new objects and that selective sync retains only requested documents.
-- [x] Fetch a single missing revision and its patch from depth 2 to 3. The [fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one follow-up.
+- [x] Fetch a single missing revision and its patch from depth 2 to 3. The [fixture](../../fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one follow-up.
 - [x] Check sender, message order, advertised Snapshot and View metadata, reachability, stale and unrequested objects, `ERROR` handling and missing or final `BYE`.
 - [x] On document-scoped `HEADS replace=true`, preserve pending roots and dependencies still reachable from unaffected documents. Reject dependencies owned only by withdrawn roots.
 - [ ] Start with genesis alone and fetch both missing revisions and their patches from a depth-3 peer in one pass. Prove which objects were transferred. [#23](https://github.com/MycelLayer/Mycel/issues/23)
@@ -236,5 +236,5 @@ Use this section as the active implementation checklist for the still-open post-
 
 ## 17. Cross-Surface Closure Rules
 
-- [x] Align all three roadmap and checklist editions, [the progress summary](docs/PROGRESS.md) and all three public progress pages for this checkpoint.
-- [x] Close completed tasks and link each actionable follow-up to its own acceptance criteria. Repeat the [planning sync](docs/PLANNING-SYNC-PLAN.md) when status changes.
+- [x] Align all three roadmap and checklist editions, [the progress summary](../PROGRESS.md) and all three public progress pages for this checkpoint.
+- [x] Close completed tasks and link each actionable follow-up to its own acceptance criteria. Repeat the [planning sync](../PLANNING-SYNC-PLAN.md) when status changes.

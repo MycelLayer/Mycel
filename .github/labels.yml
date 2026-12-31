@@ -5,6 +5,18 @@ labels:
   - name: well-scoped
     color: "1d76db"
     description: Narrow scope with clear file boundaries and limited side effects.
+  - name: external-only
+    color: "ededed"
+    description: ""
+  - name: open-pool
+    color: "ededed"
+    description: ""
+  - name: internal-only
+    color: "ededed"
+    description: ""
+  - name: zero-setup
+    color: "ededed"
+    description: ""
   - name: heavy-lift
     color: "b60205"
     description: Substantial implementation work suitable for longer autonomous sessions.

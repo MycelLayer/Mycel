@@ -32,7 +32,7 @@ from item_id_checklist import (
 from item_id_checklist_mark import ItemIdChecklistMarkError, update_checklist_items
 from agent_bootstrap_ci import lookup_latest_completed_ci, next_ci_action
 from agent_guard import check_agent
-from agent_tasks import AGENT_ROLE, CONTINUATION_HEADINGS, TASKS, accepts_continuation, task_for
+from agent_tasks import AGENT_ROLE, CONTINUATION_HEADINGS, TASKS, accepts_continuation, internal_handoff, task_for
 from render_next_work_items import NextWorkItemsError, render_payload as render_next_work_items_payload
 
 
@@ -414,11 +414,11 @@ def capture_git_state_snapshot() -> dict[str, object]:
     }
 
 
-def store_git_state_snapshot(agent_uid: str, batch_num: int) -> None:
+def store_git_state_snapshot(agent_uid: str, batch_num: int, candidates: list[int] | None) -> None:
     path = workcycle_git_state_path(agent_uid, batch_num)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(capture_git_state_snapshot(), indent=2, sort_keys=True) + "\n",
+        json.dumps({**capture_git_state_snapshot(), "internal_issues": candidates}, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
@@ -766,23 +766,24 @@ def build_sync_cadence_next_work_item(
             or not isinstance(remaining, int)
         ):
             raise WorkCycleError("sync cadence contains an incomplete surface")
+        distance = raw_surface.get("commit_count", highest_distance)
         if status == "due":
             due_names.append(name)
             if locale == "zh-TW":
                 surface_summaries.append(
-                    f"sync {name} 已到期（{highest_distance}/{threshold} commits）"
+                    f"sync {name} 已到期（{distance}/{threshold} commits）"
                 )
             else:
                 surface_summaries.append(
-                    f"sync {name} is due ({highest_distance}/{threshold} commits)"
+                    f"sync {name} is due ({distance}/{threshold} commits)"
                 )
         elif locale == "zh-TW":
             surface_summaries.append(
-                f"sync {name} 尚未到期（{highest_distance}/{threshold} commits，還有 {remaining} commits）"
+                f"sync {name} 尚未到期（{distance}/{threshold} commits，還有 {remaining} commits）"
             )
         else:
             surface_summaries.append(
-                f"sync {name} is not due ({highest_distance}/{threshold} commits, {remaining} remaining)"
+                f"sync {name} is not due ({distance}/{threshold} commits, {remaining} remaining)"
             )
 
     if locale == "zh-TW":
@@ -1875,6 +1876,12 @@ def close_cycle(args: argparse.Namespace, agent: dict, guard_result: dict, label
     sync_cadence = load_sync_cadence() if task == "doc" or changed else None
     if sync_cadence is not None:
         print(f"sync_cadence: {sync_cadence['status']}")
+        if sync_cadence.get("backlog") is not None:
+            print("backlog: " + json.dumps(sync_cadence["backlog"]))
+        if sync_cadence.get("pr_review") is not None:
+            print("pr_review: " + json.dumps(sync_cadence["pr_review"]))
+    snapshot = load_git_state_snapshot(agent_uid, latest_batch) or {}
+    same_role_handoff = internal_handoff(same_role_handoff, snapshot.get("internal_issues"))
     next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(
         agent_uid=agent_uid,
         batch_num=latest_batch,
@@ -2016,8 +2023,11 @@ def main() -> int:
                 if ci is not None:
                     print("latest_completed_ci: " + json.dumps(ci, sort_keys=True))
                     print("ci_action: " + str(next_ci_action(task, ci, locale=resolve_preferred_response_locale())))
+            from agent_environment import coordinated_selection
+            selection = coordinated_selection(ROOT_DIR, args.github_context)
+            print("issue_selection: " + json.dumps(selection))
             started_at = perf_counter()
-            store_git_state_snapshot(agent_uid, batch_num)
+            store_git_state_snapshot(agent_uid, batch_num, selection["internal_issues"])
             store_owned_paths_snapshot(agent_uid, batch_num, set())
             begin_token_snapshot = store_token_usage_snapshot(agent_uid, batch_num)
             if phase_timings is not None:

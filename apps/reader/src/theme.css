@@ -1,0 +1,86 @@
+:root {
+  color-scheme: light;
+  --canvas: #f6f4ec;
+  --paper: #fffef9;
+  --field: #ffffff;
+  --text: #213c36;
+  --muted: #52665d;
+  --ink: #125e50;
+  --ink-hover: #07463c;
+  --on-ink: #ffffff;
+  --tint: #f2f5ef;
+  --hover: #dfe9de;
+  --disabled: #606e67;
+  --border: #77897f;
+  --rule: #d6d9cd;
+  --divider: #92a49a;
+  --stamp: #9e462d;
+  --error: #96301d;
+  --highlight: #fce4ad;
+  --highlight-text: #4d331c;
+  --shadow: #273d3110;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101917;
+  --paper: #192521;
+  --field: #12201d;
+  --text: #f1efe5;
+  --muted: #bccdc5;
+  --ink: #91debf;
+  --ink-hover: #b9f0d6;
+  --on-ink: #0b3026;
+  --tint: #21342d;
+  --hover: #30493f;
+  --disabled: #a4b7ad;
+  --border: #839e90;
+  --rule: #395049;
+  --divider: #516b60;
+  --stamp: #ffb596;
+  --error: #ffad9d;
+  --highlight: #714915;
+  --highlight-text: #fff2cf;
+  --shadow: #0003;
+}
+:root[data-theme="dark"] .cover { filter: brightness(.78) saturate(.9); }
+::selection { color: var(--on-ink); background: var(--ink); }
+textarea::placeholder { color: var(--muted); opacity: 1; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+header { column-gap: 24px; }
+header nav { margin-inline-start: auto; }
+.themes {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.themes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border: none;
+}
+.themes svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.themes button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+@media (max-width: 940px) {
+  header { column-gap: 10px; }
+  .themes button { padding: 0; width: 34px; height: 34px; }
+  .themes span { display: none; }
+}
+@media (max-width: 650px) {
+  header nav { order: 1; width: 100%; justify-content: space-between; }
+}
+@media (max-width: 360px) {
+  header > a { font-size: 18px; gap: 4px; }
+  header > a svg { width: 30px; }
+}
+@media (forced-colors: active) {
+  .themes button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

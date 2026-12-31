@@ -6,7 +6,7 @@
 
 讀者能否比較兩段文字、說明自己讀的是誰認可的版本，並離線驗證引文？用《道德經》第一章和 Mycel 協定規格的修訂歷史來測試。公開展示應讓訪客免安裝、免註冊，也無須操作命令列。
 
-R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實作清單](IMPLEMENTATION-CHECKLIST.zh-TW.md)中的 M3、M4 照常推進。日期、資源分配及版本標記均為預估，待 R0 盤點 API 後再評估。
+R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.md)與[實作清單](../development/IMPLEMENTATION-CHECKLIST.zh-TW.md)中的 M3、M4 照常推進。日期、資源分配及版本標記均為預估，待 R0 盤點 API 後再評估。
 
 ## 里程碑與驗收
 
@@ -31,25 +31,25 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實�
 - [x] R0.2 — 列出缺少的功能及對讀者的影響。 [功能缺口（英文）](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact)
 - [x] R0.3 — 以架構決策紀錄說明架構、技術選型與取捨。 [ADR 001（英文）](READER-ARCHITECTURE.en.md)
 - [x] R0.4 — 定義 Reader API 的請求、回應與錯誤範例。 [Reader API v1（英文）](READER-API.en.md)
-- [x] R0.5 — 建立專案目錄、單一啟動指令及 CI 基本測試。 [啟動與測試（英文）](apps/reader/README.md)
-- [x] R0.6 — 選定《道德經》第一章的三個底本。 [底本選擇（英文）](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
-- [x] R0.7 — 記錄每份底本的來源、轉錄方式與再散布授權。 [轉錄與授權（英文）](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
-- [x] R0.8 — 匯入協定規格歷史版本，保留原始提交識別碼。 [匯入說明（英文）](apps/reader/README.md#protocol-import)
-- [x] R0.9 — 建立兩個明確標為虛構、共用同一修訂歷史的團體。 [虛構團體（英文）](apps/reader/README.md#fictional-groups)
-- [x] R0.10 — 說明認可版本、修訂圖末端與待審提案的區別。 [認可、末端與待審提案實例（英文）](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels)
-- [x] R0.11 — 定義支持、撤回支持與修訂待審時的預期結果。 [支持與待審修訂（英文）](docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits)
+- [x] R0.5 — 建立專案目錄、單一啟動指令及 CI 基本測試。 [啟動與測試（英文）](../../apps/reader/README.md)
+- [x] R0.6 — 選定《道德經》第一章的三個底本。 [底本選擇（英文）](DAODEJING-01.en.md#r06-edition-selection)
+- [x] R0.7 — 記錄每份底本的來源、轉錄方式與再散布授權。 [轉錄與授權（英文）](DAODEJING-01.en.md#r07-transcription-and-redistribution)
+- [x] R0.8 — 匯入協定規格歷史版本，保留原始提交識別碼。 [匯入說明（英文）](../../apps/reader/README.md#protocol-import)
+- [x] R0.9 — 建立兩個明確標為虛構、共用同一修訂歷史的團體。 [虛構團體（英文）](../../apps/reader/README.md#fictional-groups)
+- [x] R0.10 — 說明認可版本、修訂圖末端與待審提案的區別。 [認可、末端與待審提案實例（英文）](ACCEPTANCE.en.md#r010-reading-the-labels)
+- [x] R0.11 — 定義支持、撤回支持與修訂待審時的預期結果。 [支持與待審修訂（英文）](ACCEPTANCE.en.md#r011-support-and-pending-edits)
 
-**驗收條件** · 從乾淨的工作目錄啟動，取得兩組文本及其來源。 [文集驗收（英文）](apps/reader/README.md#r0-collection-checks)
+**驗收條件** · 從乾淨的工作目錄啟動，取得兩組文本及其來源。 [文集驗收（英文）](../../apps/reader/README.md#r0-collection-checks)
 
 ### R1 · 閱讀
 
-- [ ] R1.1 — 列出兩組文本及來源說明。
-- [ ] R1.2 — 提供章節與規格小節導覽。
-- [ ] R1.3 — 切換版本並顯示修訂識別碼。
-- [ ] R1.4 — 依序顯示區塊，保留標點與分段。
-- [ ] R1.5 — 提供指定修訂與段落的固定連結。
-- [ ] R1.6 — 檢查窄螢幕與寬螢幕是否截斷文字。
-- [ ] R1.7 — 提供對比清晰的明暗主題。
+- [x] R1.1 — 列出兩組文本及來源說明。 [文集目錄（英文）](../../apps/reader/README.md#collection-index)
+- [x] R1.2 — 提供章節與規格小節導覽。 [章節導覽（英文）](../../apps/reader/README.md#chapter-and-section-navigation)
+- [x] R1.3 — 切換版本並顯示修訂識別碼。 [版本選擇（英文）](../../apps/reader/README.md#select-a-revision)
+- [x] R1.4 — 依序顯示區塊，保留標點與分段。 [區塊閱讀（英文）](../../apps/reader/README.md#read-blocks-in-order)
+- [x] R1.5 — 提供指定修訂與段落的固定連結。 [段落固定連結（英文）](../../apps/reader/README.md#share-a-fixed-passage)
+- [x] R1.6 — 檢查窄螢幕與寬螢幕是否截斷文字。 [螢幕寬度測試（英文）](../../apps/reader/README.md#narrow-and-wide-screens)
+- [x] R1.7 — 提供對比清晰的明暗主題。 [明暗主題（英文）](../../apps/reader/README.md#reading-themes)
 - [ ] R1.8 — 切換英文與繁中介面時保留閱讀位置。
 - [ ] R1.9 — 版本無法取得時說明原因並提供返回文本清單的方式。
 
@@ -139,7 +139,7 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實�
 
 Reader 約需八週，共 136–216 工程小時（每週約 17–27 小時），另計 Core 維護及等待測試者的時間。評估離線驗證、治理與整合風險後，再檢視樂觀的 2 月 14 日、目標的 2 月 28 日及保守的 3 月 31 日三種時程。
 
-建議分配 60% 給 Reader、25% 給 Core 正確性與維護、10% 給文件、5% 給探索。優先處理認可規則、驗證、Reader API、CI、相依套件與回歸問題。暫緩無關的協定擴充，詳見[功能提案原則](AGENTS.md#feature-policy)。
+建議分配 60% 給 Reader、25% 給 Core 正確性與維護、10% 給文件、5% 給探索。優先處理認可規則、驗證、Reader API、CI、相依套件與回歸問題。暫緩無關的協定擴充，詳見[功能提案原則](../../AGENTS.md#feature-policy)。
 
 MVP 維持唯讀。線上編輯、個人治理設定、任意文件匯入與全文搜尋最早於 v0.2 評估，P2P 操作與協作編輯最早於 v0.3 評估。AI 解讀、原生應用與帳號系統未定。2027 年第一季聚焦閱讀與驗證，後續可探索第二季匯入與發布、第三季協作與治理、第四季同步與散布。
 

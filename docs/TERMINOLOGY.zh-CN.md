@@ -10,7 +10,7 @@
 - 降低 `document`、`accepted head`、`profile` 等术语的误读
 - 让 `zh-CN` 文档采用中国大陆习惯的技术写法，而不是只把繁体改成简体
 
-这份术语表不是规范来源。规范性定义仍以 [`PROTOCOL.en.md`](../PROTOCOL.en.md) 为准。
+这份术语表不是规范来源。规范性定义仍以 [`PROTOCOL.en.md`](protocol/PROTOCOL.en.md) 为准。
 
 ## 1. 使用原则
 

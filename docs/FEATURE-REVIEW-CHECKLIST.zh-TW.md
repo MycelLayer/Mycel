@@ -184,10 +184,10 @@
 
 請搭配下列文件一起使用這份檢查清單：
 
-- [ROADMAP.zh-TW.md](../ROADMAP.zh-TW.md)
-- [IMPLEMENTATION-CHECKLIST.zh-TW.md](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
-- [PROTOCOL.zh-TW.md](../PROTOCOL.zh-TW.md)
-- [WIRE-PROTOCOL.zh-TW.md](../WIRE-PROTOCOL.zh-TW.md)
+- [ROADMAP.zh-TW.md](project/ROADMAP.zh-TW.md)
+- [IMPLEMENTATION-CHECKLIST.zh-TW.md](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [PROTOCOL.zh-TW.md](protocol/PROTOCOL.zh-TW.md)
+- [WIRE-PROTOCOL.zh-TW.md](protocol/WIRE-PROTOCOL.zh-TW.md)
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)
 
 如果這些表面彼此不一致，請依照 [PLANNING-SYNC-PLAN.zh-TW.md](./PLANNING-SYNC-PLAN.zh-TW.md) 的目前同步流程處理。

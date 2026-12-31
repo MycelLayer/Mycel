@@ -35,13 +35,13 @@ cargo run -p mycel-cli -- head render doc:sample --input minimal-head-selection 
 
 Inspection returned `status = ok` and `verified_revision_count = 3`. Rendering correctly rejected the selected revision because its placeholder `hash:state-b` disagreed with the recomputed state. This built-in example is designed for inspection.
 
-[Candidate collection](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L1552) checks individual revision objects. [Rendering](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L2531) verifies the selection against the object index and replays it. [Protocol §10.1.2](../../../PROTOCOL.en.md#1012-eligible-heads) requires state verification for eligibility.
+[Candidate collection](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L1552) checks individual revision objects. [Rendering](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L2531) verifies the selection against the object index and replays it. [Protocol §10.1.2](../../protocol/PROTOCOL.en.md#1012-eligible-heads) requires state verification for eligibility.
 
 **Regression test.** Distinguish an object that passed structural and signature checks from a revision whose state has been replayed. Exercise missing dependencies, a mismatched state and a fully replayable bundle. Only the last should be presented as fully verified.
 
 ### 3. The explanation gives score credit for a positive tie
 
-In the first and third cases below, both revisions score 1. The newer revision wins as [§10.1.4](../../../PROTOCOL.en.md#1014-selector-score) specifies. The trace says `higher_selector_score` because [the caller](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L947) tests whether the winning score is positive. That check also succeeds for a tie.
+In the first and third cases below, both revisions score 1. The newer revision wins as [§10.1.4](../../protocol/PROTOCOL.en.md#1014-selector-score) specifies. The trace says `higher_selector_score` because [the caller](https://github.com/MycelLayer/Mycel/blob/762d8c5ce7be9c3ca35b6d3a658f81fd2eebcc4f/crates/mycel-core/src/head.rs#L947) tests whether the winning score is positive. That check also succeeds for a tie.
 
 **Regression test.** Derive the reason from the first field that distinguishes the winner from the runner-up after eligibility and viewer checks. Test a 2–1 lead, a 1–1 tie, a 0–0 tie, equal timestamps resolved by revision ID, and a candidate excluded by viewer gating. Assert both the revision ID and the reported reason.
 

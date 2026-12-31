@@ -6,7 +6,7 @@
 
 Can a reader compare two passages, explain whose version they are reading and verify a quotation offline? Test this with chapter 1 of the *Daodejing* and the history of Mycel’s own protocol specification. The public demo should require no installation, account or command line.
 
-R0–R7 track the proposed Reader work separately from the [core roadmap](ROADMAP.md) and [implementation checklist](IMPLEMENTATION-CHECKLIST.en.md). Existing M3 and M4 work stays active. All dates, allocations and release labels are estimates pending the R0 API review.
+R0–R7 track the proposed Reader work separately from the [core roadmap](../project/ROADMAP.md) and [implementation checklist](../development/IMPLEMENTATION-CHECKLIST.en.md). Existing M3 and M4 work stays active. All dates, allocations and release labels are estimates pending the R0 API review.
 
 ## Milestones and exit tests
 
@@ -31,25 +31,25 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R0.2 — List missing capabilities and their impact on readers. [Reader gaps](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact)
 - [x] R0.3 — Record the architecture, stack and tradeoffs in a decision record. [ADR 001](READER-ARCHITECTURE.en.md)
 - [x] R0.4 — Define Reader API requests, responses and error examples. [Reader API v1](READER-API.en.md)
-- [x] R0.5 — Set up the project layout, one-command startup and CI smoke test. [Startup and smoke test](apps/reader/README.md)
-- [x] R0.6 — Select three editions of chapter 1 of the Daodejing. [Edition selection](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
-- [x] R0.7 — Document each source, transcription and redistribution permission. [Transcription and reuse](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
-- [x] R0.8 — Import specification revisions with their original commit IDs. [Protocol import](apps/reader/README.md#protocol-import)
-- [x] R0.9 — Create two clearly fictional groups sharing one revision history. [Fictional groups](apps/reader/README.md#fictional-groups)
-- [x] R0.10 — Document how accepted heads differ from structural tips and proposals. [Decision labels and worked example](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels)
-- [x] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits. [Support and pending edits](docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits)
+- [x] R0.5 — Set up the project layout, one-command startup and CI smoke test. [Startup and smoke test](../../apps/reader/README.md)
+- [x] R0.6 — Select three editions of chapter 1 of the Daodejing. [Edition selection](DAODEJING-01.en.md#r06-edition-selection)
+- [x] R0.7 — Document each source, transcription and redistribution permission. [Transcription and reuse](DAODEJING-01.en.md#r07-transcription-and-redistribution)
+- [x] R0.8 — Import specification revisions with their original commit IDs. [Protocol import](../../apps/reader/README.md#protocol-import)
+- [x] R0.9 — Create two clearly fictional groups sharing one revision history. [Fictional groups](../../apps/reader/README.md#fictional-groups)
+- [x] R0.10 — Document how accepted heads differ from structural tips and proposals. [Decision labels and worked example](ACCEPTANCE.en.md#r010-reading-the-labels)
+- [x] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits. [Support and pending edits](ACCEPTANCE.en.md#r011-support-and-pending-edits)
 
-**Exit test** · Start from a clean checkout and retrieve both collections with sources. [Collection checks](apps/reader/README.md#r0-collection-checks)
+**Exit test** · Start from a clean checkout and retrieve both collections with sources. [Collection checks](../../apps/reader/README.md#r0-collection-checks)
 
 ### R1 · Read
 
-- [ ] R1.1 — List both collections with their source notes.
-- [ ] R1.2 — Navigate chapters and specification sections.
-- [ ] R1.3 — Select a revision and display its identifier.
-- [ ] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks.
-- [ ] R1.5 — Link directly to a fixed revision and passage.
-- [ ] R1.6 — Test narrow and wide screens for clipped text.
-- [ ] R1.7 — Support light and dark themes with readable contrast.
+- [x] R1.1 — List both collections with their source notes. [Collection index](../../apps/reader/README.md#collection-index)
+- [x] R1.2 — Navigate chapters and specification sections. [Navigation](../../apps/reader/README.md#chapter-and-section-navigation)
+- [x] R1.3 — Select a revision and display its identifier. [Revision picker](../../apps/reader/README.md#select-a-revision)
+- [x] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks. [Ordered blocks](../../apps/reader/README.md#read-blocks-in-order)
+- [x] R1.5 — Link directly to a fixed revision and passage. [Fixed passage links](../../apps/reader/README.md#share-a-fixed-passage)
+- [x] R1.6 — Test narrow and wide screens for clipped text. [Layout checks](../../apps/reader/README.md#narrow-and-wide-screens)
+- [x] R1.7 — Support light and dark themes with readable contrast. [Reading themes](../../apps/reader/README.md#reading-themes)
 - [ ] R1.8 — Switch between English and Traditional Chinese without losing position.
 - [ ] R1.9 — Explain unavailable revisions and offer a route back to the collection.
 
@@ -139,7 +139,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 Budget 136–216 Reader engineering hours over roughly eight weeks (17–27 per week), excluding Core maintenance and time waiting for testers. Reassess the optimistic Feb 14, target Feb 28 and conservative Mar 31 scenarios after reviewing offline verification, governance and integration risks.
 
-Proposed allocation: 60% Reader, 25% Core correctness and maintenance, 10% documentation, 5% exploration. Prioritize acceptance rules, verification, Reader APIs, CI, dependencies and regressions. Defer unrelated protocol expansion. See the [feature policy](AGENTS.md#feature-policy).
+Proposed allocation: 60% Reader, 25% Core correctness and maintenance, 10% documentation, 5% exploration. Prioritize acceptance rules, verification, Reader APIs, CI, dependencies and regressions. Defer unrelated protocol expansion. See the [feature policy](../../AGENTS.md#feature-policy).
 
 Keep the MVP read-only. Revisit editing, personal profiles, arbitrary imports and full-text search in v0.2 at the earliest, then P2P controls and collaboration in v0.3. Leave AI interpretation, native apps and accounts open. Possible 2027 themes after Q1 reading and verification are Q2 import and publishing, Q3 collaboration and governance, and Q4 synchronization and distribution.
 

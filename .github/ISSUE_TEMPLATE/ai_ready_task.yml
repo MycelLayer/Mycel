@@ -11,6 +11,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Maintainers assign exactly one pool to a ready task. Choose `external-only` for outside contributors, `open-pool` for shared work with a 24-hour outside head start from creation, or `internal-only` for maintainer work.
+
         Recommended labels:
 
         - `ai-ready`: always keep this on this template
@@ -20,6 +22,15 @@ body:
         - `tests-needed`: add when completion should include direct test or regression coverage
         - `fixture-backed`: add when checked-in fixtures should drive or verify the work
         - `blocked-by-spec`: use instead of implementation labels if a clearer spec decision is still required
+  - type: checkboxes
+    id: independence
+    attributes:
+      label: Independent delivery
+      options:
+        - label: This task starts from current main and can be tested and merged without another task, pending PR or private context.
+          required: true
+        - label: I checked open issues and PRs for duplicate work and overlapping file changes.
+          required: true
   - type: textarea
     id: problem
     attributes:
@@ -76,9 +87,9 @@ body:
       label: Spec and planning references
       description: Link the exact docs or checklist items this task should follow.
       placeholder: |
-        - PROTOCOL.en.md section ...
-        - IMPLEMENTATION-CHECKLIST.en.md item ...
-        - ROADMAP.md milestone ...
+        - docs/protocol/PROTOCOL.en.md section ...
+        - docs/development/IMPLEMENTATION-CHECKLIST.en.md item ...
+        - docs/project/ROADMAP.md milestone ...
     validations:
       required: true
   - type: textarea

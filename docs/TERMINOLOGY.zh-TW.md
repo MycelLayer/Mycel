@@ -10,7 +10,7 @@
 - 降低 `document`、`accepted head`、`profile` 等術語的誤讀
 - 提供對外說明時較穩定的中文表述
 
-這份術語表不是規範來源。規範性定義仍以 [`PROTOCOL.zh-TW.md`](/workspaces/Mycel/PROTOCOL.zh-TW.md) 為準。
+這份術語表不是規範來源。規範性定義仍以 [`PROTOCOL.zh-TW.md`](protocol/PROTOCOL.zh-TW.md) 為準。
 
 ## 1. 使用原則
 

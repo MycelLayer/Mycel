@@ -50,10 +50,10 @@ This layer decides:
 
 Primary surfaces:
 
-- [ROADMAP.md](../ROADMAP.md)
-- [ROADMAP.zh-TW.md](../ROADMAP.zh-TW.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
-- [IMPLEMENTATION-CHECKLIST.zh-TW.md](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [ROADMAP.zh-TW.md](project/ROADMAP.zh-TW.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
+- [IMPLEMENTATION-CHECKLIST.zh-TW.md](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
 
 Humans should lead this layer.
 
@@ -151,8 +151,8 @@ Best for:
 Typical files:
 
 - `README*`
-- `ROADMAP*`
-- `IMPLEMENTATION-CHECKLIST*`
+- `docs/project/ROADMAP*`
+- `docs/development/IMPLEMENTATION-CHECKLIST*`
 - `docs/`
 
 Avoid:
@@ -234,20 +234,7 @@ Avoid:
 
 ## 5. Work Intake Model
 
-Mycel should use a hybrid model:
-
-- issue-first for scoped feature work, bot-ready tasks, multi-commit work, handoff work, and planning-relevant work
-- chat-first for tiny local corrections that are obviously narrow
-
-Issue-first is preferred when:
-
-1. the task will likely take more than one commit
-2. the task touches more than one main file
-3. the task may be handed to another agent
-4. the task changes roadmap or checklist meaning
-5. the task needs explicit acceptance criteria
-
-This keeps the task queue legible for both humans and agents.
+Follow [issue-first development](../AGENTS.md#issue-first-development) across checkouts. Each implementation starts with a verified claim on one independently testable issue. Review external contributions before selecting work. Record the landed result and verification on the issue.
 
 ## 6. Task Routing Rules
 
@@ -350,7 +337,7 @@ Agent output should be treated as structured implementation work, not as self-au
 Today, Mycel is closest to this stage:
 
 - multiple local chats may work in parallel
-- issue-first work is preferred for real implementation slices
+- internal implementation starts with an independent issue and a verified claim
 - planning, Pages, and contributor entry points are now partially synchronized
 - agent specialization is explicit and social, not built into a single orchestration system
 

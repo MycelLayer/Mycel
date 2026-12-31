@@ -157,6 +157,76 @@ class LabelsCliTest(unittest.TestCase):
         self.assertIn("--repo example-org/example-repo", calls[0])
         self.assertIn("label create ai-ready --color 0e8a16", calls[0])
 
+    def test_sync_labels_normalizes_ascii_hex_and_preserves_leading_zeros(self) -> None:
+        labels_path = self.root / ".github" / "labels.yml"
+        labels_path.write_text(
+            'labels:\n  - name: ai-ready\n    color: "00AbCD"\n'
+            '  - name: tests-needed\n    color: "ABCDEF"\n',
+            encoding="utf-8",
+        )
+        calls_path = self.root / "gh_calls.txt"
+        self.write_recording_gh(calls_path)
+
+        self.run_sync()
+
+        calls = calls_path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(2, len(calls))
+        self.assertIn("label create ai-ready --color 00abcd", calls[0])
+        self.assertIn("label create tests-needed --color abcdef", calls[1])
+
+    def write_recording_gh(self, calls_path: Path) -> None:
+        self.write_gh(
+            textwrap.dedent(
+                f"""\
+                #!/usr/bin/env python3
+                import pathlib
+                import sys
+                with pathlib.Path({str(calls_path)!r}).open("a", encoding="utf-8") as output:
+                    output.write(" ".join(sys.argv[1:]) + "\\n")
+                raise SystemExit(0)
+                """
+            ),
+        )
+
+    def test_invalid_second_color_prevents_all_label_writes(self) -> None:
+        labels_path = self.root / ".github" / "labels.yml"
+        calls_path = self.root / "gh_calls.txt"
+        self.write_recording_gh(calls_path)
+        # Include wrong lengths, a leading hash, non-hex and non-ASCII digits.
+        for color in ("123", "1234567", "zzzzzz", "#123abc", "１２３４５６", ""):
+            with self.subTest(color=color):
+                calls_path.unlink(missing_ok=True)
+                labels_path.write_text(
+                    'labels:\n  - name: ai-ready\n    color: "00AbCD"\n'
+                    f'  - name: tests-needed\n    color: "{color}"\n',
+                    encoding="utf-8",
+                )
+
+                proc = self.run_sync(check=False)
+
+                self.assertEqual(1, proc.returncode)
+                self.assertIn("tests-needed", proc.stderr)
+                self.assertIn("color", proc.stderr)
+                self.assertIn("hexadecimal", proc.stderr)
+                self.assertFalse(calls_path.exists(), "gh must not be called")
+                self.assertEqual("", proc.stdout)
+
+    def test_check_labels_rejects_invalid_color_before_gh_call(self) -> None:
+        labels_path = self.root / ".github" / "labels.yml"
+        labels_path.write_text(
+            'labels:\n  - name: ai-ready\n    color: "zzzzzz"\n',
+            encoding="utf-8",
+        )
+        calls_path = self.root / "gh_calls.txt"
+        self.write_recording_gh(calls_path)
+
+        proc = self.run_check(check=False)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertIn("ai-ready", proc.stderr)
+        self.assertIn("color", proc.stderr)
+        self.assertFalse(calls_path.exists())
+
     def test_sync_labels_passes_explicit_repo_when_requested(self) -> None:
         calls_path = self.root / "gh_calls.txt"
         self.write_gh(

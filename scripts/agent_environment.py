@@ -6,6 +6,7 @@ import json
 import platform
 import re
 import shutil
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -32,6 +33,213 @@ def ci_result(root: Path, task: str, report: dict) -> dict | None:
             "message": "Check the CI workflow for main through the host or run relevant local checks."}
 
 
+POOLS = {"external-only": (5, 10), "open-pool": (10, 15), "internal-only": (3, 5)}
+HOLD = {"blocked", "blocked-by-spec", "claimed", "in progress", "in-progress",
+        "periodic-review", "code-quality-hotspot"}
+
+
+def open_issues(root: Path, env: dict) -> dict:
+    """Read every page so old reservations and claims remain visible."""
+    raw = probe([
+        "gh", "api", "--paginate", f"repos/{REPOSITORY}/issues?state=open&per_page=100",
+        "--jq", "map(select(.pull_request == null) | {number, created_at, "
+                "labels: [.labels[].name], assignees: [.assignees[].login]}) | @json",
+    ], root, env)
+    if not raw:
+        return {}
+    rows = []
+    for line in raw.splitlines():
+        try:
+            page = json.loads(line)
+        except ValueError:
+            return {}
+        if not isinstance(page, list) or not all(valid_issue(row) for row in page):
+            return {}
+        rows.extend(page)
+    return {"issues": [row["number"] for row in rows], "issue_details": rows,
+            "external_only": [row["number"] for row in rows
+                              if "external-only" in map(str.casefold, row["labels"])]}
+
+
+def valid_issue(row: object) -> bool:
+    return (isinstance(row, dict) and type(row.get("number")) is int and row["number"] > 0
+            and isinstance(row.get("created_at"), str)
+            and all(isinstance(row.get(key), list) and
+                    all(isinstance(s, str) and s.strip() for s in row[key])
+                    for key in ("labels", "assignees")))
+
+
+def backlog_report(report: dict, now: datetime) -> dict | None:
+    """Return a shortlist for live review only when inventory and PR coverage agree."""
+    rows = report.get("issue_details")
+    if (not isinstance(rows, list) or not all(valid_issue(row) for row in rows)
+            or "issues" not in report or "external_only" not in report
+            or pr_review(report)["status"] != "ok"):
+        return None
+    numbers = {row["number"] for row in rows}
+    if len(numbers) != len(rows) or numbers != set(report["issues"]):
+        return None
+    linked = set()
+    for pr in report["pr_details"]:
+        refs = pr.get("linked_issues")
+        if not isinstance(refs, list) or any(type(n) is not int or n < 1 for n in refs):
+            return None
+        linked.update(refs)
+
+    pools = {key: {"target": list(target), "open": 0, "available": []}
+             for key, target in POOLS.items()}
+    reserved, waiting, skipped, candidates = set(), [], [], []
+    for row in rows:
+        number = row["number"]
+        labels = {s.casefold() for s in row["labels"]}
+        if "external-only" in labels:
+            reserved.add(number)
+        matches = labels.intersection(POOLS)
+        if len(matches) != 1:
+            skipped.append(number)
+            continue
+        pool = matches.pop()
+        pools[pool]["open"] += 1
+        if row["assignees"] or labels & HOLD or number in linked:
+            skipped.append(number)
+            continue
+        if pool == "open-pool":
+            try:
+                created = datetime.fromisoformat(row["created_at"].replace("Z", "+00:00"))
+            except ValueError:
+                return None
+            if created.tzinfo is None or created > now:
+                return None
+            if now - created < timedelta(hours=24):
+                waiting.append(number)
+        pools[pool]["available"].append(number)
+        if pool != "external-only" and number not in waiting:
+            candidates.append(number)
+    if reserved != set(report["external_only"]):
+        return None
+    for key, data in pools.items():
+        data["shortfall"] = max(0, POOLS[key][0] - len(data["available"]))
+    return {"pools": pools, "external_priority": waiting, "skipped": skipped,
+            "candidates": candidates}
+
+
+def issue_selection(report: dict) -> dict:
+    """Keep incomplete observations distinct from a confirmed empty queue."""
+    reserved = report.get("external_only")
+    count = None
+    notice = None
+    if reserved is not None:
+        reserved = sorted(set(reserved))
+        count = len(reserved)
+    backlog = backlog_report(report, datetime.now(timezone.utc))
+    if backlog is None:
+        notice = "sync issue: inventory unknown. Check live issues and PRs before claiming or replenishing."
+    else:
+        pool = backlog["pools"]["external-only"]
+        available = len(pool["available"])
+        minimum, target = pool["target"]
+        if available < minimum:
+            notice = (f"sync issue: {available} available external-only tasks (below {minimum}). "
+                      f"Verify live claims and scope. After an external merge, replenish to {target}.")
+    return {"external_only": reserved, "external_only_count": count,
+            "internal_issues": backlog["candidates"] if backlog else None,
+            "backlog": backlog, "issue_notice": notice}
+
+
+def referenced_issues(title: str, body: str) -> list[int]:
+    """Ignore incidental mentions, such as a list of search results in PR checks."""
+    ref = r"(?:#|(?:https?://github\.com/)?MycelLayer/Mycel(?:/issues/|#))([1-9][0-9]{0,15})\b"
+    intent = r"\b(?:clos(?:e[sd]?|ing)|fix(?:e[sd]|ing)?|resolv(?:e[sd]?|ing)|implements?|addresses|refs?|issue)\b"
+    refs = re.findall(r"(?<![\w/])" + ref, title, re.I)
+    group = ref + r"(?:(?:,\s*(?:and\s+)?|\s+and\s+)" + ref + r")*"
+    for match in re.finditer(intent + r"\s*:?\s*" + group, body, re.I):
+        refs.extend(re.findall(ref, match[0], re.I))
+    return sorted({int(n) for n in refs})
+
+
+def open_prs(root: Path, env: dict) -> dict:
+    """Read every page, including drafts. Only pass typed metadata to the classifier."""
+    raw = probe([
+        "gh", "api", "--paginate", f"repos/{REPOSITORY}/pulls?state=open&per_page=100",
+        "--jq", "map({number, author: .user.login, title, draft, body}) | @json",
+    ], root, env)
+    if not raw:
+        return {}
+    rows = []
+    for line in raw.splitlines():
+        try:
+            page = json.loads(line)
+        except ValueError:
+            return {}
+        if not isinstance(page, list) or not all(valid_pr(row) for row in page):
+            return {}
+        for row in page:
+            body = row.pop("body", None)
+            if body is None or isinstance(body, str):
+                row["linked_issues"] = referenced_issues(row["title"], body or "")
+        rows.extend(page)
+    return {"pull_requests": [row["number"] for row in rows], "pr_details": rows}
+
+
+def valid_pr(row: object) -> bool:
+    return (isinstance(row, dict) and type(row.get("number")) is int and row["number"] > 0
+            and isinstance(row.get("author"), str) and bool(row["author"].strip())
+            and isinstance(row.get("title"), str) and isinstance(row.get("draft"), bool))
+
+
+def pr_review(report: dict) -> dict:
+    """Triage by provenance. Unknown bots and ambiguous CI contributions stay visible."""
+    rows = report.get("pr_details")
+    unknown = {"status": "unknown", "external": None, "drafts": None, "excluded": None}
+    if "pull_requests" not in report or not isinstance(rows, list) or not all(valid_pr(row) for row in rows):
+        return unknown
+    numbers = {row["number"] for row in rows}
+    if len(numbers) != len(rows) or numbers != set(report["pull_requests"]):
+        return unknown
+    external, drafts, excluded = [], [], []
+    for row in rows:
+        author = row["author"].strip().casefold()
+        number = row["number"]
+        routine_ci = author == "github-actions[bot]" and re.match(
+            r"^(?:(?:ci|chore|build)(?:\([^)]*\))?:\s*)?"
+            r"(?:bump |(?:update|refresh|sync|regenerate) (?:dependencies|lockfiles?|generated |artifacts?|snapshots?))",
+            row["title"].strip(), re.I,
+        )
+        if author in {"ctf2090", ACTOR.casefold(), "dependabot[bot]", "renovate[bot]"} or routine_ci:
+            excluded.append(number)
+        else:
+            external.append(number)
+            if row["draft"]:
+                drafts.append(number)
+    return {"status": "ok", "external": external, "drafts": drafts, "excluded": excluded}
+
+
+def review_open_prs(root: Path, connector: dict | None) -> dict:
+    if connector is not None:
+        return pr_review(connector)
+    env = cli_environment()
+    if shutil.which("gh") and github_login(root, env) == ACTOR:
+        return pr_review(open_prs(root, env))
+    return pr_review({})
+
+
+def coordinated_selection(root: Path, connector: dict | None) -> dict:
+    if connector is not None:
+        report = connector
+    else:
+        env = cli_environment()
+        report = {}
+        if shutil.which("gh") and github_login(root, env) == ACTOR:
+            report = {**open_issues(root, env), **open_prs(root, env)}
+    return {**issue_selection(report), "pr_review": pr_review(report)}
+
+
+def print_selection(result: dict) -> None:
+    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice", "pr_review", "backlog"):
+        if result[key] is not None:
+            print(f"{key}: {result[key]}")
+
+
 def cli_report(root: Path, env: dict, task: str) -> dict:
     def query(*args: str) -> list | None:
         raw = probe(["gh", *args, "--repo", REPOSITORY, "--limit", "20"], root, env)
@@ -43,11 +251,7 @@ def cli_report(root: Path, env: dict, task: str) -> dict:
             return rows
         return None
 
-    data = {}
-    for name, cmd in (("issues", "issue"), ("pull_requests", "pr")):
-        rows = query(cmd, "list", "--state", "open", "--json", "number")
-        if rows is not None:
-            data[name] = [r["number"] for r in rows if type(r.get("number")) is int]
+    data = {**open_issues(root, env), **open_prs(root, env)}
     if task != "doc":
         data["runs"] = query("run", "list", "--branch", "main", "--workflow", "CI",
                              "--status", "completed", "--json", ",".join(LATEST_CI_GH_FIELDS))
@@ -116,6 +320,8 @@ def discover(root: Path, task: str, *, offline: bool, connector: dict | None) ->
         "repo_status": status.splitlines(),
         "recent_commits": (git("log", "-3", "--oneline") or "").splitlines(),
         "branches": (git("branch", "--all", "--format=%(refname:short)") or "").splitlines(),
+        **issue_selection(report),
+        "pr_review": pr_review(report),
         "issues": report.get("issues"), "pull_requests": report.get("pull_requests"),
         "latest_completed_ci": ci_result(root, task, report),
         "publication": route, "required_actor": ACTOR,
@@ -140,6 +346,7 @@ def print_portable(result: dict, concise: bool) -> None:
                 "publication", "network", "latest_completed_ci"):
         print(f"{key}: {result[key]}")
     print("\n".join(result["repo_status"]))
+    print_selection(result)
     if result["matches_main"] is False:
         print("Review the divergence from main before editing.")
     if not concise:
