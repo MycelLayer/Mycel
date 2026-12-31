@@ -211,6 +211,41 @@ class LabelsCliTest(unittest.TestCase):
                 self.assertFalse(calls_path.exists(), "gh must not be called")
                 self.assertEqual("", proc.stdout)
 
+    def test_sync_labels_rejects_blank_second_name_before_writes(self) -> None:
+        labels_path = self.root / ".github" / "labels.yml"
+        calls_path = self.root / "gh_calls.txt"
+        self.write_recording_gh(calls_path)
+        for name in ("", "   "):
+            with self.subTest(name=name):
+                calls_path.unlink(missing_ok=True)
+                labels_path.write_text(
+                    'labels:\n  - name: ai-ready\n    color: "00AbCD"\n'
+                    f'  - name: "{name}"\n    color: "ABCDEF"\n',
+                    encoding="utf-8",
+                )
+
+                proc = self.run_sync(check=False)
+
+                self.assertEqual(1, proc.returncode)
+                self.assertIn("label name must not be blank", proc.stderr)
+                self.assertFalse(calls_path.exists(), "gh must not be called")
+                self.assertEqual("", proc.stdout)
+
+    def test_sync_labels_keeps_names_with_interior_spaces(self) -> None:
+        labels_path = self.root / ".github" / "labels.yml"
+        calls_path = self.root / "gh_calls.txt"
+        self.write_recording_gh(calls_path)
+        labels_path.write_text(
+            'labels:\n  - name: good first issue\n    color: "00AbCD"\n',
+            encoding="utf-8",
+        )
+
+        self.run_sync()
+
+        calls = calls_path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(1, len(calls))
+        self.assertIn("label create good first issue --color 00abcd", calls[0])
+
     def test_check_labels_rejects_invalid_color_before_gh_call(self) -> None:
         labels_path = self.root / ".github" / "labels.yml"
         labels_path.write_text(
