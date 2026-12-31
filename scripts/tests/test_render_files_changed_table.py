@@ -231,6 +231,22 @@ class RenderFilesChangedTableCliTest(unittest.TestCase):
 
         self.assertIn("Generated Markdown table helper.", proc.stdout)
 
+    def test_escapes_only_unescaped_pipes_in_notes(self) -> None:
+        for note, expected in (
+            ("read only", "read only"),
+            ("read | write | execute", r"read \| write \| execute"),
+            (r"read \| write", r"read \| write"),
+            (r"read \| write | execute", r"read \| write \| execute"),
+        ):
+            with self.subTest(note=note):
+                proc = self.run_cli(
+                    "--stdin",
+                    "--note",
+                    f"sample.txt={note}",
+                    stdin_text="2\t1\tsample.txt\n",
+                )
+                self.assertEqual(f"| sample.txt | +2 / -1 | {expected} |\n\n", proc.stdout.split("\n", 2)[2])
+
     def test_stdin_diff_key_requires_existing_file(self) -> None:
         proc = self.run_cli(
             "--stdin",
