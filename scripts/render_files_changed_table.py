@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -224,7 +225,7 @@ def render_table(
         elif stdin_diff_key is not None:
             diff_path = write_stdin_diff_file(stdin_diff_key, path)
             delta = f"[{delta}]({diff_path})"
-        note = note_overrides[path]
+        note = re.sub(r"(?<!\\)\|", r"\\|", note_overrides[path])
         lines.append(f"| {render_file_cell(path)} | {delta} | {note} |")
     # Leave a blank line after the table so later lines that also contain pipe
     # characters, such as the closeout "After work | ..." timestamp line, stay
