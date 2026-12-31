@@ -6,11 +6,11 @@ Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revision
 
 Use a full Git clone, [Node 24](../../.nvmrc), npm and [Rust via rustup](../../rust-toolchain.toml). For a shallow clone, run `git fetch --unshallow` first. The build reads historical blobs from the local repository. The static client needs no Git installation.
 
-Install the browser target and matching wasm-bindgen CLI once.
+Install the browser target and the CLI version pinned in [reader-export](../reader-export/Cargo.toml). Reinstall the CLI whenever the `wasm-bindgen` version changes.
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.114 --locked
+cargo install wasm-bindgen-cli --version 0.2.131 --locked
 ```
 
 Start with one command.

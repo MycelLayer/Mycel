@@ -27,6 +27,9 @@ updates:
       rust-workspace:
         patterns:
           - "*"
+        # Reader requires a matching wasm-bindgen CLI. Update it in a separate PR.
+        exclude-patterns:
+          - "wasm-bindgen"
 
   - package-ecosystem: npm
     directories:
