@@ -1,20 +1,33 @@
 use super::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::SystemTime;
 
-pub(super) fn write_test_file(name: &str, content: &str) -> std::path::PathBuf {
-    let unique = std::time::SystemTime::now()
+fn fixture_id(now: SystemTime) -> String {
+    // Parallel cases can share a clock tick, including across nextest processes.
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let tick = now
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
+    let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
+    format!("{}-{tick}-{sequence}", std::process::id())
+}
+
+#[test]
+fn fixture_ids_are_distinct_within_one_clock_tick() {
+    let now = SystemTime::now();
+    assert_ne!(fixture_id(now), fixture_id(now));
+}
+
+pub(super) fn write_test_file(name: &str, content: &str) -> std::path::PathBuf {
+    let unique = fixture_id(SystemTime::now());
     let path = std::env::temp_dir().join(format!("mycel-core-{name}-{unique}.json"));
     std::fs::write(&path, content).expect("test JSON should be written");
     path
 }
 
 pub(super) fn write_test_dir(name: &str) -> std::path::PathBuf {
-    let unique = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .expect("system time should be after unix epoch")
-        .as_nanos();
+    let unique = fixture_id(SystemTime::now());
     let path = std::env::temp_dir().join(format!("mycel-core-{name}-{unique}"));
     std::fs::create_dir_all(&path).expect("test directory should be created");
     path
