@@ -72,6 +72,27 @@ Trial for seven days from adoption on 2027-01-01. On 2027-01-08 compare claims a
 3. Prefer independent, ready Reader roadmap slices and reviewed plan promotions. Include useful zero-setup docs, regression tests and small fixes. Apply issue-first checks, the appropriate pool label and survey rules. Check recently completed work. Leave new tasks unassigned. Report a gap if useful work runs out.
 4. Use one publisher. Cap each batch at the target minus starting availability for that pool. Count promotions toward the cap. Before each write recheck live inventory, file scopes and PRs. Stop at the target, cap or uncertainty. Verify each result before retrying. Never release reservations or move existing tasks between pools for quota. Report links and final counts.
 
+### Trial measurements at sync backlog (#233)
+
+Report pool × primary deliverable (implementation, testing, tooling/CI, docs or unknown). Classify by expected output, including tests of tooling under testing. Record open free, held, blocked and uncertain counts separately. Bucket free time since ready into [0,12), [12,24), [24,48), [48,72) and 72+ hours. List free IDs aged at least 24 hours. These observations never change pool counts, eligibility clocks, cadence, labels or reservations.
+
+Run `python3 scripts/issue_mix.py < snapshot.json` on reviewed data. Keep the observation window, source links, coverage gaps and results together in the sync report. Use this input shape (example only):
+
+```json
+{
+  "as_of": "2027-01-02T00:00:00Z",
+  "issues": [
+    {"number": 1, "pool": "open-pool", "kind": "docs", "ready": "2027-01-01T00:00:00Z",
+     "state": "held", "cohort": true, "claim": "2027-01-01T00:30:00Z",
+     "author": "example", "history_checked": true, "completed": false}
+  ],
+  "external_merges": [{"number": 2, "author": "example"}]
+}
+```
+
+- Include every open pool task and all tasks first ready in the window (cohort=true), even if closed. Use current state free, held, blocked, unknown or closed. Check all assignees, comments, drafts, dependencies and overlapping scopes. Record the first valid claim timestamp and claimant, including comment-only claims. Use ready time from promotion or creation if immediately actionable. Report missing ready times separately. Retain previous claims after release.
+- Mark history_checked only after verifying the full timeline. Omit unknown completion outcomes. Distinguish observed claim medians from rates. Compare equally exposed cohorts at 24 hours for the trial review. Include one record per outside PR merged in the window, keyed by PR number and PR author. Exclude project accounts and dependency bots. With incomplete coverage label totals partial and withhold population estimates. Report top share, remaining merges and observed claims by other authors. Ties have no unique leader.
+
 ## Git workflow
 
 - Land only the requested commits for the current work item on `origin/main`. Keep commit and publication serial. Follow [the publication checks](docs/AGENT-ENVIRONMENT.md#choose-a-publication-path) for the available transport. <!-- item-id: git.push-after-own-change -->
