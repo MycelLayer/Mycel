@@ -101,6 +101,33 @@ class UpdateDevSetupStatusCliTest(unittest.TestCase):
         self.assertIn("- Full validation status: failed", content)
         self.assertIn("- full check: validation step failed: fmt", content)
 
+    def test_skips_full_validation_when_quick_check_fails(self) -> None:
+        self.write_checker(
+            textwrap.dedent(
+                """\
+                #!/usr/bin/env bash
+                set -euo pipefail
+                echo "$*" >> checker.log
+                cat <<'EOF'
+                {"status":"failed","mode":"quick","repo_root":"TEMP_ROOT","checks":[],"error":"missing cargo"}
+                EOF
+                exit 1
+                """
+            ).replace("TEMP_ROOT", str(self.root))
+        )
+
+        proc = self.run_cli("--actor", "doc-6", "--json", check=False)
+        payload = json.loads(proc.stdout)
+        content = (self.root / ".agent-local" / "dev-setup-status.md").read_text(encoding="utf-8")
+
+        self.assertEqual(1, proc.returncode)
+        self.assertEqual("not-ready", payload["status"])
+        self.assertEqual("failed", payload["quick_status"])
+        self.assertEqual("skipped", payload["full_status"])
+        self.assertEqual(["--json"], (self.root / "checker.log").read_text(encoding="utf-8").splitlines())
+        self.assertIn("- Full validation run: no", content)
+        self.assertIn("- Full validation status: skipped", content)
+
     def test_rejects_output_path_outside_agent_local(self) -> None:
         self.write_checker(
             textwrap.dedent(
