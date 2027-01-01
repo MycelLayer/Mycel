@@ -43,6 +43,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R1 · Read
 
+[alpha.1 · Exit test passed · 2027-01-01](../../apps/reader/README.md#r1-acceptance)
+
 - [x] R1.1 — List both collections with their source notes. [Collection index](../../apps/reader/README.md#collection-index)
 - [x] R1.2 — Navigate chapters and specification sections. [Navigation](../../apps/reader/README.md#chapter-and-section-navigation)
 - [x] R1.3 — Select a revision and display its identifier. [Revision picker](../../apps/reader/README.md#select-a-revision)
@@ -50,8 +52,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R1.5 — Link directly to a fixed revision and passage. [Fixed passage links](../../apps/reader/README.md#share-a-fixed-passage)
 - [x] R1.6 — Test narrow and wide screens for clipped text. [Layout checks](../../apps/reader/README.md#narrow-and-wide-screens)
 - [x] R1.7 — Support light and dark themes with readable contrast. [Reading themes](../../apps/reader/README.md#reading-themes)
-- [ ] R1.8 — Switch between English and Traditional Chinese without losing position.
-- [ ] R1.9 — Explain unavailable revisions and offer a route back to the collection.
+- [x] R1.8 — Switch between English and Traditional Chinese without losing position. [Language test](../../apps/reader/smoke-language.mjs)
+- [x] R1.9 — Explain unavailable revisions and offer a route back to the collection. [Recovery test](../../apps/reader/smoke-recovery.mjs)
 
 **Exit test** · Open a shared passage in a fresh browser session without a CLI.
 

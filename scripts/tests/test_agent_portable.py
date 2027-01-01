@@ -180,7 +180,8 @@ class ColdStartTest(unittest.TestCase):
     @staticmethod
     def issue(number, *labels):
         return {"number": number, "created_at": "2020-01-01T00:00:00Z",
-                "labels": list(labels), "assignees": []}
+                "labels": list(labels), "assignees": [], "blocked_by": 0,
+                "total_blocked_by": 0, "planned": False}
 
     def test_external_notice_counts_available_tasks_and_requires_complete_data(self):
         ids = list(range(1, 8))
@@ -199,6 +200,34 @@ class ColdStartTest(unittest.TestCase):
             notice = environment.issue_selection({**report, **partial})["issue_notice"]
             self.assertIn("unknown", notice)
             self.assertNotIn("replenish to", notice)
+
+    def test_dependencies_require_clearance_and_explicit_promotion(self):
+        rows = [self.issue(1, "internal-only"), self.issue(2, "external-only"),
+                self.issue(3, "open-pool"), self.issue(4), self.issue(5)]
+        for row in rows:
+            row.update(blocked_by=1, total_blocked_by=2)
+        rows[3]["planned"] = True
+        rows[4].update(planned=True, blocked_by=0, total_blocked_by=0)
+        report = {"issues": [1, 2, 3, 4, 5], "issue_details": rows, "external_only": [2],
+                  "pull_requests": [], "pr_details": []}
+        result = environment.issue_selection(report)
+        self.assertEqual([2], result["external_only"])
+        self.assertEqual([], result["internal_issues"])
+        self.assertEqual([1, 2, 3, 4], result["backlog"]["blocked"])
+        self.assertEqual([5], result["backlog"]["pending_review"])
+        for pool in result["backlog"]["pools"].values():
+            self.assertEqual(1, pool["open"])
+            self.assertEqual([], pool["available"])
+        rows[0].update(blocked_by=0, planned=True)
+        self.assertEqual([], environment.issue_selection(report)["internal_issues"])
+        rows[0]["planned"] = False
+        self.assertEqual([1], environment.issue_selection(report)["internal_issues"])
+        for invalid in ({"blocked_by": False}, {"blocked_by": -1}, {"blocked_by": 3},
+                        {"total_blocked_by": None}, {"planned": "false"}):
+            bad = [{**rows[0], **invalid}, *rows[1:]]
+            self.assertIsNone(environment.issue_selection({**report, "issue_details": bad})["backlog"])
+        del rows[0]["blocked_by"]
+        self.assertIsNone(environment.issue_selection(report)["internal_issues"])
 
     def test_pool_ownership_claims_and_priority_window(self):
         rows = [self.issue(1, "internal-only"), self.issue(2, "open-pool"),

@@ -15,11 +15,11 @@ Start the appropriate workflow before a review becomes an edit. A follow-up ques
 
 ## Issue-first development
 
-Use one GitHub issue per independent implementation. This applies to solo and coordinated work, including `next`. Discussion, read-only review, PR triage, routine sync, urgent CI repair and trivial wording or typo fixes can proceed directly. Keep sensitive security reports private. If an exception grows into planned implementation, open an issue before expanding scope.
+Use one GitHub issue per independently deliverable task. Future tasks may be planned before they are ready. This applies to solo and coordinated work, including `next`. Discussion, read-only review, PR triage, routine sync, urgent CI repair and trivial wording or typo fixes can proceed directly. Keep sensitive security reports private. If an exception grows into planned implementation, open an issue before expanding scope.
 
 1. **Review first.** Check external PRs including drafts. Compare live issues, comments, active scopes and changed files with current main. Respect ongoing work even if the issue is unassigned.
 2. **Select or open.** For `next`, choose the highest-value eligible item in `internal_issues` using roadmap impact and correctness risk. For a named task, reuse its issue. If none fits, split off one independently useful outcome and open it before editing. Choose the pool by intended audience. Never relabel shared work to bypass a wait.
-3. **Check independence.** A fresh checkout of main must suffice. State the problem, file boundaries, non-goals, acceptance criteria and reproducible checks in the issue. Require no chat history, unmerged PR, sibling task or coordinated landing. Split, defer or rescope overlapping changes before claiming.
+3. **Check independence before opening for claims.** A fresh checkout of main must suffice. State the problem, file boundaries, non-goals, acceptance criteria and reproducible checks in the issue. Require no chat history, unmerged PR, sibling task or coordinated landing. Split, defer or rescope overlapping changes before claiming.
 4. **Claim and verify.** Recheck labels, comments, assignees, linked PRs and active file ownership. First valid claim wins. Assign the free issue to `Mycel-agent` and read it back before editing. If multiple sessions share the account, distinguish claims by session UID and scope on the issue and honor the first one. An existing assignment to our account requires a verified continuation. Stop on conflicting ownership. Bootstrap itself is read-only.
 5. **Finish.** Test the scoped change, reference the issue in the commit or PR, publish and verify the landed result on main. Record the commit, checks and limits on the issue before closing it. Keep incomplete work open with the blocker and next step. Release an abandoned claim explicitly after checking for work in progress.
 
@@ -30,6 +30,15 @@ Use one GitHub issue per independent implementation. This applies to solo and co
 | `internal-only` | Maintainers and their agents | 3–5 |
 
 Use exactly one pool label per ready task. Leave reports and undecided work outside the pools. Missing data requires a live check. During `sync backlog`, count available tasks separately from total open issues. Check pending claims, blockers, stale scopes and file overlap. Report gaps and propose independent work. Only the post-merge procedure below replenishes a pool automatically. Record a complete audit with the exact line `Sync-Backlog: checked` in the next ordinary commit. Never reset the count on a failed or partial check or with an empty commit.
+
+### Planned work and dependencies
+
+- For future work, use a `[Plan] ` title prefix. Record the outcome, intended audience, boundaries, checks and direct prerequisites. Add each prerequisite in GitHub **Relationships → Mark as blocked by**. Verify the direction and check for cycles. A reference in the description alone does not create a dependency.
+- Keep plans unassigned, without `ai-ready` or pool labels. Do not claim, implement or merge work with an open prerequisite. GitHub relationships communicate sequencing. Maintainers enforce it at claim and review.
+- At `sync backlog` and after a prerequisite closes, inspect native dependencies. Report blocked plans and unblocked plans awaiting review separately from the pools. A reopened prerequisite suspends availability even if pool labels remain. Preserve reservations and prior claims while coordinating a hold.
+- For each unblocked plan, verify all required results on current main. Investigate canceled, superseded or missing work. Check comments, active branches, PRs, files and independent tests. Refine or split the scope before promotion. Keep unverified plans on hold.
+- On promotion, replace the planning notice with actionable scope, acceptance criteria and checks. Apply the contributor survey rule below, choose exactly one pool, add `ai-ready` only when appropriate and replace the title prefix with `[Task] ` last. Recheck the saved issue. The existing 24-hour open-pool rule uses issue creation time. Prefer `external-only` for reserved outside work.
+- Example: Reader #145 needs the picker, split view and navigation (#138, #143, #144). Its exit check #146 also needs the acceptance matrix (#141). Do not require all of R2 to start an independent history or citation task.
 
 ## External contributions
 

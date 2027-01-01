@@ -80,8 +80,9 @@ function orderedBlocks(nodes: z.infer<typeof block>[], cid: string, doc: string,
   return ordered
 }
 
-function unique<T>(items: T[], matches: (item: T) => boolean): T {
+function unique<T>(items: T[], matches: (item: T) => boolean, missing?: string): T {
   const found = items.filter(matches)
+  if (!found.length && missing) throw new ReaderError(missing)
   if (found.length !== 1) throw new ReaderError('找不到唯一對應的版本或段落。')
   return found[0]
 }
@@ -153,7 +154,8 @@ export async function readPassage(hash: string, catalog: Manifest, previous?: z.
   }
   const rid = decision?.selected_revision_id ?? target
   const bid = decision ? 'blk:line' : blockId
-  const revision = unique(document.revisions, r => r.id === rid)
+  const revision = unique(document.revisions, r => r.id === rid,
+    '這個文集沒有你指定的版本。')
   const pinned = fixedRoute(cid, doc, rid, bid)
   const source = unique(collection.sources, s => s.id === revision.source_id)
   const transcription = cid === 'daodejing' ? edition.parse(source) : undefined

@@ -1,4 +1,4 @@
-# Mycel Reader · R1.7
+# Mycel Reader · R1 (alpha.1)
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -95,6 +95,18 @@ The header starts in **跟隨系統** (monitor) and responds to changes in your 
 The Reader saves a manual choice in local storage under `mycel.reader.theme`. Choosing **跟隨系統** clears it. If the browser blocks storage, the choice lasts until reload. Passage links contain no theme preference.
 
 To try it, open a protocol section, verify the revision and change themes. The section highlight, reading pane position and verification result should stay in place. The [Chromium checks](smoke-theme.mjs) also test live system changes, reloads and blocked storage. They require at least 4.5 to 1 contrast for sampled text against solid backgrounds across the catalog, protocol, chapter and demo, including error and success messages. Native dropdown menus are outside this check.
+
+## R1 acceptance
+
+On 2027-01-01 the Reader passed the R1 exit test. Open a fixed link in a fresh browser tab. The requested revision and passage should be readable without a command line. Compare the displayed revision ID with the link, then verify the passage.
+
+### Reading language
+
+Use **English** or **繁中** to change the interface. The [keyboard test](smoke-language.mjs) checks the pinned URL, selection, scroll position, source, text and verification status on a protocol section and a chapter passage. The transcription stays in its original language.
+
+### Unavailable revisions
+
+Change one hex digit in the revision ID of a copied chapter link to an ID absent from that collection. The Reader keeps the requested URL, explains that the revision is unavailable and clears the previous text and verification result. Press Enter on **返回文集目錄** or **Back to collections**, then open chapter 1. The [recovery test](smoke-recovery.mjs) checks both languages without a page reload and distinguishes a missing block from a missing revision.
 
 ## R0 collection checks
 

@@ -43,6 +43,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R1 · 阅读
 
+[alpha.1 · 通过验收 · 2027-01-01](../../apps/reader/README.md#r1-acceptance)
+
 - [x] R1.1 — 列出两组文本及来源说明。 [文集目录（英文）](../../apps/reader/README.md#collection-index)
 - [x] R1.2 — 提供章节与规格小节导航。 [章节导航（英文）](../../apps/reader/README.md#chapter-and-section-navigation)
 - [x] R1.3 — 切换版本并显示修订标识符。 [版本选择（英文）](../../apps/reader/README.md#select-a-revision)
@@ -50,8 +52,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 - [x] R1.5 — 提供指定修订与段落的固定链接。 [段落固定链接（英文）](../../apps/reader/README.md#share-a-fixed-passage)
 - [x] R1.6 — 检查窄屏幕与宽屏幕是否截断文字。 [屏幕宽度测试（英文）](../../apps/reader/README.md#narrow-and-wide-screens)
 - [x] R1.7 — 提供对比清晰的明暗主题。 [明暗主题（英文）](../../apps/reader/README.md#reading-themes)
-- [ ] R1.8 — 切换英文与繁体中文界面时保留阅读位置。
-- [ ] R1.9 — 版本无法取得时说明原因并提供返回文本清单的方式。
+- [x] R1.8 — 切换英文与繁体中文界面时保留阅读位置。 [语言切换测试](../../apps/reader/smoke-language.mjs)
+- [x] R1.9 — 版本无法取得时说明原因并提供返回文本清单的方式。 [返回目录测试](../../apps/reader/smoke-recovery.mjs)
 
 **验收条件** · 在新的浏览器会话直接开启分享段落，无须命令行。
 

@@ -168,7 +168,7 @@ function Reader() {
       <LanguageSwitch/>
     </header>
     {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
-      error ? <p role="alert">{t(error)} <a href={import.meta.env.BASE_URL}>{t('返回首頁')}</a></p> :
+      error ? <p role="alert">{t(error)} <a href={location.hash ? '#' : import.meta.env.BASE_URL}>{t('返回文集目錄')}</a></p> :
       <p>{t('讀取中…')}</p>}
   </>
 }

@@ -147,6 +147,24 @@ class RenderNextWorkItemsCliTest(unittest.TestCase):
             proc.stdout,
         )
 
+    def test_rejects_unsupported_locale(self) -> None:
+        spec = {"role": "coding", "locale": "unsupported"}
+        proc = self.run_cli("-", stdin_text=json.dumps(spec), check=False)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertEqual("", proc.stdout)
+        self.assertIn("'locale'", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_rejects_string_append_role_defaults(self) -> None:
+        spec = {"role": "coding", "append_role_defaults": "false"}
+        proc = self.run_cli("-", stdin_text=json.dumps(spec), check=False)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertEqual("", proc.stdout)
+        self.assertIn("'append_role_defaults'", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
     def test_rejects_compaction_only_output_without_work_items(self) -> None:
         spec = {"compaction_detected": True}
 
