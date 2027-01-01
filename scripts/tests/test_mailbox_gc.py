@@ -113,6 +113,37 @@ class MailboxGcCliTest(unittest.TestCase):
         self.assertEqual(".agent-local/mailboxes/agt_missing.md", payload["missing_referenced"][0]["mailbox"])
         self.assertEqual(".agent-local/mailboxes/agt_orphan.md", payload["orphaned"][0]["path"])
 
+    def test_prune_keeps_old_referenced_mailbox_and_deletes_only_the_orphan_once(self) -> None:
+        owner = self.registry_entry("agt_live")
+        self.write_registry(
+            {
+                "version": 2,
+                "updated_at": "2026-03-12T12:00:00+0800",
+                "agent_count": 1,
+                "agents": [owner],
+            }
+        )
+        live = owner["mailbox"]
+        orphan = ".agent-local/mailboxes/agt_orphan.md"
+        self.write_mailbox(live, "# Handoff\n\nPending work from the active owner.\n")
+        self.write_mailbox(orphan, "# orphan\n")
+        self.set_mtime_days_ago(live, 30)
+        self.set_mtime_days_ago(orphan, 30)
+        original = (self.root / live).read_bytes()
+
+        first = json.loads(self.run_cli("prune", "--json").stdout)
+
+        self.assertEqual(1, first["deleted_count"])
+        self.assertEqual([orphan], [entry["path"] for entry in first["deleted"]])
+        self.assertFalse((self.root / orphan).exists())
+        self.assertEqual(original, (self.root / live).read_bytes())
+
+        second = json.loads(self.run_cli("prune", "--json").stdout)
+
+        self.assertEqual(0, second["deleted_count"])
+        self.assertEqual([], second["deleted"])
+        self.assertEqual(original, (self.root / live).read_bytes())
+
     def test_prune_deletes_orphaned_live_mailbox_older_than_three_days(self) -> None:
         self.write_registry(
             {
