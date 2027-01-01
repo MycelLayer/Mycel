@@ -2,11 +2,24 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+
+from scripts.agent_timestamp import format_now, parse_now
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SCRIPT = REPO_ROOT / "scripts" / "agent_timestamp.py"
+
+
+class AgentTimestampTest(unittest.TestCase):
+    def test_equivalent_offsets_cross_the_taipei_date_boundary(self) -> None:
+        expected = datetime(2027, 1, 1, 16, 30, tzinfo=timezone.utc)
+        for raw in ("2027-01-01T16:30:00Z", "2027-01-02T00:30:00+0800", "2027-01-02T00:30:00+08:00"):
+            with self.subTest(raw=raw):
+                parsed = parse_now(raw)
+                self.assertEqual(expected, parsed)
+                self.assertEqual("2027-01-02 00:30:00 UTC+8", format_now(parsed))
 
 
 class AgentTimestampCliTest(unittest.TestCase):
