@@ -20,13 +20,32 @@ permissions:
   security-events: write
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      scope: ${{ steps.diff.outputs.scope }}
+      languages: ${{ steps.diff.outputs.languages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 -I scripts/ci_paths.py >> "$GITHUB_OUTPUT"
+
   analyze:
+    needs: changes
+    if: ${{ !cancelled() }}
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, javascript-typescript, python, rust]
+        language: ${{ fromJSON(needs.changes.result == 'success' && needs.changes.outputs.languages || '["actions","javascript-typescript","python","rust"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

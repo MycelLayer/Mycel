@@ -46,6 +46,16 @@ Intentional negative validation examples live under `sim/reports/invalid/` and a
 - Seeded scheduling metadata now also includes `scheduled_peer_order`.
 - Negative runs now also expose a deterministic `fault_plan` derived from the seed.
 
+### Tracing the example inputs
+
+The [checked-in report example](./report.example.json) uses the [report schema](./report.schema.json). Its metadata identifies three source inputs by repository-relative path:
+
+- `metadata.source_test_case`: [`sim/tests/three-peer-consistency.example.json`](../tests/three-peer-consistency.example.json)
+- `metadata.source_topology`: [`sim/topologies/three-peer-consistency.example.json`](../topologies/three-peer-consistency.example.json)
+- `metadata.source_fixture`: [`fixtures/object-sets/minimal-valid/fixture.json`](../../fixtures/object-sets/minimal-valid/fixture.json)
+
+These fields identify the inputs, not independent proof that a run occurred. The example contains `summary.matched_expected_outcomes` but no `summary.checks` array; it does not provide individual check records.
+
 ## Negative Example
 
 - `sim/reports/invalid/random-seed-prefix-mismatch.example.json` intentionally uses `seed_source = "random"` with a non-`random:` seed so `mycel validate` should fail for that file.
