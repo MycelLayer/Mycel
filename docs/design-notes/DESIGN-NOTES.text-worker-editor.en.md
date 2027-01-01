@@ -42,6 +42,16 @@ This editor note should be read together with the forum app note:
 - the editor is the main authoring and review surface for text workers
 - the forum app is the discussion surface for document-anchored debate, review, and promotion into candidate text-facing records
 
+### A commentator returns from offline work
+
+A commentator opens an alternative edition, adds a note to a phrase and works offline. On reconnect, the group has adopted a reading that splits the passage in two. The commentator needs three answers before submitting anything:
+
+1. What did I change in the edition I opened?
+2. How does my draft differ from the reading the group now uses?
+3. Can someone still follow my note to the exact words I read?
+
+[The editor state model](#101-editor-state-model) keeps the two comparisons distinct. [The annotation lifecycle](#121-annotation-lifecycle) preserves the original evidence. These are future authoring requirements. The [Reader MVP](../reader/READER-ROADMAP.en.md) stays read-only.
+
 ## 1. Why This May Become the First Major App-layer Demand
 
 The text-worker editor is likely to become the first major app-layer demand on top of Mycel.
@@ -409,26 +419,32 @@ Recommended behaviors:
 The editor should not pretend that all edits are equivalent.
 Structural edits, textual edits, and governance effects should remain distinguishable.
 
+### 10.1 Editor state model
+
+Keep the author's work separate from the group's decision. A change in the active profile can change the reading while leaving every draft byte intact.
+
+| User action | What the editor keeps | What the author sees |
+| --- | --- | --- |
+| Start from revision A | Document, exact base A, opening profile and decision context if available | The edition being edited, even when A is an alternative |
+| Save or reopen offline | Local edits, draft anchors and undo history against A | A recoverable draft and the age of any cached reading |
+| Compare after reconnect | A unchanged, plus a separate comparison target B | A → draft shows the author's edits. B → draft includes differences already present in A. |
+| Prepare a candidate | Explicit parents, validated operations and the reviewed result | What will be signed, including any new parent or changed target |
+| Submit | Candidate identity, submission outcome and any receipt | Delivery status alongside the independent reading decision |
+
+Undo and redo operate on local work. Changing a prepared edit invalidates its review and any signature for the changed payload. To reverse a published change, prepare a compensating candidate against an explicit base and review intervening edits. Keep the original revision and decision history accessible.
+
 ## 11. Branches, Alternatives, and Acceptance
 
-This is where the editor most strongly differs from ordinary word processors.
+Use the [Reader decision labels and evidence rules](../reader/ACCEPTANCE.en.md#r010-reading-the-labels) in every view and export. Let the reader open an alternative without changing the governing profile or moving a draft.
 
-The editor must make all of the following understandable:
+| Evidence | Display |
+| --- | --- |
+| Graph ends at a revision | Structural tip, qualified by available history. Eligibility requires verification under the applicable rules. |
+| A selector returned a revision | Selected revision. Show support and any evidenced tie-break separately. |
+| A reproducible decision binds the document to a fixed profile | Accepted head for that profile, dataset and effective time. Offer the policy, scores and decision trace. Zero support is possible. |
+| An explicit review record or rule identifies work awaiting a decision | Pending proposal for that group and time. Distinguish unassessed from assessed with none pending. |
 
-- there may be multiple valid heads
-- one accepted head is derived under the active profile
-- accepted reading is not identical to "latest thing somebody typed"
-- alternative heads remain meaningful, not merely stale drafts
-
-The editor should therefore provide:
-
-- clear branch indicators
-- accepted-head visibility
-- one-click reading of alternatives
-- "why accepted" context
-- visible separation between local draft, candidate revision, and accepted text
-
-If this is not legible, Mycel's governance model will feel arbitrary.
+When no head qualifies, show `no_eligible_head`. When activation is frozen or delayed for all remaining candidates, show `blocked`. Use `no_consensus` only under an explicit agreement rule. Explain missing evidence or failed verification separately. Never fill a missing decision with the newest edit. Keep fixed revisions available for inspection when their content is available.
 
 ## 12. Commentary and Annotation
 
@@ -448,6 +464,22 @@ Recommended rule:
 - commentary should be representable as explicit objects or linked structures, not merely as visual margin text
 
 This keeps annotation durable, addressable, and auditable.
+
+### 12.1 Annotation lifecycle
+
+A fixed note answers “what did the author annotate?” A mapping to another edition answers “where might that passage appear here?” Keep both answers available. Follow the [citation schema](./DESIGN-NOTES.commentary-citation-schema.en.md) for source references and any stricter profile requirements.
+
+Suppose a note quotes **非常道** in block P of revision A, **道可道，非常道。** The following are alternative edits to A.
+
+| Target edition | Result for the note |
+| --- | --- |
+| P moves with the same text | Offer the matching passage in its new position. The fixed link still opens A/P. |
+| P splits after the comma into P and Q | Offer Q if the mapping is unique. A note spanning the split needs both fragments in order. |
+| A merge leaves two indistinguishable occurrences | Mark the mapping ambiguous and show both choices. |
+| The phrase is deleted or replaced by 非恆道也 | Mark the original quotation unmatched. A commentator may record a related passage with an explanation. |
+| The target edition cannot be loaded | Show unavailable and allow retry. Absence of evidence cannot establish deletion. |
+
+A suggested match stays provisional. Confirmation adds a link with its target revision, reviewer and rationale while preserving the original citation. Rejection leaves the original alone. If a client cannot represent a multi-block range, show it for manual review without truncating it. See [implementation details](./DESIGN-NOTES.text-worker-editor-implementation.en.md#101-resolving-a-note-in-another-edition).
 
 ## 13. Macro-style Actions vs Add-in Extensions
 
@@ -551,6 +583,16 @@ The editor should avoid:
 - silently rewriting local authoring history after sync
 - hiding failed publication or signature checks
 
+### 14.1 Reconnect with a changed reading
+
+Restore the draft against A before refreshing the decision. If B is now accepted, offer three explicit choices:
+
+- Continue on A as a separate candidate where policy permits.
+- Reapply the edits to B in a new draft, keeping the A checkpoint.
+- Resolve differences manually and review the intended parents under the applicable merge rules.
+
+Recheck annotations and show the resulting diff before signing. If B is unavailable, preserve local work and explain which comparisons or checks must wait. A profile switch alone never changes parentage.
+
 ## 15. Import and Export
 
 A serious editor should not trap users in a purely internal format.
@@ -569,6 +611,8 @@ The preferred direction is:
 - explicit export views out of Mycel
 
 Mycel should not treat arbitrary external word-processor markup as canonical truth.
+
+For a clean export, identify the edition and disclose omitted notes. For editorial review, include both comparison endpoints, citations and unresolved mappings. For independent verification, package the fixed source references and replay evidence. Include the governing profile, data boundary, time and decision evidence for any acceptance claim. Mark missing evidence explicitly and limit claims to what the recipient can check.
 
 ## 16. Explicit Non-goals
 
@@ -603,14 +647,14 @@ If the project starts with surface polish before accepted-state clarity, the edi
 A first serious text-worker editor is successful if an editor can:
 
 1. open one document family
-2. read the accepted text cleanly
+2. read the accepted text cleanly or understand why no accepted reading is available
 3. inspect alternative heads
 4. draft a structured revision without seeing raw protocol mechanics
-5. compare that revision to the current accepted text
+5. compare the draft to its base and independently to the current accepted text when available
 6. publish a candidate revision with explicit authorship and verification checks
 7. review commentary, citations, and branch context without leaving the client
 
-If those seven things work, Mycel has moved from protocol-only credibility to real text-work usability.
+Also test the opening scenario. Reopen the offline draft, switch profiles, split the quoted block and interrupt submission. Verify that the original link still opens A/P, the base stays A, both diffs are labeled, and an uncertain submission survives restart without a duplicate. Repeat with no eligible head and check that the editor offers no invented accepted text.
 
 ## 19. Open Questions
 
