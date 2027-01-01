@@ -95,6 +95,22 @@ class ItemIdChecklistCliTest(unittest.TestCase):
         self.assertNotIn("update checks here instead of the tracked source file", content)
         self.assertNotIn("`- [-]` not needed for this work cycle", content)
 
+    def test_unknown_agent_leaves_registry_and_checklists_untouched(self) -> None:
+        self.write_registry()
+        self.write_source("docs/source.md", "# Source\n\n- Read the file <!-- item-id: bootstrap.read -->\n")
+        local = self.root / ".agent-local"
+        registry = local / "agents.json"
+        before = registry.read_bytes()
+
+        result = self.run_cli("doc-99", "docs/source.md", "--json", check=False)
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("agent entry not found: doc-99", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(before, registry.read_bytes())
+        self.assertEqual([registry], list(local.rglob("*")))
+
     def test_role_checklist_sources_split_bootstrap_and_workcycle_outputs(self) -> None:
         self.write_registry()
         self.write_source(
