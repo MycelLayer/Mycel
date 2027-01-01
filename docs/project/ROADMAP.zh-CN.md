@@ -1,8 +1,10 @@
 # Mycel 路线图
 
-2026-12-29 更新。`M1` 已通过，`M2` 的重播、存储与重建已完成既定范围。当前推进 `M3` 和 `M4`，`M5` 留待后续。
+2027-01-01 更新。`M1` 已通过，`M2` 的重播、存储与重建已完成既定范围。当前推进 `M3` 和 `M4`，`M5` 留待后续。
 
-[Reader MVP 草案](../reader/READER-ROADMAP.zh-CN.md)另列只读客户端提案与 R0–R7 里程碑。
+[Reader 路线图](../reader/READER-ROADMAP.zh-CN.md) · [R1 验收](../../apps/reader/README.md#r1-acceptance)
+
+Reader R1（alpha.1）已通过验收。在全新的浏览器会话中打开固定链接，即可读到指定版本和段落。R2 已能对齐文本块、比较 Unicode 文本，并将两侧段落与设置写入链接。下一步要在浏览器重新打开链接，验证能否重现相同差异。
 
 这份 roadmap 将当前 README 的优先顺序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 层级的实现推进顺序。
 
@@ -46,7 +48,7 @@
 
 1. `M3` 要区分对象验证与重播验证，并说明同分时由哪个字段决胜。
 2. `M4` 要确认两种选用能力各自独立，并证明单次同步可从深度 1 追到 3。
-3. 等当前的 governance 与 interop baseline 更稳定后，再补 reader-facing 的 text reconstruction 与 presentation 打磨
+3. 在只读 Reader 中集成 R2 比较操作。待治理与互操作性验证稳定后，再扩展其他展示功能。
 
 ### 之后
 

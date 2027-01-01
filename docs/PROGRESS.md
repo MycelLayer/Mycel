@@ -1,6 +1,6 @@
 # Mycel Progress View
 
-Updated 2026-12-29. The [roadmap](project/ROADMAP.md) sets the build order. The [checklist](development/IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
+Updated 2027-01-01. The [roadmap](project/ROADMAP.md) sets the build order. The [checklist](development/IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
 
 ## Current Work
 
@@ -9,6 +9,10 @@ Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` no
 1. Keep the `M1` checks and the agreed `M2` replay, storage and rebuild tests passing.
 2. `M3` readers need to see what decided a tie ([#77](https://github.com/MycelLayer/Mycel/issues/77)) and whether the selected state was replayed ([#78](https://github.com/MycelLayer/Mycel/issues/78)).
 3. `M4` needs a one-pass sync from depth 1 to 3 ([#23](https://github.com/MycelLayer/Mycel/issues/23)) and separate checks for View and Snapshot capabilities ([#24](https://github.com/MycelLayer/Mycel/issues/24)).
+
+### [Reader R1](../apps/reader/README.md#r1-acceptance) and [R2 comparison](reader/READER-ROADMAP.en.md)
+
+Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session. R2 can align blocks, compare Unicode text and encode both passages and settings. The next browser test must reproduce the same differences after reopening a link.
 
 ## Milestone Timeline
 
