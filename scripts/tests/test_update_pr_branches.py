@@ -43,7 +43,7 @@ class BranchUpdateTests(unittest.TestCase):
         if "/actions/runs?" in path:
             self.assertIn(NEW, path)
             return dict(workflow_runs=[dict(name="CI", conclusion=None, status="queued")])
-        self.fail(path)
+        raise AssertionError(f"Unexpected API request: {path}")
 
     def refresh(self, apply=True, maintainer=False):
         return sync.refresh(self.api, 7, BASE, apply, maintainer, pause=lambda _: None)
