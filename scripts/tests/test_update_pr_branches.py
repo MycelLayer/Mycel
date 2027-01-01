@@ -61,6 +61,43 @@ class BranchUpdateTests(unittest.TestCase):
         self.assertEqual(self.refresh(), "no unique commits")
         self.assertFalse(self.writes)
 
+    def confirm_update(self, heads, *, behind=0):
+        events = []
+        pending = iter(heads)
+
+        def api(path, data=None):
+            if self.writes and path == sync.ROOT + "/pulls/7":
+                sha = next(pending)
+                events.append(("head", sha))
+                return pull(sha)
+            if path == f"{sync.ROOT}/compare/{BASE}...{NEW}?per_page=1":
+                events.append(("behind", behind))
+                return dict(behind_by=behind)
+            if "/actions/runs?" in path:
+                self.assertIn(f"head_sha={NEW}", path)
+                events.append("CI")
+            return self.api(path, data)
+
+        result = sync.refresh(api, 7, BASE, True, False, pause=events.append)
+        self.assertEqual(self.writes, [
+            (sync.ROOT + "/pulls/7/update-branch", {"expected_head_sha": OLD})])
+        return result, events
+
+    def test_unchanged_head_exhausts_polls_without_repeating_update(self):
+        result, events = self.confirm_update([OLD, OLD, OLD])
+        self.assertEqual(result, "update accepted, new head not observed yet")
+        self.assertEqual(events, [2, ("head", OLD), 4, ("head", OLD), 8, ("head", OLD)])
+
+    def test_delayed_head_is_compared_before_requesting_ci(self):
+        result, events = self.confirm_update([OLD, NEW])
+        self.assertEqual(result, f"updated to {NEW[:10]}, CI: queued")
+        self.assertEqual(events, [2, ("head", OLD), 4, ("head", NEW), ("behind", 0), "CI"])
+
+    def test_changed_head_still_behind_does_not_request_ci(self):
+        result, events = self.confirm_update([NEW], behind=1)
+        self.assertEqual(result, "head changed, sync unconfirmed")
+        self.assertEqual(events, [2, ("head", NEW), ("behind", 1)])
+
     def test_ineligible(self):
         for item in [pull(draft=True), pull(state="closed"), pull(mergeable=False),
                      pull(mergeable=None), pull(repo="external/fork", maintainer_can_modify=False),
