@@ -60,66 +60,45 @@ The script now ends with a short per-case summary so we can confirm the outcome 
 Use `--summary-only` when we want compact CI-oriented output.
 Use `--case <name>` when we want to run one case in isolation.
 
-## CI-Oriented Summary
+## CI
 
-`--summary-only` is meant for CI logs and local smoke checks where the full validator JSON would be too noisy.
+The `rust-and-validation` job in the [CI workflow](../../.github/workflows/ci.yml) runs these checks in order:
 
-Each summary line should tell us:
+1. Check formatting with `cargo fmt --all --check`.
+2. Run `cargo clippy --workspace --all-targets -- -D warnings`.
+3. Compile the workspace with `cargo check`.
+4. Run workspace tests with `cargo nextest run --workspace`.
+5. Run doctests separately with `cargo test --workspace --doc`.
+6. Run the smoke checks with `./sim/negative-validation/smoke.sh --summary-only`.
 
-- which case ran
-- whether the actual outcome matched the expected outcome
-- the concrete outcome class such as `ok`, `validation_failed`, `warning`, or `strict_warning_failed`
+The [shell wrapper](./smoke.sh) runs [smoke.py](./smoke.py) with Python 3 and forwards all arguments, including `--summary-only`. For local runs, you can invoke the Python script directly as shown above.
 
-The summary is intentionally shorter than the validator JSON.
-Use the full command when we need the exact diagnostic payload.
-Use `--summary-only` when we only need the pass/fail shape of the negative-validation matrix.
+Some of the smoke coverage now also exists as Rust integration tests under:
 
-## CI Failure Shape
+- `apps/mycel-cli/tests/validate_smoke.rs`
 
-When a negative-validation case breaks, the summary should make the mismatch obvious without requiring the full validator JSON.
+Available case names:
 
-A failing case should surface:
+- `repo-validate-ok`
+- `random-seed-prefix-mismatch`
+- `auto-seed-prefix-mismatch`
+- `unknown-topology-reference`
+- `unknown-fixture-reference`
+- `missing-seed-source`
+- `missing-seed-source-strict`
 
-- the case name
-- the expected outcome
-- the actual outcome
-- whether the case still matched the matrix expectation
+The script expects:
 
-That keeps CI logs short while still making it clear whether the validator behavior changed or the matrix expectation drifted.
+- repo-wide `mycel validate --json` returns `status: "ok"`
+- the intentional invalid `random` and `auto` reports return `status: "failed"`
+- each failure message mentions the matching `seed_source` mismatch
+- the `unknown-topology-reference` report returns `status: "failed"` with a topology lookup error
+- the `unknown-fixture-reference` report returns `status: "failed"` with a fixture lookup error
+- the `missing-seed-source` report returns `status: "warning"` by default
+- the same `missing-seed-source` report returns a non-zero exit code under `--strict`
 
-## Reading A Mismatch
+## Why This Directory Exists
 
-When a summary line reports a mismatch, treat it as a signal to compare the expected matrix entry against the current validator behavior before changing either one.
-
-Start by checking:
-
-- whether the fixture still represents the intended invalid condition
-- whether the validator diagnostic changed in a way that should update the matrix
-- whether the case belongs in strict mode instead of the default path
-
-That keeps negative-validation updates intentional instead of turning every mismatch into a blind expectation rewrite.
-
-## Matrix Maintenance
-
-When a new invalid artifact is added, update the matrix and this guide together so the expected outcome stays discoverable from one place.
-
-Each new case should name:
-
-- the artifact path
-- the command that exercises it
-- the expected validator outcome
-- whether strict mode changes the result
-
-That keeps the negative-validation surface reviewable as it grows.
-
-## Reviewing Matrix Changes
-
-When a matrix entry changes, review the artifact, command, and expected outcome together instead of treating the table row as a standalone edit.
-
-A good review should confirm:
-
-- the artifact still demonstrates the intended invalid condition
-- the command still exercises that condition directly
-- the expected outcome still matches the validator behavior we want to preserve
-
-That makes it easier to spot accidental expectation drift during review.
+- keep negative validation examples discoverable
+- avoid mixing invalid artifacts into normal runnable simulator examples
+- make it easier to grow a small failure matrix over time
