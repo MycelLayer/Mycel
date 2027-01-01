@@ -105,6 +105,41 @@ No item ids here.
         self.assertEqual(1, proc.returncode)
         self.assertIn("no item-id markers found", proc.stdout)
 
+    def test_json_reports_valid_file_after_invalid_file_in_argument_order(self) -> None:
+        self.write_file(
+            "docs/setup.md",
+            "# Setup\n- First <!-- item-id: setup.step -->\n- Again <!-- item-id: setup.step -->\n",
+        )
+        self.write_file("docs/check.md", "- Check <!-- item-id: check.result -->\n")
+
+        proc = self.run_cli("docs/setup.md", "docs/check.md", "--json", check=False)
+
+        self.assertEqual(1, proc.returncode)
+        first, second = json.loads(proc.stdout)["results"]
+        self.assertEqual("docs/setup.md", first["path"])
+        self.assertFalse(first["valid"])
+        self.assertEqual(1, len(first["issues"]))
+        issue = first["issues"][0]
+        self.assertEqual("docs/setup.md", issue["path"])
+        self.assertEqual(3, issue["line"])
+        self.assertIn("duplicate item-id 'setup.step' first seen on line 2", issue["message"])
+        self.assertEqual("docs/check.md", second["path"])
+        self.assertTrue(second["valid"])
+        self.assertEqual([], second["issues"])
+
+    def test_json_accepts_two_valid_files_in_argument_order(self) -> None:
+        self.write_file("docs/setup.md", "- First <!-- item-id: setup.step -->\n")
+        self.write_file("docs/check.md", "- Check <!-- item-id: check.result -->\n")
+
+        proc = self.run_cli("docs/setup.md", "docs/check.md", "--json")
+
+        self.assertEqual(0, proc.returncode)
+        results = json.loads(proc.stdout)["results"]
+        self.assertEqual(["docs/setup.md", "docs/check.md"], [result["path"] for result in results])
+        for result in results:
+            self.assertTrue(result["valid"])
+            self.assertEqual([], result["issues"])
+
     def test_json_output_reports_issues(self) -> None:
         self.write_file(
             "docs/checklist.md",
