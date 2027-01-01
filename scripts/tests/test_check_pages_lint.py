@@ -62,6 +62,25 @@ class CheckPagesLintCliTest(unittest.TestCase):
             ".stylelintrc.json", ".nvmrc", "package.json", "package-lock.json",
         })
 
+    def test_git_error_stops_before_npm(self) -> None:
+        self.write_stub("git", "#!/bin/sh\nexit 128\n")
+        self.write_stub("npm", "#!/bin/sh\necho called >> calls.log\n")
+
+        proc = self.run_cli(env={"PATH": str(self.bin_dir)})
+
+        self.assertEqual(128, proc.returncode)
+        self.assertFalse((self.root / "calls.log").exists())
+
+    def test_lint_failure_propagates_after_one_invocation(self) -> None:
+        self.write_stub("git", "#!/bin/sh\nexit 1\n")
+        self.write_stub("npm", '#!/bin/sh\nprintf "%s\\n" "$*" >> calls.log\nexit 7\n')
+
+        proc = self.run_cli(env={"PATH": str(self.bin_dir)})
+
+        self.assertEqual(7, proc.returncode)
+        calls = (self.root / "calls.log").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(["run lint:pages"], calls)
+
     def test_runs_npm_lint_when_pages_changes_are_staged(self) -> None:
         log_path = self.root / "calls.log"
         self.write_stub("git", "#!/usr/bin/env bash\nexit 1\n")
