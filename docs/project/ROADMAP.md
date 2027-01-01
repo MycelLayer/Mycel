@@ -1,10 +1,10 @@
 # Mycel Roadmap
 
-Updated 2027-01-01. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
+Updated 2027-01-02. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
 [Reader roadmap](../reader/READER-ROADMAP.en.md) · [R1 acceptance](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session. R2 can align blocks, compare Unicode text and encode both passages and settings. The next browser test must reproduce the same differences after reopening a link.
+Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -48,7 +48,7 @@ The repository does not yet have:
 
 1. In `M3`, distinguish object checks from replay of the selected state and explain ties using the deciding field.
 2. In `M4`, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
-3. Integrate the R2 comparison controls in the read-only Reader. Keep broader presentation work behind the governance and interoperability checks.
+3. Check spoken edit labels and position announcements in R2 before signing off.
 
 ### Later
 

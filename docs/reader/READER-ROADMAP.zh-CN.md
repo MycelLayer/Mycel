@@ -59,16 +59,16 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R2 · 比较
 
-读者已能选取两个版本，分享链接会保留双方来源与设置。集成后仍须逐一验证行内或并排视图搭配保留或忽略标点的四种组合，确认重新打开链接后可见相同差异。 [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
+[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。仍需实测屏幕阅读器能否正确朗读增删和当前位置。 行内导航首尾循环，替换算两站。并排视图不提供跳转。
 
 - [x] R2.1 — 选取两个版本并标明双方来源。 [smoke-compare-picker.mjs](../../apps/reader/smoke-compare-picker.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 - [x] R2.2 — 对齐块并标示无法配对的段落。 [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
 - [x] R2.3 — 用组合符号与罕见字测试 Unicode 差异比较。 [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
-- [ ] R2.4 — 在行内标出增删，让读者能靠颜色以外的提示辨识。 独立组件 · [#192](https://github.com/MycelLayer/Mycel/pull/192)
-- [ ] R2.5 — 并排显示对齐的段落。 [#143](https://github.com/MycelLayer/Mycel/issues/143)
-- [ ] R2.6 — 可切换是否忽略标点，保留原文。 已有控件和比较逻辑，待集成差异显示。 [#145](https://github.com/MycelLayer/Mycel/issues/145)
+- [ ] R2.4 — 在行内标出增删，让读者能靠颜色以外的提示辨识。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
+- [x] R2.5 — 并排显示对齐的段落。 [#143](https://github.com/MycelLayer/Mycel/issues/143)
+- [x] R2.6 — 可切换是否忽略标点，保留原文。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 - [ ] R2.7 — 可跳至上一处或下一处差异。 [#144](https://github.com/MycelLayer/Mycel/issues/144)
-- [ ] R2.8 — 将两个版本及比较设置写入分享链接。 选择器和链接编解码已测试，待验证重新打开后的差异。 [compare-links.test.mjs](../../apps/reader/compare-links.test.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
+- [x] R2.8 — 将两个版本及比较设置写入分享链接。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 
 **验收条件** · 重新开启链接，确认显示相同差异。
 

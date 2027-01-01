@@ -1,16 +1,40 @@
 # Reader R2 comparison acceptance matrix
 
-**Exit pending.** Use this matrix to review a single Reader build against the [R2 checklist](READER-ROADMAP.en.md#r2--compare). Record the final results in [#146](https://github.com/MycelLayer/Mycel/issues/146) after [integration](https://github.com/MycelLayer/Mycel/issues/145). Timing and participant scoring belong to the separate R7 study.
+**Browser exit passed. Screen-reader checks remain open.** · [MVP tracker #259](https://github.com/MycelLayer/Mycel/issues/259) · [Exit review #260](https://github.com/MycelLayer/Mycel/issues/260) · [R2 checklist](READER-ROADMAP.en.md#r2--compare)
+
+## January 2, 2027 review
+
+Tested [a7b92e0](https://github.com/MycelLayer/Mycel/commit/a7b92e0caf50ccb15a3fc4fc1ebaa6742f880314) with Node 24.24.0, Rust 1.94.0, wasm-bindgen 0.2.131 and headless Chromium 158.0.8127.0. The base was `http://127.0.0.1:4317/Mycel/reader/` and the dataset was `ccdf43d9d1cceaa1f957f23f12517e55783dbea5e188ddaded3605d782e008d7`. Build and smoke checks passed. All 33 comparison and inline tests passed.
+
+**Navigation decision.** A replacement has two stops, deletion then insertion. Previous and next wrap. Only inline mode provides jump controls. The initial counter is zero until a reader visits an edit.
+
+| Case | Result | Evidence |
+| --- | --- | --- |
+| 01 | Pass | Changed one side at a time through A/B → B/B → B/A on D and P. Both pins, credits or Git subjects and original texts followed the selected side. |
+| 02 | Pass | Helper and browser harness produced (a,a), (removed,∅), (b,b), (∅,inserted), (c,c). |
+| 03 | Pass | Equal 𠮷 ends at scalar 1. The decomposed pair is deleted and the precomposed character inserted. Both originals reconstruct exactly. |
+| 04 | Visual pass, speech pending | Grayscale showed minus and strike-through versus plus and underline in both directions. The accessibility tree exposed 刪除 乙 then 新增 丁, reversed to 刪除 丁 then 新增 乙. |
+| 05 | Pass | Reviewed 320 and 1280 px captures. The synthetic rows retained both named figures and two explicit 無對應段落 gaps. The real split readings kept their labels and source text at both widths. |
+| 06 | Pass | Keep → ignore → keep yielded 5 → 0 → 5 changed spans in the synthetic case and 18 → 4 → 18 on D in both views. Only line breaks remained on D with punctuation ignored. |
+| 07 | Keyboard pass, speech pending | Tab, Shift+Tab, Enter and Space reached positions 1, 2, 3, 4, 1, 4 of 4. Focus was outlined and described by the status. Tab exited. Identical and punctuation-only ignored inputs had no stops. |
+| 08 | Pass | All 12 links restored the full comparison. Omitting the query selected split/keep. See the counts below. |
+| 09 | Pass | Invalid escape and mode produced 段落連結無效. An absent revision produced 這個文集沒有你指定的版本. No stale originals or edits remained. Each valid retry restored D. |
+
+**Remaining manual checks.** Open the [standalone test page](https://mycellayer.github.io/Mycel/R2-accessibility.html) or save [the HTML file](../../pages/R2-accessibility.html) and open it locally. It embeds the Reader components from this build with synthetic inputs. For cases 04 and 07, record the browser, screen reader, versions, actual spoken order and counter announcements in [#260](https://github.com/MycelLayer/Mycel/issues/260). Accessibility tree output alone does not establish speech. Keep the milestone open until both results are recorded and pass.
 
 ## Evidence and setup
 
-At `5de547b`, the three Node 24 helper suites passed 26 tests. Run from the repository root and retain the test output.
+From a full checkout, install the [Reader prerequisites](../../apps/reader/README.md#run-from-the-repository-root). Set `CHROMIUM_PATH` when using a local Chromium executable. Run the following from the repository root.
 
 ```sh
-node --test apps/reader/compare-blocks.test.mjs apps/reader/compare-text.test.mjs apps/reader/compare-links.test.mjs
+cd apps/reader
+npm ci --ignore-scripts
+npm run build
+node --test --test-concurrency=1 compare-*.test.mjs inline-diff.test.mjs
+npm run smoke
 ```
 
-The [picker smoke test](../../apps/reader/smoke-compare-picker.mjs) covers individual selections, source details and reopening a link. It shipped in [#180](https://github.com/MycelLayer/Mycel/pull/180). The [inline component tests](../../apps/reader/inline-diff.test.mjs) exercise isolated markup from [#192](https://github.com/MycelLayer/Mycel/pull/192). The [current picker](../../apps/reader/src/compare-picker.tsx) displays originals and stores settings. Integrated differences and the exit runs below remain pending.
+The [comparison smoke test](../../apps/reader/smoke-compare-view.mjs) checks both languages and copies links from the UI. For this review, an additional capture recorded the URL, ordered pins, source labels, originals and edit spans at 1280×800 and in a fresh 320×760 context. All twelve before/after records matched byte for byte. Changed-span counts are specific to this export.
 
 For browser checks, use a full clone and the [Reader setup](../../apps/reader/README.md#run-from-the-repository-root). Save the full commit, browser version, viewport, base URL and dataset from `v1/manifest.json`. Keep both sessions on the same export. Follow each manifest revision's `view` path under the Reader base and retain the original block content, including whitespace. For isolated synthetic cases use a test harness with the specified inputs. Record a blocker if the build cannot display them.
 
@@ -45,11 +69,9 @@ For every row, run D, reversed D and P. Capture the ordered block pairs and chan
 
 | Mode | Punctuation | Required observation after reopening | Result |
 | --- | --- | --- | --- |
-| inline | keep | Same ordered edits including punctuation and non-color cues | Pending |
-| inline | ignore | Same substantive edits, no punctuation-only stops | Pending |
-| split | keep | Same side assignments, aligned rows and punctuation edits | Pending |
-| split | ignore | Same pairs and substantive edits, original punctuation preserved | Pending |
+| inline | keep | Same ordered edits including punctuation and non-color cues | Pass · P 687 · D 18, reverse D 18 |
+| inline | ignore | Same substantive edits, no punctuation-only stops | Pass · P 748 · D 4, reverse D 4 |
+| split | keep | Same side assignments, aligned rows and punctuation edits | Pass · P 687 · D 18, reverse D 18 |
+| split | ignore | Same pairs and substantive edits, original punctuation preserved | Pass · P 748 · D 4, reverse D 4 |
 
 **Trace for D, split/keep.** Resolve the Wang Bi and Fu Yi records above. Their revision IDs start with `rev:e6701866` and `rev:fb54ee7b`. Use the full IDs in the [route formatter](../../apps/reader/src/compare-links.ts) with `mode=split&punct=keep`. The resulting fragment begins with `#/compare/daodejing/doc%3Adaodejing-01/`. After reopening, check the left comma after 欲 and the right comma after 無 against the signed patch texts. Retain source notices with any excerpts as described in the [reuse guidance](DAODEJING-01.en.md#reuse-notice).
-
-**Maintainer decisions before sign-off.** Specify whether a replacement counts as one or two navigation stops, whether navigation wraps or stops at an endpoint, and whether split mode shares the inline navigation controls. Record the agreed results and rerun affected rows. Mark each case pass, fail or blocked with the observed behavior. Keep the milestone open while any required result is missing.

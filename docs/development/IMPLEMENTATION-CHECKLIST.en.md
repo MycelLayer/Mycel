@@ -1,10 +1,10 @@
 # Mycel v0.1 Implementation Checklist
 
-Updated 2027-01-01. `M1` and the narrow scope of `M2` are closed. Sections 15 and 16 track the remaining `M3` and `M4` work.
+Updated 2027-01-02. `M1` and the narrow scope of `M2` are closed. Sections 15 and 16 track the remaining `M3` and `M4` work.
 
 [Reader roadmap](../reader/READER-ROADMAP.en.md) · [R1 acceptance](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session. The comparison helpers pass independently. The R2 exit test still requires browser integration across inline and split views with punctuation kept and ignored.
+Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
 
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
