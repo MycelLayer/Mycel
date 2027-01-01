@@ -131,6 +131,49 @@ class CheckDevEnvCliTest(unittest.TestCase):
             checks[("validation", "ast-grep-quality")]["detail"],
         )
 
+    def test_full_json_stops_after_formatting_check_fails(self) -> None:
+        (self.bin_dir / "cargo").write_text(
+            textwrap.dedent(
+                """\
+                #!/usr/bin/env python3
+                import json
+                import sys
+                from pathlib import Path
+
+                args = sys.argv[1:]
+                with Path(__file__).with_name("cargo-calls.jsonl").open("a", encoding="utf-8") as log:
+                    print(json.dumps(args), file=log)
+                if args == ["--version"]:
+                    print("cargo 1.94.0")
+                elif args == ["fmt", "--all", "--check"]:
+                    raise SystemExit(2)
+                else:
+                    print("ok")
+                """
+            ),
+            encoding="utf-8",
+        )
+
+        proc = self.run_cli("--full", "--json", check=False)
+        payload = json.loads(proc.stdout)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertEqual("failed", payload["status"])
+        self.assertEqual("validation step failed: fmt", payload["error"])
+        validations = [
+            (entry["name"], entry["status"])
+            for entry in payload["checks"]
+            if entry["kind"] == "validation"
+        ]
+        self.assertEqual([("fmt", "failed")], validations)
+        calls = [
+            json.loads(line)
+            for line in (self.bin_dir / "cargo-calls.jsonl").read_text(
+                encoding="utf-8"
+            ).splitlines()
+        ]
+        self.assertEqual([["--version"], ["fmt", "--all", "--check"]], calls)
+
     def test_full_json_fails_when_cargo_nextest_is_missing(self) -> None:
         (self.bin_dir / "cargo-nextest").unlink()
 
