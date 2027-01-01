@@ -92,6 +92,7 @@ export async function checkComparePicker(browser, base, releases, json) {
     assert.ok((await right.textContent()).includes(source.credit))
     assert.ok((await right.textContent()).includes(source.rights))
     assert.deepEqual(route(reopened), cross)
+    await reopened.locator('.compare-result').waitFor()
     assert.deepEqual(await reopened.locator('.compare-split em').allTextContents(),
       ['No matching passage', 'No matching passage'])
     assert.deepEqual(await reopened.locator('.compare-split-text').allTextContents(),

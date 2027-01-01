@@ -38,6 +38,34 @@ async function checkNavigation(page, total) {
   assert.equal(await status.textContent(), `Difference ${total} of ${total}`)
 }
 
+// Hold the first comparison before it can run. The picker must already be
+// usable, and replacing the pair must not wait for the old worker.
+async function checkPendingComparison(browser, base, a, b) {
+  const page = await browser.newPage()
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const worker = /\/assets\/compare-view-[^/]+\.js$/
+  try {
+    await page.route(worker, async route => {
+      await gate
+      await route.continue()
+    }, { times: 1 })
+    const request = page.waitForRequest(worker)
+    const url = formatCompareRoute({ left: a.ids, right: b.ids, mode: 'inline', punct: 'keep' })
+    await page.goto(base.href + url)
+    await request
+    await page.getByText('正在比較段落…').waitFor()
+    assert.deepEqual(await page.locator('[data-original]').allTextContents(), [a.text, b.text])
+    await page.getByLabel('右側修訂版本').selectOption(a.ids[2])
+    await page.getByText('目前設定下沒有差異。').waitFor()
+    assert.equal(await page.locator('.compare-result :is(ins, del)').count(), 0)
+  } finally {
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+    await page.close()
+  }
+}
+
 export async function checkCompareView(browser, base, json) {
   const manifest = await json('v1/manifest.json')
   const pair = async id => {
@@ -50,6 +78,7 @@ export async function checkCompareView(browser, base, json) {
     })))
   }
   const [wang, fu] = await pair('daodejing')
+  await checkPendingComparison(browser, base, wang, fu)
   for (const [a, b] of [[wang, fu], [fu, wang], await pair('protocol')]) {
     const originals = [a.text, b.text], sources = [a.source, b.source]
     for (const punct of ['keep', 'ignore']) {
