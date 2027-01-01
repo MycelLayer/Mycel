@@ -96,6 +96,23 @@ class GhIssueCommentTest(unittest.TestCase):
             ],
         )
 
+    def test_close_stops_when_evidence_comment_fails(self) -> None:
+        repo = "example-org/example-repo"
+        body = "Verified the fix."
+        argv = ["gh_issue_comment.py", "close", "12", "--repo", repo, "--body", body]
+        comment = ["gh", "issue", "comment", "12", "--repo", repo, "--body-file", "-"]
+        with mock.patch("sys.argv", argv), mock.patch.object(subprocess, "run") as run_mock:
+            run_mock.return_value = subprocess.CompletedProcess(
+                args=comment, returncode=1, stdout="", stderr="comment rejected\n"
+            )
+            with self.assertRaises(SystemExit) as error:
+                gh_issue_comment.main()
+
+        self.assertEqual("comment rejected", error.exception.code)
+        run_mock.assert_called_once()
+        self.assertEqual(comment, run_mock.call_args.args[0])
+        self.assertEqual(body, run_mock.call_args.kwargs["input"])
+
     def test_main_auto_detects_repo_slug_when_repo_is_not_provided(self) -> None:
         calls: list[list[str]] = []
 
