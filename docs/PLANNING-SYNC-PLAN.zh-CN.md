@@ -272,6 +272,8 @@ python3 scripts/check-plan-refresh.py
 - 每 20 次主线第一父提交执行一次 `sync backlog`，从上次独立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核对[各池目标和任务独立性](../AGENTS.md#issue-first-development)。完成盘点后在下一次正常提交加上标记。数据不足时保留提醒。PR 与规划同步分别计数。
 - `sync web` 在 50 commits 时到门槛
 
+每次盘点都要核对 GitHub 原生的 **Blocked by** 关系。分别列出仍有前置工作的任务，以及前置工作已关闭或没有依赖项、待审核的 `[Plan]`。两者都不计入可认领数。前置任务关闭或重新打开后，须核对 main 上的实际成果，再依[开放认领流程](../AGENTS.md#planned-work-and-dependencies)处理。依赖数据不全时保留到期提醒。
+
 如果它报告 `due`，则在下一次 planning-sync batch 中更新被点名的表面：
 
 - `docs/project/ROADMAP.md`

@@ -43,6 +43,9 @@ def open_issues(root: Path, env: dict) -> dict:
     raw = probe([
         "gh", "api", "--paginate", f"repos/{REPOSITORY}/issues?state=open&per_page=100",
         "--jq", "map(select(.pull_request == null) | {number, created_at, "
+                "blocked_by: .issue_dependencies_summary.blocked_by, "
+                "total_blocked_by: .issue_dependencies_summary.total_blocked_by, "
+                "planned: (.title | startswith(\"[Plan] \")), "
                 "labels: [.labels[].name], assignees: [.assignees[].login]}) | @json",
     ], root, env)
     if not raw:
@@ -79,6 +82,13 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
     numbers = {row["number"] for row in rows}
     if len(numbers) != len(rows) or numbers != set(report["issues"]):
         return None
+    # Older connector snapshots cannot prove that a task has no blockers.
+    for row in rows:
+        active = row.get("blocked_by")
+        total = row.get("total_blocked_by")
+        if (type(active) is not int or type(total) is not int or not 0 <= active <= total
+                or type(row.get("planned")) is not bool):
+            return None
     linked = set()
     for pr in report["pr_details"]:
         refs = pr.get("linked_issues")
@@ -89,18 +99,24 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
     pools = {key: {"target": list(target), "open": 0, "available": []}
              for key, target in POOLS.items()}
     reserved, waiting, skipped, candidates = set(), [], [], []
+    blocked, pending_review = [], []
     for row in rows:
         number = row["number"]
         labels = {s.casefold() for s in row["labels"]}
         if "external-only" in labels:
             reserved.add(number)
+        if row["blocked_by"]:
+            blocked.append(number)
+        elif row["planned"]:
+            pending_review.append(number)
         matches = labels.intersection(POOLS)
         if len(matches) != 1:
             skipped.append(number)
             continue
         pool = matches.pop()
         pools[pool]["open"] += 1
-        if row["assignees"] or labels & HOLD or number in linked:
+        if (row["blocked_by"] or row["planned"] or row["assignees"]
+                or labels & HOLD or number in linked):
             skipped.append(number)
             continue
         if pool == "open-pool":
@@ -120,7 +136,7 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
     for key, data in pools.items():
         data["shortfall"] = max(0, POOLS[key][0] - len(data["available"]))
     return {"pools": pools, "external_priority": waiting, "skipped": skipped,
-            "candidates": candidates}
+            "blocked": blocked, "pending_review": pending_review, "candidates": candidates}
 
 
 def issue_selection(report: dict) -> dict:

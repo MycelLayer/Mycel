@@ -274,6 +274,8 @@ Ownership:
 - Run `sync backlog` every 20 first-parent commits since the last `Sync-Backlog: checked` line. Check [pool targets and independence](../AGENTS.md#issue-first-development) with current issue and PR data. Record a complete review in the next normal commit. Keep it due when data is missing. The PR and planning clocks are independent.
 - `sync web` is due at 50 commits
 
+At each backlog review, check GitHub's native **Blocked by** relationships. Report blocked work and unblocked `[Plan]` issues awaiting review separately. Neither counts as available. Confirm prerequisite results on main, including after closures or reopenings, before [opening a task for claims](../AGENTS.md#planned-work-and-dependencies). Unknown dependency data keeps the audit incomplete.
+
 If it reports `due`, refresh the reported surfaces:
 
 - `docs/project/ROADMAP.md`

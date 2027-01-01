@@ -37,9 +37,9 @@ A shell cannot discover the host's connected accounts. The host must call its au
   "head": "0123456789abcdef0123456789abcdef01234567",
   "issues": [12, 13, 7],
   "issue_details": [
-    {"number": 12, "labels": ["internal-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": []},
-    {"number": 13, "labels": ["external-only"], "created_at": "2026-01-02T00:00:00Z", "assignees": []},
-    {"number": 7, "labels": ["external-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": []}
+    {"number": 12, "labels": ["internal-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": [], "blocked_by": 0, "total_blocked_by": 0, "planned": false},
+    {"number": 13, "labels": ["external-only"], "created_at": "2026-01-02T00:00:00Z", "assignees": [], "blocked_by": 0, "total_blocked_by": 0, "planned": false},
+    {"number": 7, "labels": ["external-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": [], "blocked_by": 0, "total_blocked_by": 0, "planned": false}
   ],
   "external_only": [13, 7],
   "pull_requests": [15],
@@ -64,6 +64,10 @@ Supply all open issue numbers, all open PRs and completed CI runs newest first. 
 ### Issue selection
 
 Fetch **all pages** of open issues and PRs, including drafts. Exclude pull requests from `issues`. Supply the matching `issue_details` rows with label names, GitHub creation timestamps and assignee logins. Include all reservations in `external_only` and all local issue numbers being addressed by each PR in `linked_issues`. Use an empty list only after a successful check. Omit incomplete observations. The CLI checks PR titles and explicit references such as `Closes #13` or `Refs #13` in descriptions. Ignore incidental numbers in examples or search results. Check development links and comments on GitHub before claiming.
+
+For each issue copy the nonnegative integer counts `blocked_by` (open prerequisites) and `total_blocked_by` (all prerequisites) from the GitHub REST issue field `issue_dependencies_summary`. Set `planned` to the boolean result of checking for the literal title prefix `[Plan] `. Check every page, including issues outside pools. When the connector omits the summary, use the REST Issues list and match by issue number. Never substitute zero when a count is unknown. Missing or inconsistent dependency data makes the shortlist unknown.
+
+Review `backlog.blocked` and `backlog.pending_review` independently. The latter includes plans with no prerequisites or with all prerequisites closed. Neither list contributes available tasks. For each plan verify actual prerequisite IDs via Relationships or the paginated `GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by` endpoint. Check landed work before following the [promotion procedure](../AGENTS.md#planned-work-and-dependencies).
 
 The example yields `internal_issues: [12]`. Two issues are reserved and only #7 is still available to outsiders. `backlog.pools` lists open counts, available IDs, targets and shortfalls. `external_priority` lists shared tasks younger than 24 hours. `skipped` includes assigned, PR-linked, blocked and unclassified work. Missing or inconsistent data yields a null backlog and shortlist. Recheck on GitHub before proceeding. Old numeric-only reports still show reservations.
 
