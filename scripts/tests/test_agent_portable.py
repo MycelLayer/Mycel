@@ -184,18 +184,21 @@ class ColdStartTest(unittest.TestCase):
                 "total_blocked_by": 0, "planned": False}
 
     def test_external_notice_counts_available_tasks_and_requires_complete_data(self):
-        ids = list(range(1, 8))
+        ids = list(range(1, 11))
         rows = [self.issue(n, "external-only") for n in ids]
         rows[0]["assignees"] = ["contributor"]
-        draft = {"number": 8, "author": "dev", "title": "docs", "draft": True, "linked_issues": [2]}
+        draft = {"number": 18, "author": "dev", "title": "docs", "draft": True, "linked_issues": [2]}
         report = {"issues": ids, "issue_details": rows, "external_only": ids,
-                  "pull_requests": [8], "pr_details": [draft]}
-        self.assertIsNone(environment.issue_selection(report)["issue_notice"])
+                  "pull_requests": [18], "pr_details": [draft]}
+        initial = environment.issue_selection(report)
+        self.assertNotIn("available external-only", initial["issue_notice"])
+        self.assertEqual(0, initial["backlog"]["pools"]["external-only"]["refill"])
+        self.assertTrue(initial["backlog"]["planning_needed"])
         rows[2]["labels"].append("blocked")
         result = environment.issue_selection(report)
-        self.assertEqual(7, result["external_only_count"])
-        self.assertIn("4 available", result["issue_notice"])
-        self.assertIn("replenish to 10", result["issue_notice"])
+        self.assertEqual(10, result["external_only_count"])
+        self.assertIn("7 available", result["issue_notice"])
+        self.assertIn("replenish to 15", result["issue_notice"])
         for partial in ({"pr_details": []}, {"issue_details": rows[:-1]}, {"issue_details": rows + rows}):
             notice = environment.issue_selection({**report, **partial})["issue_notice"]
             self.assertIn("unknown", notice)
@@ -244,6 +247,13 @@ class ColdStartTest(unittest.TestCase):
         self.assertEqual([8], result["external_priority"])
         self.assertEqual([4, 5, 6, 7], result["skipped"])
         self.assertEqual(8, result["pools"]["open-pool"]["shortfall"])
+        self.assertEqual(18, result["pools"]["open-pool"]["refill"])
+        self.assertEqual(4, result["pools"]["internal-only"]["refill"])
+        rows[1]["comment_claim"] = True
+        self.assertNotIn(2, environment.backlog_report(report, now)["candidates"])
+        rows[1]["comment_claim"] = "unknown"
+        self.assertIsNone(environment.backlog_report(report, now))
+        del rows[1]["comment_claim"]
         for bad in ({"external_only": []}, {"issues": [1]}, {"pr_details": None},
                     {"issue_details": rows + rows}, {"pull_requests": [20]}):
             self.assertIsNone(environment.backlog_report({**report, **bad}, now))

@@ -25,14 +25,20 @@ def parse_args() -> argparse.Namespace:
         description="Check whether planning-surface refresh is due."
     )
     parser.add_argument("--doc-threshold", type=int, default=30)
-    parser.add_argument("--issue-threshold", type=int, default=30)
+    parser.add_argument("--issue-threshold", type=int, default=20)
     parser.add_argument("--web-threshold", type=int, default=50)
-    parser.add_argument("--pr-threshold", type=int, default=10)
-    parser.add_argument("--backlog-threshold", type=int, default=20)
+    parser.add_argument("--pr-threshold", type=int, default=5)
+    parser.add_argument("--backlog-threshold", type=int, default=10)
+    parser.add_argument("--claimed-issue", type=int, action="append", default=[],
+                        help="repeat for all newly claimed issue numbers since the last backlog audit")
+    parser.add_argument("--external-merge", action="store_true", help="review pools after an external merge")
+    parser.add_argument("--closed-prerequisite", action="store_true", help="review dependent plans now")
     parser.add_argument("--github-context", help="read complete issue and PR observations from a connector JSON path or -")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
+    if any(number < 1 for number in args.claimed_issue):
+        parser.error("claimed issue numbers must be positive")
     for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "pr_threshold", "backlog_threshold"):
         value = getattr(args, field_name)
         if value < 0:
@@ -131,6 +137,16 @@ def main() -> int:
     except SystemExit as exc:
         fail(str(exc), json_mode=args.json, repo_root=repo_root)
 
+    events = []
+    if len(set(args.claimed_issue)) >= 3:
+        events.append("three-claims")
+    if args.external_merge:
+        events.append("external-merge")
+    if args.closed_prerequisite:
+        events.append("closed-prerequisite")
+    if events and not args.json:
+        print("Early backlog review: " + ", ".join(events))
+
     surfaces = [
         ("doc", args.doc_threshold, max_count),
         ("issue", args.issue_threshold, max_count),
@@ -143,7 +159,8 @@ def main() -> int:
     smallest_remaining: int | None = None
 
     for name, threshold, distance in surfaces:
-        if distance >= threshold or (name == "pr" and partial) or (name == "backlog" and incomplete):
+        if (distance >= threshold or (name == "pr" and partial)
+                or (name == "backlog" and (incomplete or events))):
             status = "due"
             remaining = 0
             overall_due = True
@@ -201,6 +218,7 @@ def main() -> int:
 
     if args.json:
         payload = {
+            "backlog_events": events,
             "backlog": backlog,
             "backlog_checkpoint": backlog_marker or None,
             "backlog_history_incomplete": incomplete,

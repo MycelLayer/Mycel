@@ -71,6 +71,10 @@ Review `backlog.blocked` and `backlog.pending_review` independently. The latter 
 
 The example yields `internal_issues: [12]`. Two issues are reserved and only #7 is still available to outsiders. `backlog.pools` lists open counts, available IDs, targets and shortfalls. `external_priority` lists shared tasks younger than 24 hours. `skipped` includes assigned, PR-linked, blocked and unclassified work. Missing or inconsistent data yields a null backlog and shortlist. Recheck on GitHub before proceeding. Old numeric-only reports still show reservations.
 
+For the seven-day trial, include `comment_claim: true` on issue rows with an active claim in comments. The CLI cannot infer intent from comments. Verify them before using the shortlist. Each pool reports `shortfall` to its minimum and `refill` to its upper target only below minimum. These are proposals. Check `planning_needed` when fewer than five unblocked plans remain.
+
+On review, collect confirmed first claims since the last complete backlog checkpoint, including recently closed issues. Check comments, assignments and linked PRs. Pass the full set each time with repeated `--claimed-issue NUMBER` flags to `scripts/check-plan-refresh.py`. Three distinct numbers trigger an early check. Pass `--external-merge` for an outside merge or `--closed-prerequisite` for a prerequisite closure. Each triggers review independently. The checker reports `backlog_events` and does not poll, retain events or write issues. If the baseline or event history is incomplete, perform a full audit before recording a checkpoint. See [publication limits](../AGENTS.md#external-issue-replenishment).
+
 Follow [issue-first development](../AGENTS.md#issue-first-development) for the live ownership and independence checks. Run `python3 scripts/check-plan-refresh.py --github-context REPORT --json` to inspect the pools and the independent 20-commit backlog clock. A due reminder alone never records a completed audit.
 
 ### Pull request review

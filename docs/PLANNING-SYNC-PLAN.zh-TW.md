@@ -205,7 +205,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 ### 5.3 Issue lifecycle
 
-執行 `sync issue` 時，更新[選題報告](AGENT-ENVIRONMENT.md#issue-selection)，回報尚未結案的 `external-only` 數量。少於 3 題時建議補充，數量未知時先查 GitHub。不得自動補題、解除保留或關閉保留題。維護者可合併外部 PR，或明確解除保留後交由內部處理。
+執行 `sync issue` 時，依[選題報告](AGENT-ENVIRONMENT.md#issue-selection)分別列出開放及可認領數量。試行目標為外部專屬 8–15、共用 10–20、內部專屬 3–5。新增 3 個不同議題的認領、合併外部 PR 或關閉前置議題時，提前盤點並檢查受影響的計畫。未受阻計畫少於 5 個時提醒維護者。依[補充規則](../AGENTS.md#external-issue-replenishment)處理缺口，唯讀檢查不發布議題。2027-01-08 檢討試行結果。
 
 採用以下生命周期：
 
@@ -267,9 +267,9 @@ python3 scripts/check-plan-refresh.py
 補充規則：
 
 - `sync doc` 在 30 commits 時到門檻
-- `sync issue` 在 30 commits 時到門檻
-- `sync pr` 從最近一次提交訊息中獨立成行的 `Sync-PR: checked` 起算，沿主線第一父提交每 10 次檢查一次。更新規劃文件不會重設計數。優先檢查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重複開發。成功檢查後，在下一筆正常提交加上標記。資料不完整時保留到期提醒。
-- 每 20 次主線第一父提交執行一次 `sync backlog`，從上次獨立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核對[各池目標和任務獨立性](../AGENTS.md#issue-first-development)。完成盤點後在下一筆正常提交加上標記。資料不足時保留提醒。PR 與規劃同步各自計數。
+- `sync issue` 在 20 commits 時到門檻
+- `sync pr` 從最近一次提交訊息中獨立成行的 `Sync-PR: checked` 起算，沿主線第一父提交每 5 次檢查一次。更新規劃文件不會重設計數。優先檢查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重複開發。成功檢查後，在下一筆正常提交加上標記。資料不完整時保留到期提醒。
+- 每 10 次主線第一父提交執行一次 `sync backlog`，從上次獨立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核對[各池目標和任務獨立性](../AGENTS.md#issue-first-development)。完成盤點後在下一筆正常提交加上標記。資料不足時保留提醒。PR 與規劃同步各自計數。
 - `sync web` 在 50 commits 時到門檻
 
 每次盤點都要核對 GitHub 原生的 **Blocked by** 關係。分開列出仍有前置工作的任務，以及前置工作已關閉或沒有相依項目、待審查的 `[Plan]`。兩者都不計入可認領數。前置任務關閉或重開後，須核對 main 上的實際成果，再依[開放認領流程](../AGENTS.md#planned-work-and-dependencies)處理。相依資料不全時保留到期提醒。

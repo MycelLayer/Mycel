@@ -33,7 +33,7 @@ def ci_result(root: Path, task: str, report: dict) -> dict | None:
             "message": "Check the CI workflow for main through the host or run relevant local checks."}
 
 
-POOLS = {"external-only": (5, 10), "open-pool": (10, 15), "internal-only": (3, 5)}
+POOLS = {"external-only": (8, 15), "open-pool": (10, 20), "internal-only": (3, 5)}
 HOLD = {"blocked", "blocked-by-spec", "claimed", "in progress", "in-progress",
         "periodic-review", "code-quality-hotspot"}
 
@@ -87,6 +87,7 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
         active = row.get("blocked_by")
         total = row.get("total_blocked_by")
         if (type(active) is not int or type(total) is not int or not 0 <= active <= total
+                or type(row.get("comment_claim", False)) is not bool
                 or type(row.get("planned")) is not bool):
             return None
     linked = set()
@@ -116,7 +117,7 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
         pool = matches.pop()
         pools[pool]["open"] += 1
         if (row["blocked_by"] or row["planned"] or row["assignees"]
-                or labels & HOLD or number in linked):
+                or row.get("comment_claim") or labels & HOLD or number in linked):
             skipped.append(number)
             continue
         if pool == "open-pool":
@@ -135,7 +136,8 @@ def backlog_report(report: dict, now: datetime) -> dict | None:
         return None
     for key, data in pools.items():
         data["shortfall"] = max(0, POOLS[key][0] - len(data["available"]))
-    return {"pools": pools, "external_priority": waiting, "skipped": skipped,
+        data["refill"] = POOLS[key][1] - len(data["available"]) if data["shortfall"] else 0
+    return {"planning_needed": len(pending_review) < 5, "pools": pools, "external_priority": waiting, "skipped": skipped,
             "blocked": blocked, "pending_review": pending_review, "candidates": candidates}
 
 
@@ -151,12 +153,16 @@ def issue_selection(report: dict) -> dict:
     if backlog is None:
         notice = "sync issue: inventory unknown. Check live issues and PRs before claiming or replenishing."
     else:
-        pool = backlog["pools"]["external-only"]
-        available = len(pool["available"])
-        minimum, target = pool["target"]
-        if available < minimum:
-            notice = (f"sync issue: {available} available external-only tasks (below {minimum}). "
-                      f"Verify live claims and scope. After an external merge, replenish to {target}.")
+        alerts = []
+        for key, pool in backlog["pools"].items():
+            if pool["shortfall"]:
+                minimum, target = pool["target"]
+                alerts.append(f"{len(pool['available'])} available {key} tasks (below {minimum}). "
+                              f"Verify live scope before proposing to replenish to {target}.")
+        if backlog["planning_needed"]:
+            alerts.append("Fewer than five unblocked plans. Review upcoming roadmap work.")
+        if alerts:
+            notice = "sync issue: " + " ".join(alerts)
     return {"external_only": reserved, "external_only_count": count,
             "internal_issues": backlog["candidates"] if backlog else None,
             "backlog": backlog, "issue_notice": notice}
