@@ -933,7 +933,8 @@ fn inspect_heads_from_loaded_input(
     );
     record_viewer_gating_trace(&mut summary, &viewer_gating_summary);
 
-    let Some(selected) = select_head_from_eligible_summaries(&summary, &viewer_gating_summary)
+    let Some((selected, reason)) =
+        select_head_from_eligible_summaries(&summary, &viewer_gating_summary)
     else {
         summary.push_error("NO_ACTIVE_HEAD_AFTER_VIEWER_REVIEW_OR_FREEZE");
         summary.status =
@@ -941,24 +942,14 @@ fn inspect_heads_from_loaded_input(
         return summary;
     };
 
-    summary.selected_head = Some(selected.revision_id.clone());
     summary.status =
         success_status_for_viewer_gating(viewer_gating_summary.viewer_gating).to_string();
-    summary.tie_break_reason = Some(selection_tie_break_reason(
-        selected.selector_score > 0,
-        viewer_gating_summary.viewer_gating,
-    ));
     summary.push_trace(
         "selected_head",
-        format!(
-            "selected={} tie_break_reason={}",
-            selected.revision_id,
-            summary
-                .tie_break_reason
-                .as_deref()
-                .expect("tie break reason should be set")
-        ),
+        format!("selected={selected} tie_break_reason={reason}"),
     );
+    summary.selected_head = Some(selected);
+    summary.tie_break_reason = Some(reason);
 
     summary
 }
@@ -1249,25 +1240,37 @@ fn record_viewer_gating_trace(
 fn select_head_from_eligible_summaries(
     summary: &HeadInspectSummary,
     viewer_gating_summary: &ViewerGatingSummary,
-) -> Option<EligibleHeadSummary> {
-    summary
-        .eligible_heads
-        .iter()
-        .filter(|head| {
-            !viewer_gating_summary
-                .review_delayed_revision_ids
+) -> Option<(String, String)> {
+    fn rank(head: &EligibleHeadSummary) -> (u64, u64, std::cmp::Reverse<&str>) {
+        (
+            head.selector_score,
+            head.revision_timestamp,
+            std::cmp::Reverse(&head.revision_id),
+        )
+    }
+
+    let mut active = summary.eligible_heads.iter().filter(|head| {
+        !viewer_gating_summary
+            .review_delayed_revision_ids
+            .contains(head.revision_id.as_str())
+            && !viewer_gating_summary
+                .frozen_revision_ids
                 .contains(head.revision_id.as_str())
-                && !viewer_gating_summary
-                    .frozen_revision_ids
-                    .contains(head.revision_id.as_str())
-        })
-        .max_by(|left, right| {
-            left.selector_score
-                .cmp(&right.selector_score)
-                .then(left.revision_timestamp.cmp(&right.revision_timestamp))
-                .then_with(|| right.revision_id.cmp(&left.revision_id))
-        })
-        .cloned()
+    });
+    // Keep the two highest ranks after gating, without reordering the trace.
+    let mut selected = active.next()?;
+    let mut runner_up = None;
+    for head in active {
+        if rank(head) >= rank(selected) {
+            runner_up = Some(selected);
+            selected = head;
+        } else if runner_up.is_none_or(|other| rank(head) > rank(other)) {
+            runner_up = Some(head);
+        }
+    }
+    let reason =
+        selection_tie_break_reason(selected, runner_up, viewer_gating_summary.viewer_gating);
+    Some((selected.revision_id.clone(), reason))
 }
 
 fn load_store_backed_selector_objects(
@@ -2296,11 +2299,20 @@ fn blocked_status_for_viewer_gating(viewer_gating: Option<&str>) -> &'static str
     }
 }
 
-fn selection_tie_break_reason(selected_by_score: bool, viewer_gating: Option<&str>) -> String {
-    let base = if selected_by_score {
-        "higher_selector_score"
-    } else {
-        "newer_revision_timestamp_or_lexicographic_tiebreak"
+fn selection_tie_break_reason(
+    selected: &EligibleHeadSummary,
+    runner_up: Option<&EligibleHeadSummary>,
+    viewer_gating: Option<&str>,
+) -> String {
+    let base = match runner_up {
+        Some(other) if selected.selector_score != other.selector_score => "higher_selector_score",
+        Some(other) if selected.revision_timestamp != other.revision_timestamp => {
+            "newer_revision_timestamp"
+        }
+        Some(_) => "lexicographically_smaller_revision_id",
+        // Preserve the existing trace when only one candidate survived.
+        None if selected.selector_score > 0 => "higher_selector_score",
+        None => "newer_revision_timestamp_or_lexicographic_tiebreak",
     };
     match viewer_gating {
         None => base.to_string(),
@@ -2670,6 +2682,47 @@ mod tests {
     }
 
     #[test]
+    fn reason_compares_only_the_two_best_active_heads() {
+        let doc = "doc:ties";
+        let heads = [
+            verified_revision("rev:a", doc, "author", 20),
+            verified_revision("rev:b", doc, "author", 10),
+            verified_revision("rev:c", doc, "author", 20),
+            verified_revision("rev:d", doc, "author", 30),
+        ];
+        let mut summary = summary_for_doc(doc, vec![]);
+        populate_eligible_head_summaries(&mut summary, &heads, &HashMap::new(), &HashMap::new());
+
+        // With d frozen, a and c tie on score and timestamp. The older b
+        // appears before c in the trace but is not the closest competitor.
+        let mut gating = ViewerGatingSummary {
+            frozen_revision_ids: BTreeSet::from(["rev:d".to_string()]),
+            review_delayed_revision_ids: BTreeSet::new(),
+            viewer_gating: viewer_selection_gating(false, true),
+        };
+        let (id, reason) =
+            select_head_from_eligible_summaries(&summary, &gating).expect("active heads");
+        assert_eq!(id, "rev:a");
+        assert_eq!(
+            reason,
+            "lexicographically_smaller_revision_id_after_viewer-freeze-block"
+        );
+
+        // Delaying c leaves b as the runner-up. The winner stays the same.
+        gating
+            .review_delayed_revision_ids
+            .insert("rev:c".to_string());
+        gating.viewer_gating = viewer_selection_gating(true, true);
+        let (id, reason) =
+            select_head_from_eligible_summaries(&summary, &gating).expect("active heads");
+        assert_eq!(id, "rev:a");
+        assert_eq!(
+            reason,
+            "newer_revision_timestamp_after_viewer-review-delay-and-freeze-block"
+        );
+    }
+
+    #[test]
     fn selector_support_keeps_shared_dual_role_weight_independent_from_revision_authorship() {
         let doc_id = "doc:shared-dual-role-core";
         let shared_dual_role = "key:shared-dual-role";
@@ -2726,10 +2779,10 @@ mod tests {
             &HashMap::new(),
         );
         let viewer_gating = summarize_viewer_gating(&mut summary);
-        let selected = select_head_from_eligible_summaries(&summary, &viewer_gating)
+        let (selected, _) = select_head_from_eligible_summaries(&summary, &viewer_gating)
             .expect("shared dual-role scenario should select a head");
 
-        assert_eq!(selected.revision_id, "rev:editor-only");
+        assert_eq!(selected, "rev:editor-only");
         assert!(summary.eligible_heads.iter().any(|head| {
             head.revision_id == "rev:shared-dual-role"
                 && head.formal_candidate
@@ -2816,10 +2869,10 @@ mod tests {
             &HashMap::new(),
         );
         let viewer_gating = summarize_viewer_gating(&mut summary);
-        let selected = select_head_from_eligible_summaries(&summary, &viewer_gating)
+        let (selected, _) = select_head_from_eligible_summaries(&summary, &viewer_gating)
             .expect("mixed-role scenario should select a head");
 
-        assert_eq!(selected.revision_id, "rev:editor-only");
+        assert_eq!(selected, "rev:editor-only");
         assert!(summary.eligible_heads.iter().any(|head| {
             head.revision_id == "rev:editor-only"
                 && head.formal_candidate

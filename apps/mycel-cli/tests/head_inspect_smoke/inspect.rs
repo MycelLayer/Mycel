@@ -860,6 +860,44 @@ fn head_inspect_directory_resolves_input_json() {
 }
 
 #[test]
+fn head_inspect_explains_score_leads_and_timestamp_ties() {
+    let fixture = repo_root().join("fixtures/head-inspect/minimal-head-selection/bundle.json");
+    let mut bundle: Value =
+        serde_json::from_str(&fs::read_to_string(fixture).expect("fixture should be readable"))
+            .expect("fixture should parse");
+    for (views, winner, reason, label) in [
+        (3, 1, "higher_selector_score", "higher selector score"),
+        (2, 2, "newer_revision_timestamp", "newer revision timestamp"),
+        (0, 2, "newer_revision_timestamp", "newer revision timestamp"),
+    ] {
+        // The last View breaks a 1-1 tie in favor of the older revision.
+        bundle["views"]
+            .as_array_mut()
+            .expect("fixture views")
+            .truncate(views);
+        let expected = bundle["revisions"][winner]["revision_id"]
+            .as_str()
+            .expect("revision id");
+        let input = write_input_file("selection-reason", "input.json", bundle.clone());
+        let path = path_arg(&input.path);
+        let args = ["head", "inspect", "doc:sample", "--input", &path];
+        let output = run_mycel(&[&args[..], &["--json"]].concat());
+        assert_success(&output);
+        let json = parse_json_stdout(&output);
+        assert_eq!(json["selected_head"], expected);
+        assert_eq!(json["tie_break_reason"], reason);
+        let detail = format!("selected={expected} tie_break_reason={reason}");
+        let trace = json["decision_trace"].as_array().expect("decision trace");
+        assert_eq!(trace.last().expect("selection step")["detail"], detail);
+
+        let human = run_mycel(&args);
+        assert_success(&human);
+        assert_stdout_contains(&human, &format!("- reason: {label}"));
+        assert_stdout_contains(&human, &detail);
+    }
+}
+
+#[test]
 fn head_inspect_text_reports_decision_trace() {
     let output = run_mycel(&[
         "head",
