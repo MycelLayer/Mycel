@@ -1,0 +1,40 @@
+name: Update PR branches
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Update eligible branches (unchecked previews only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'MycelLayer/Mycel' && github.ref == 'refs/heads/main' && !github.event.deleted
+    concurrency:
+      group: update-pr-branches-${{ github.event_name }}
+      cancel-in-progress: true
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Coalesce pushes for two minutes
+        if: github.event_name == 'push'
+        run: sleep 120
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check and refresh eligible branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTAINER_TOKEN: ${{ secrets.MYCEL_BRANCH_UPDATE_TOKEN }}
+          APPLY: ${{ github.event_name == 'push' || inputs.apply }}
+        run: python3 -I scripts/update_pr_branches.py
