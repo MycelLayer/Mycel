@@ -31,29 +31,25 @@ on:
 
 jobs:
   changes:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
-      docs_only: ${{ steps.diff.outputs.docs_only }}
+      scope: ${{ steps.diff.outputs.scope }}
+      languages: ${{ steps.diff.outputs.languages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
           persist-credentials: false
       - id: diff
-        name: Compare the test merge with its base parent
-        run: |
-          # Keep quality checklist changes in the full suite. Include both sides of renames.
-          if git diff --quiet --no-renames HEAD^1 HEAD -- 'docs/CODE-QUALITY-CHECKLIST*.md' &&
-             git diff --quiet --no-renames HEAD^1 HEAD -- . \
-               ':(top,exclude,glob)*.md' ':(top,exclude,glob)docs/**/*.md' ':(top,exclude)pages/'; then
-            echo 'docs_only=true' >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 -I scripts/ci_paths.py >> "$GITHUB_OUTPUT"
 
-  # On pushes the detector is skipped. On detection failure default to full checks.
   python-tests:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs_only != 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.scope != 'docs' && needs.changes.outputs.scope != 'rust')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -64,7 +60,7 @@ jobs:
 
   rust-and-validation:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs_only != 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.scope != 'docs' && needs.changes.outputs.scope != 'python')) }}
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -108,7 +104,7 @@ jobs:
 
   ast-grep-quality:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs_only != 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.scope != 'docs' && needs.changes.outputs.scope != 'python')) }}
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -133,7 +129,7 @@ jobs:
 
   code-quality-hotspots-warning:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs_only != 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.scope != 'docs')) }}
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
