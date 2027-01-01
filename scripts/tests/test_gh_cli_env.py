@@ -4,6 +4,34 @@ from scripts.gh_cli_env import preferred_gh_env, preferred_git_https_env, prefer
 
 
 class GhCliEnvTest(unittest.TestCase):
+    def test_helpers_keep_shared_input_and_results_independent(self) -> None:
+        base = {
+            "GH_TOKEN": "agent-token",
+            "GH_TOKEN_USER": "user-token",
+            "GITHUB_TOKEN": "original-token",
+            "GITHUB_SERVER_URL": "https://git.example.invalid",
+            "SENTINEL": "unchanged",
+        }
+        original = base.copy()
+
+        agent = preferred_gh_env(base)
+        self.assertEqual(original, base)
+        user = preferred_user_gh_env(base)
+        self.assertEqual(original, base)
+        https = preferred_git_https_env(base)
+        self.assertEqual(original, base)
+
+        self.assertEqual("agent-token", agent["GH_TOKEN"])
+        self.assertEqual("user-token", user["GH_TOKEN"])
+        self.assertEqual("agent-token", https["GITHUB_TOKEN"])
+        self.assertEqual(original["GITHUB_SERVER_URL"], https["GITHUB_SERVER_URL"])
+        self.assertEqual("unchanged", agent["SENTINEL"])
+
+        agent["SENTINEL"] = "changed"
+        self.assertEqual(original, base)
+        self.assertEqual("unchanged", user["SENTINEL"])
+        self.assertEqual("unchanged", https["SENTINEL"])
+
     def test_preferred_gh_env_keeps_gh_token_as_agent_default(self) -> None:
         env = preferred_gh_env({"GH_TOKEN": "agent-token", "GH_TOKEN_USER": "user-token"})
         self.assertEqual("agent-token", env["GH_TOKEN"])
