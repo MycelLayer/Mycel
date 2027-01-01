@@ -1,4 +1,8 @@
+import os
+from pathlib import Path
 import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -22,6 +26,28 @@ class RoutingTests(unittest.TestCase):
                       ["scripts/a.py", "crates/a.rs"], ["sim/negative-validation/smoke.py"],
                       ["apps/reader/file.html"], ["fixtures/a.json"], ["scripts/a.py", "unknown"]):
             self.assertEqual(classify(paths), ("full", []), paths)
+
+    def test_missing_push_base_keeps_job_outputs_valid(self):
+        script = Path(__file__).resolve().parents[1] / "ci_paths.py"
+        with tempfile.TemporaryDirectory() as checkout:
+            subprocess.run(["git", "init", "-q"], cwd=checkout, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "commit", "-q", "--allow-empty", "-m", "checkout tip"],
+                cwd=checkout,
+                check=True,
+            )
+            result = subprocess.run(
+                [sys.executable, "-I", str(script)],
+                cwd=checkout,
+                env={**os.environ, "GITHUB_EVENT_NAME": "push", "BEFORE": "a" * 40},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        # Both workflows append stdout directly to GITHUB_OUTPUT.
+        self.assertEqual(result.stdout, "scope=full\n")
+        self.assertIn("::warning::", result.stderr)
 
     @patch("scripts.ci_paths.subprocess.check_output")
     def test_diff_boundaries(self, diff):

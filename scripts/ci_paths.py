@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import PurePosixPath
 import subprocess
+import sys
 
 
 def scope(name):
@@ -54,7 +55,7 @@ if __name__ == "__main__":
     try:
         mode, languages = classify(changes(os.environ["GITHUB_EVENT_NAME"], os.getenv("BEFORE")))
     except subprocess.CalledProcessError:
-        print("::warning::Cannot compare the entire change. Keeping full checks.")
+        print("::warning::Cannot compare the entire change. Keeping full checks.", file=sys.stderr)
         mode, languages = "full", []
     print("scope=" + mode)
     if languages:
