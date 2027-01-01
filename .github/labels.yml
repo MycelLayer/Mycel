@@ -1,4 +1,7 @@
 labels:
+  - name: planned
+    color: "ededed"
+    description: ""
   - name: ai-ready
     color: "0e8a16"
     description: Well-scoped task with clear acceptance criteria and verification commands.
