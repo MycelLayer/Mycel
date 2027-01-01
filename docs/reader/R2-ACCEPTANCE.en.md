@@ -20,7 +20,7 @@ Tested [a7b92e0](https://github.com/MycelLayer/Mycel/commit/a7b92e0caf50ccb15a3f
 | 08 | Pass | All 12 links restored the full comparison. Omitting the query selected split/keep. See the counts below. |
 | 09 | Pass | Invalid escape and mode produced 段落連結無效. An absent revision produced 這個文集沒有你指定的版本. No stale originals or edits remained. Each valid retry restored D. |
 
-**Remaining manual checks.** Open the [standalone test page](https://mycellayer.github.io/Mycel/R2-accessibility.html) or save [the HTML file](../../pages/R2-accessibility.html) and open it locally. It embeds the Reader components from this build with synthetic inputs. For cases 04 and 07, record the browser, screen reader, versions, actual spoken order and counter announcements in [#260](https://github.com/MycelLayer/Mycel/issues/260). Accessibility tree output alone does not establish speech. Keep the milestone open until both results are recorded and pass.
+**Remaining manual checks.** Use a local test harness with the [inline component](../../apps/reader/src/inline-diff.tsx) and the synthetic inputs below. For cases 04 and 07, record the browser, screen reader, versions, actual spoken order and counter announcements in [#260](https://github.com/MycelLayer/Mycel/issues/260). Accessibility tree output alone does not establish speech. Keep the milestone open until both results are recorded and pass.
 
 ## Evidence and setup
 
