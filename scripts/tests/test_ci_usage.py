@@ -17,6 +17,42 @@ class UsageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(pages("jobs?", "jobs", lambda _: {"jobs": [], "total_count": 1}))
 
+    def test_overlapping_pages_keep_first_seen_order(self):
+        def fetch(path):
+            ids = {1: [7, 2], 2: [2, 5], 3: [5, 1]}[int(path.rsplit("=", 1)[1])]
+            return {"jobs": [{"id": i} for i in ids], "total_count": 4}
+
+        jobs = pages("jobs?filter=all", "jobs", fetch)
+        self.assertEqual([job["id"] for job in jobs], [7, 2, 5, 1])
+
+    def test_repeated_page_below_total_raises(self):
+        expected_pages = iter((1, 2))
+
+        def fetch(path):
+            self.assertTrue(path.endswith(f"&page={next(expected_pages)}"), path)
+            return {"jobs": [{"id": 7}, {"id": 2}], "total_count": 3}
+
+        with self.assertRaises(ValueError):
+            list(pages("jobs?filter=all", "jobs", fetch))
+
+    def test_negative_duration_keeps_valid_seconds_and_marks_report_partial(self):
+        def fetch(path):
+            if path.startswith("runs?"):
+                run = dict(id=1, path="CI", conclusion="success", run_attempt=1, status="completed")
+                return {"workflow_runs": [run], "total_count": 1}
+            jobs = [
+                dict(id=1, conclusion="success", started_at="2027-01-01T00:00:10Z",
+                     completed_at="2027-01-01T00:00:05Z"),
+                dict(id=2, conclusion="success", started_at="2027-01-01T00:00:15Z",
+                     completed_at="2027-01-01T00:00:28Z"),
+            ]
+            return {"jobs": jobs, "total_count": len(jobs)}
+
+        rows, partial = summarize(date(2027, 1, 1), date(2027, 1, 2), fetch)
+        self.assertTrue(partial)
+        self.assertEqual(rows["CI"]["missing"], 1)
+        self.assertEqual(rows["CI"]["seconds"], 13)
+
     def test_retries_and_failures(self):
         def fetch(path):
             if path.startswith("runs?"):
