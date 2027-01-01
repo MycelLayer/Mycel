@@ -6,7 +6,7 @@ const hash = '#/read/source%2Fone/doc%252F/rev%25/%F0%A0%AE%B7'
 
 test('pasting imports only the fragment and decodes each opaque ID once', () => {
   assert.equal(fixedRoute('source/one', 'doc%2F', 'rev%', '𠮷'), hash)
-  const pasted = 'https://elsewhere.example/copy?line=8' + hash.replace('%2F', '%2f') + '?line=1'
+  const pasted = 'https://elsewhere.example/copy?line=8#/read/source%2fone/doc%252F/rev%25/%F0%A0%AE%B7?line=1'
   assert.equal(pastedRoute(pasted), hash + '?line=1')
   assert.equal(pastedRoute(hash), hash)
   assert.deepEqual(splitLocation(hash), { hash, line: 0 })
