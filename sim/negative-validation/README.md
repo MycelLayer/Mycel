@@ -14,21 +14,23 @@ This directory is the index and matrix for those cases.
 
 ## Current Examples
 
+See [test-matrix.md](test-matrix.md) for the full negative-validation matrix.
+
 - `random-seed-prefix-mismatch`
-  Artifact: `sim/reports/invalid/random-seed-prefix-mismatch.example.json`
+  Artifact: [`sim/reports/invalid/random-seed-prefix-mismatch.example.json`](../reports/invalid/random-seed-prefix-mismatch.example.json)
   Expected result: `mycel validate` fails with a `seed_source` / `deterministic_seed` prefix error
 - `auto-seed-prefix-mismatch`
-  Artifact: `sim/reports/invalid/auto-seed-prefix-mismatch.example.json`
+  Artifact: [`sim/reports/invalid/auto-seed-prefix-mismatch.example.json`](../reports/invalid/auto-seed-prefix-mismatch.example.json)
   Expected result: `mycel validate` fails with a `seed_source` / `deterministic_seed` prefix error
 - `missing-seed-source`
-  Artifact: `sim/reports/invalid/missing-seed-source.example.json`
+  Artifact: [`sim/reports/invalid/missing-seed-source.example.json`](../reports/invalid/missing-seed-source.example.json)
   Expected result: `mycel validate` returns `status: "warning"` because metadata omits `seed_source`
   Strict mode: `mycel validate --strict` returns a non-zero exit code for the same file
 - `unknown-topology-reference`
-  Artifact: `sim/reports/invalid/unknown-topology-reference.example.json`
+  Artifact: [`sim/reports/invalid/unknown-topology-reference.example.json`](../reports/invalid/unknown-topology-reference.example.json)
   Expected result: `mycel validate` fails because `topology_id` does not match any loaded topology
 - `unknown-fixture-reference`
-  Artifact: `sim/reports/invalid/unknown-fixture-reference.example.json`
+  Artifact: [`sim/reports/invalid/unknown-fixture-reference.example.json`](../reports/invalid/unknown-fixture-reference.example.json)
   Expected result: `mycel validate` fails because `fixture_id` does not match any loaded fixture
 
 ## Command
@@ -54,6 +56,7 @@ Run both the positive and negative validation path in one command:
 ```
 
 The script now ends with a short per-case summary so we can confirm the outcome without re-reading every JSON block.
+
 Use `--summary-only` when we want compact CI-oriented output.
 Use `--case <name>` when we want to run one case in isolation.
 
