@@ -1,0 +1,28 @@
+.inline-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inline-diff ins {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.inline-diff del {
+  color: var(--stamp);
+  text-decoration: line-through;
+}
+.inline-diff-sign {
+  display: inline-block;
+  margin-inline: 0.12em;
+  font-weight: 700;
+  user-select: none;
+}
+.inline-diff-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  user-select: none;
+}
