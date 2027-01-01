@@ -89,6 +89,7 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 ## 当前状态
 
 - 协议阶段：`v0.1` 概念规格，并持续补充 profile 和 design-note 层
+- [R1 验收](./apps/reader/README.md#r1-acceptance) · Reader R1（alpha.1）已通过验收。在全新的浏览器会话中打开固定链接，即可读到指定版本和段落。
 - `M3` 聚焦阅读版本的选取依据与治理历史索引，`M4` 聚焦节点同步与模拟结果的验证。详见[当前进度](./docs/PROGRESS.md)与[实现清单](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)。
 - 当前 CLI 边界：适合在本仓库内做验证、对象检查、对象校验、accepted-head 检查、报告检查和模拟器运行
 - 尚未交付：正式可上线的节点行为、公开网络 wire sync，或完整的终端用户客户端

@@ -89,6 +89,7 @@ Open the file named by `report_path` in the second summary. Look for `seed-adver
 ## Current Status
 
 - Protocol stage: `v0.1` conceptual specification with growing profile and design-note layers
+- [R1 acceptance](./apps/reader/README.md#r1-acceptance) · Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session.
 - `M3` covers reader decisions and indexed governance history. `M4` covers peer sync and evidence from simulator runs. See [current progress](./docs/PROGRESS.md) and the [implementation checklist](./docs/development/IMPLEMENTATION-CHECKLIST.en.md).
 - Current CLI boundary: suitable for internal validation, object inspection, object verification, accepted-head inspection/render with human/debug text modes plus JSON detail, report inspection, and simulator runs inside this repository
 - Not yet delivered: production node behavior, public-network wire sync, or a finished end-user client

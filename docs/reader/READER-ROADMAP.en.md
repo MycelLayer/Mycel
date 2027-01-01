@@ -59,14 +59,16 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R2 · Compare
 
+The comparison helpers pass independently. The R2 exit test still requires browser integration across inline and split views with punctuation kept and ignored. [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
+
 - [ ] R2.1 — Choose two revisions and label each side with its source.
-- [ ] R2.2 — Align blocks and flag unmatched passages.
-- [ ] R2.3 — Test Unicode differences with combining marks and rare characters.
+- [x] R2.2 — Align blocks and flag unmatched passages. [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
+- [x] R2.3 — Test Unicode differences with combining marks and rare characters. [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
 - [ ] R2.4 — Show insertions and deletions inline without relying on color alone.
 - [ ] R2.5 — Display aligned passages side by side.
 - [ ] R2.6 — Toggle punctuation filtering without changing the source text.
 - [ ] R2.7 — Jump to the previous or next difference.
-- [ ] R2.8 — Encode both revisions and comparison settings in a shareable link.
+- [ ] R2.8 — Encode both revisions and comparison settings in a shareable link. [Link codec tested](../../apps/reader/compare-links.test.mjs) · [Picker pending #138](https://github.com/MycelLayer/Mycel/issues/138)
 
 **Exit test** · Reopen a link and reproduce the same visible differences.
 
