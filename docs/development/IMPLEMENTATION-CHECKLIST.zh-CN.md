@@ -4,7 +4,7 @@
 
 [Reader 路线图](../reader/READER-ROADMAP.zh-CN.md) · [R1 验收](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1（alpha.1）已通过验收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。仍需实测屏幕阅读器能否正确朗读增删和当前位置。
+Reader R1（alpha.1）已通过验收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。R2 已验收，屏幕阅读器的实际朗读留待 R6.5 验证。
 
 这份清单把 v0.1 规格转成偏实现导向的建置计划，目标是一个最小但可互通的客户端。
 

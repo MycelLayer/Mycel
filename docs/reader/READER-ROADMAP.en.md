@@ -59,15 +59,15 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R2 · Compare
 
-[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open. Inline navigation wraps and counts a replacement as two stops. Split view has no jump controls.
+[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5. Inline navigation wraps and counts a replacement as two stops. Split view has no jump controls.
 
 - [x] R2.1 — Choose two revisions and label each side with its source. [smoke-compare-picker.mjs](../../apps/reader/smoke-compare-picker.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 - [x] R2.2 — Align blocks and flag unmatched passages. [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
 - [x] R2.3 — Test Unicode differences with combining marks and rare characters. [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
-- [ ] R2.4 — Show insertions and deletions inline without relying on color alone. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
+- [x] R2.4 — Show insertions and deletions inline without relying on color alone. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 - [x] R2.5 — Display aligned passages side by side. [#143](https://github.com/MycelLayer/Mycel/issues/143)
 - [x] R2.6 — Toggle punctuation filtering without changing the source text. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
-- [ ] R2.7 — Jump to the previous or next difference. [#144](https://github.com/MycelLayer/Mycel/issues/144)
+- [x] R2.7 — Jump to the previous or next difference. [#144](https://github.com/MycelLayer/Mycel/issues/144)
 - [x] R2.8 — Encode both revisions and comparison settings in a shareable link. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 
 **Exit test** · Reopen a link and reproduce the same visible differences.
@@ -120,7 +120,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [ ] R6.2 — Deploy a read-only demo without sign-in or installation.
 - [ ] R6.3 — Guide a first-time visitor through one example passage.
 - [ ] R6.4 — Check deep links and comparisons across supported browsers.
-- [ ] R6.5 — Test keyboard navigation, focus order and readable labels.
+- [ ] R6.5 — Test keyboard navigation, focus order and readable labels. Verify spoken insertions, deletions, position and total in [cases 04 and 07](R2-ACCEPTANCE.en.md#cases).
 - [ ] R6.6 — Review data collection, local storage and exported data for privacy.
 - [ ] R6.7 — Link to the working demo from the README.
 - [ ] R6.8 — Run the complete reader journey in a clean browser profile.

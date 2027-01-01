@@ -4,7 +4,7 @@
 
 [Reader 路线图](../reader/READER-ROADMAP.zh-CN.md) · [R1 验收](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1（alpha.1）已通过验收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。仍需实测屏幕阅读器能否正确朗读增删和当前位置。
+Reader R1（alpha.1）已通过验收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。R2 已验收，屏幕阅读器的实际朗读留待 R6.5 验证。
 
 这份 roadmap 将当前 README 的优先顺序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 层级的实现推进顺序。
 
@@ -48,7 +48,7 @@ Reader R1（alpha.1）已通过验收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 
 
 1. `M3` 要区分对象验证与重播验证，并说明同分时由哪个字段决胜。
 2. `M4` 要确认两种选用能力各自独立，并证明单次同步可从深度 1 追到 3。
-3. 完成 R2 的增删标签和位置朗读验收。
+3. 在 R3 时间轴串接有记录的父子版本，并支持选择两个节点进行比较。
 
 ### 之后
 

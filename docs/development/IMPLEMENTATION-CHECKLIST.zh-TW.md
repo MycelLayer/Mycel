@@ -4,7 +4,7 @@
 
 [Reader 路線圖](../reader/READER-ROADMAP.zh-TW.md) · [R1 驗收](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 組比較連結在全新瀏覽器工作階段都能重現差異與設定。尚待實測螢幕閱讀器能否正確朗讀增刪與目前位置。
+Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 組比較連結在全新瀏覽器工作階段都能重現差異與設定。R2 已驗收，螢幕閱讀器的實際朗讀留待 R6.5 驗證。
 
 這份清單把 v0.1 規格轉成偏實作導向的建置計畫，目標是一個最小但可互通的客戶端。
 
