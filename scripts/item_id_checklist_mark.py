@@ -261,6 +261,8 @@ def main() -> int:
                 "updates": results,
             }
         else:
+            if args.problem_update:
+                raise ItemIdChecklistMarkError("--problem-update requires --update")
             if args.item_id is None:
                 raise ItemIdChecklistMarkError("missing item_id; pass one item_id or use --update for batch mode")
             state = update_checklist_items(
