@@ -175,6 +175,30 @@ class ItemIdChecklistMarkCliTest(unittest.TestCase):
             proc.stderr,
         )
 
+    def test_single_item_rejects_problem_update_without_writing(self) -> None:
+        checklist = self.write_checklist(
+            ".agent-local/agents/agt_doc/checklists/test.md",
+            "- [ ] First <!-- item-id: workflow.first -->\n",
+        )
+        before = checklist.read_bytes()
+
+        proc = self.run_cli(
+            str(checklist.relative_to(self.root)),
+            "workflow.first",
+            "--state",
+            "checked",
+            "--problem-update",
+            "workflow.first=note",
+            "--json",
+            check=False,
+        )
+
+        self.assertEqual(1, proc.returncode)
+        self.assertIn("--problem-update requires --update", proc.stderr)
+        self.assertEqual("", proc.stdout)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(before, checklist.read_bytes())
+
     def test_batch_updates_multiple_items_in_one_write(self) -> None:
         checklist = self.write_checklist(
             ".agent-local/agents/agt_doc/checklists/test.md",
