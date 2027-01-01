@@ -56,6 +56,50 @@ class CheckRuntimePreflightCliTest(unittest.TestCase):
         proc = self.run_cli("--only", "--require", "git", "--json", env={"PATH": str(self.bin_dir)})
         self.assertEqual(["git"], [check["name"] for check in json.loads(proc.stdout)["checks"]])
 
+    def test_repeated_requirements_keep_first_seen_order(self) -> None:
+        for cmd in ("cargo", "bash", "rg", "extra-zeta", "extra-alpha"):
+            self.write_stub(cmd)
+
+        proc = self.run_cli(
+            "--json",
+            "--require", "rg",
+            "--require", "extra-zeta",
+            "--require", "cargo",
+            "--require", "extra-alpha",
+            "--require", "extra-zeta",
+            env={"PATH": str(self.bin_dir)},
+        )
+        payload = json.loads(proc.stdout)
+
+        self.assertEqual(0, proc.returncode)
+        self.assertEqual("passed", payload["status"])
+        self.assertEqual(
+            [
+                ("cargo", "found"),
+                ("bash", "found"),
+                ("rg", "found"),
+                ("extra-zeta", "found"),
+                ("extra-alpha", "found"),
+            ],
+            [(entry["name"], entry["status"]) for entry in payload["checks"]],
+        )
+
+    def test_only_reports_repeated_missing_requirement_once(self) -> None:
+        proc = self.run_cli(
+            "--only", "--json",
+            "--require", "missing-tool",
+            "--require", "missing-tool",
+            env={"PATH": str(self.bin_dir)},
+        )
+        payload = json.loads(proc.stdout)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertEqual("blocked", payload["status"])
+        self.assertEqual(
+            [("missing-tool", "missing")],
+            [(entry["name"], entry["status"]) for entry in payload["checks"]],
+        )
+
     def test_blocks_when_required_command_missing(self) -> None:
         for cmd in ("cargo", "bash", "rg"):
             self.write_stub(cmd)
