@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkComparePicker } from './smoke-compare-picker.mjs'
 import { checkLayout } from './smoke-layout.mjs'
 import { checkThemes } from './smoke-theme.mjs'
 import { checkRecovery } from './smoke-recovery.mjs'
@@ -305,6 +306,7 @@ try {
   await checkThemes(browser, base, latest)
   await checkRecovery(browser, base, chapter.revisions)
   await checkLanguage(browser, base, latest, chapter.revisions[2])
+  await checkComparePicker(browser, base, releases, json)
 } finally {
   await browser?.close()
   await server.close()

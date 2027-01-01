@@ -10,6 +10,11 @@ export function useText() {
   return useContext(Locale).en ? translated : original
 }
 
+export function useBilingualText() {
+  const { en } = useContext(Locale)
+  return (zh: string, englishText: string) => en ? englishText : zh
+}
+
 // Only the generated prefix is UI. Keep the transcription preview verbatim.
 export function passageTitle(title: string, t: typeof original) {
   if (t === original) return title

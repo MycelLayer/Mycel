@@ -1,5 +1,5 @@
-import { useText, Language, LanguageSwitch } from './language'
-import { useEffect, useState } from 'react'
+import { useText, useBilingualText, Language, LanguageSwitch } from './language'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
 import { Collections, SourceLinks } from './collections'
@@ -7,6 +7,8 @@ import { RevisionPicker } from './revision'
 import { BlockReader } from './blocks'
 import { atLine, splitLocation } from './links'
 import { PassageLink } from './passage-links'
+import { CompareEntry, ComparePicker, loadComparison } from './compare-picker'
+import { parseCompareRoute } from './compare-links'
 import './reader.css'
 import './collections.css'
 import { ThemeSwitch } from './theme'
@@ -33,7 +35,7 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
     }
   }
 
-  const actions = <PassageLink key={citation} citation={citation} block={selected.block_id}/>
+  const actions = <><PassageLink key={citation} citation={citation} block={selected.block_id}/><CompareEntry passage={passage}/></>
   return <main className={commit ? 'protocol' : undefined}>
     {commit ? <section>
       <div className="folio"><span>{t('協定歷史')}　/　{revision.git_path}</span>
@@ -97,6 +99,9 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
 function Reader() {
   const t = useText()
   const [passage, setPassage] = useState<Passage>()
+  const [comparison, setComparison] = useState<Awaited<ReturnType<typeof loadComparison>>>()
+  const comparisonFocus = useRef('')
+  const comparisonTitle = useBilingualText()('比較修訂版本', 'Compare revisions')
   const [line, setLine] = useState(0)
   const [catalog, setCatalog] = useState<CollectionIndex>()
   const [error, setError] = useState('')
@@ -107,7 +112,13 @@ function Reader() {
     const manifest = readManifest()
     async function load() {
       const request = ++current
-      const parsed = splitLocation(location.hash)
+      const fragment = location.hash
+      const compare = fragment.startsWith('#/compare/')
+      const focused = document.activeElement
+      comparisonFocus.current = compare && focused instanceof HTMLSelectElement &&
+        focused.id.startsWith('compare-') ? focused.id : ''
+      setComparison(undefined)
+      const parsed = compare ? undefined : splitLocation(fragment)
       const hash = parsed?.hash ?? ''
       const sameView = loaded?.blocks.some(item => item.route === hash)
       if (loaded?.route !== hash && !sameView) setPassage(undefined)
@@ -116,6 +127,16 @@ function Reader() {
       try {
         const data = await manifest
         if (current !== request) return
+        if (compare) {
+          loaded = undefined
+          const route = parseCompareRoute(fragment)
+          if (!route) throw new ReaderError('段落連結無效。')
+          const item = await loadComparison(route, data)
+          if (current !== request) return
+          setComparison(item)
+          if (!comparisonFocus.current) window.scrollTo(0, 0)
+          return
+        }
         if (!parsed) throw new ReaderError('段落位置無效。')
         const { line } = parsed
         if (!hash) {
@@ -137,6 +158,7 @@ function Reader() {
       } catch (cause) {
         if (current !== request) return
         setPassage(undefined)
+        setComparison(undefined)
         setError(cause instanceof ReaderError ? cause.message : '無法讀取文集或段落。')
       }
     }
@@ -145,10 +167,15 @@ function Reader() {
     return () => { current++; window.removeEventListener('hashchange', load) }
   }, [])
   useEffect(() => {
-    const title = catalog ? t('文集目錄') : passage?.transcription?.label ??
+    const title = comparison ? comparisonTitle : catalog ? t('文集目錄') : passage?.transcription?.label ??
       (passage?.revision.git_commit ? t('協定歷史') : passage ? t('地名') : '')
     document.title = title ? 'Mycel Reader · ' + title : 'Mycel Reader'
-  }, [catalog, passage, t])
+  }, [catalog, passage, comparison, comparisonTitle, t])
+  useEffect(() => {
+    if (comparison && comparisonFocus.current && document.activeElement === document.body) {
+      document.getElementById(comparisonFocus.current)?.focus({ preventScroll: true })
+    }
+  }, [comparison])
 
   return <>
     <header>
@@ -167,7 +194,7 @@ function Reader() {
       <ThemeSwitch/>
       <LanguageSwitch/>
     </header>
-    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
+    {catalog ? <Collections catalog={catalog}/> : comparison ? <ComparePicker comparison={comparison}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
       error ? <p role="alert">{t(error)} <a href={location.hash ? '#' : import.meta.env.BASE_URL}>{t('返回文集目錄')}</a></p> :
       <p>{t('讀取中…')}</p>}
   </>
