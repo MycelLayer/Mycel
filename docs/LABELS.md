@@ -24,6 +24,12 @@ Sync and verify with:
 
 ## Label Meanings
 
+### `planned`
+
+Add this label when creating a `[Plan]` issue. It covers both blocked work and plans awaiting maintainer review. Keep the issue unassigned and outside the task pools. Topic labels such as `tests-needed` can coexist with `planned`. Leave off `ai-ready`.
+
+Use GitHub Relationships for prerequisites. Closing the last prerequisite leaves the plan pending review. At [promotion](../AGENTS.md#planned-work-and-dependencies), replace `planned` with one pool label and change the title prefix last. The `[Plan]` prefix remains the signal used by the backlog tooling.
+
 ### `ai-ready`
 
 Use when an issue is ready for direct bot execution.
@@ -141,6 +147,7 @@ Common issue label combinations:
 
 Open-issue searches for common label combinations (pull requests excluded):
 
+- [Open plans awaiting prerequisites or review](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Aplanned)
 - [Narrow AI-ready tasks (`ai-ready` + `well-scoped`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Aai-ready+label%3Awell-scoped) — bounded tasks with a clear entry point.
 - [Fixture-backed test tasks (`tests-needed` + `fixture-backed`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Atests-needed+label%3Afixture-backed) — validation and regression work backed by checked-in fixtures.
 - [Tasks waiting on a spec decision (`blocked-by-spec`)](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue+is%3Aopen+label%3Ablocked-by-spec) — implementation paused until a normative rule or design decision is settled.
