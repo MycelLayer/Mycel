@@ -1,0 +1,33 @@
+.compare-split {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.compare-split > li {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1em 2em;
+  padding-block: 1em;
+  border-block-start: 1px solid var(--rule, currentColor);
+}
+.compare-split figure {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.7;
+}
+.compare-split figcaption {
+  color: var(--muted);
+  font-size: 0.875em;
+  font-weight: 600;
+  margin-bottom: 0.4em;
+}
+.compare-split em {
+  color: var(--muted);
+}
+.compare-split-text {
+  white-space: pre-wrap;
+}
+@media (max-width: 42rem) {
+  .compare-split > li { grid-template-columns: minmax(0, 1fr); }
+}
