@@ -118,13 +118,16 @@ def render_expected_document(
 
 def normalize_for_comparison(text: str) -> list[str]:
     normalized: list[str] = []
+    problem_prefix: str | None = None
     for line in text.splitlines():
-        if line.startswith("- Generated at: "):
-            continue
-        if line.startswith("  - Problem: "):
+        local_note = problem_prefix is not None and line.startswith(problem_prefix)
+        problem_prefix = None
+        if local_note or line.startswith("- Generated at: "):
             continue
         match = CHECKLIST_ITEM_RE.match(line)
         if match is not None:
+            if match.group("mark") == "!":
+                problem_prefix = f"{match.group('indent')}  - Problem: "
             normalized.append(line.replace(f"[{match.group('mark')}]", "[ ]", 1))
             continue
         normalized.append(line)
