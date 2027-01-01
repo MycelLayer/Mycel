@@ -59,16 +59,16 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.
 
 ### R2 · 比較
 
-三組比對函式已各自通過測試。R2 仍須在瀏覽器驗證行內與並排兩種檢視，分別搭配保留及忽略標點，共四種組合。 [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
+讀者已能選取兩個版本，分享連結會保留雙方來源與設定。整合後仍須逐一驗證行內或並排檢視搭配保留或忽略標點的四種組合，確認重開連結後看見相同差異。 [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
 
-- [ ] R2.1 — 選取兩個版本並標明雙方來源。
+- [x] R2.1 — 選取兩個版本並標明雙方來源。 [smoke-compare-picker.mjs](../../apps/reader/smoke-compare-picker.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 - [x] R2.2 — 對齊區塊並標示無法配對的段落。 [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
 - [x] R2.3 — 用組合符號與罕見字測試 Unicode 差異比對。 [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
-- [ ] R2.4 — 在行內標出增刪，讓讀者能靠顏色以外的提示辨識。
-- [ ] R2.5 — 並排顯示對齊的段落。
-- [ ] R2.6 — 可切換是否忽略標點，保留原文。
-- [ ] R2.7 — 可跳至上一處或下一處差異。
-- [ ] R2.8 — 將兩個版本及比較設定寫入分享連結。 [連結編解碼已測試](../../apps/reader/compare-links.test.mjs) · [待整合選擇器 #138](https://github.com/MycelLayer/Mycel/issues/138)
+- [ ] R2.4 — 在行內標出增刪，讓讀者能靠顏色以外的提示辨識。 獨立元件 · [#192](https://github.com/MycelLayer/Mycel/pull/192)
+- [ ] R2.5 — 並排顯示對齊的段落。 [#143](https://github.com/MycelLayer/Mycel/issues/143)
+- [ ] R2.6 — 可切換是否忽略標點，保留原文。 已有控制項和比對邏輯，待整合差異顯示。 [#145](https://github.com/MycelLayer/Mycel/issues/145)
+- [ ] R2.7 — 可跳至上一處或下一處差異。 [#144](https://github.com/MycelLayer/Mycel/issues/144)
+- [ ] R2.8 — 將兩個版本及比較設定寫入分享連結。 選擇器和連結編解碼已測試，待驗證重開後的差異。 [compare-links.test.mjs](../../apps/reader/compare-links.test.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 
 **驗收條件** · 重新開啟連結，確認顯示相同差異。
 
