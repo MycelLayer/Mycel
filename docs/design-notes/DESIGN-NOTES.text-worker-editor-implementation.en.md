@@ -175,11 +175,11 @@ This is the main place where Mycel differs from ordinary document apps.
 The client should maintain at least four distinct local states:
 
 1. current editable draft
-2. last known accepted reading
+2. cached reading decision with profile, evidence boundary, effective time and status, including absent outcomes
 3. selected comparison target, if any
 4. unsent commentary or action output
 
-These should not be flattened into one editor buffer.
+Persist the [draft checkpoint](./DESIGN-NOTES.text-worker-editor.en.md#101-editor-state-model) atomically with its base revision, local operations, undo position and draft-relative anchors. Restore against that exact base. If dependencies are missing, retain the checkpoint and offer recovery before replay. Refresh the comparison target independently. These are client records and introduce no protocol fields.
 
 Recommended browser persistence:
 
@@ -284,22 +284,26 @@ Implementation requirements:
 
 This is necessary if annotation is meant to survive export, replay, and governance review.
 
+### 10.1 Resolving a note in another edition
+
+1. Resolve the [fixed source](./DESIGN-NOTES.text-worker-editor.en.md#121-annotation-lifecycle) first. For a new draft note, keep the draft checkpoint and selection until replay identifies the final revision and blocks. Never label draft text as a quotation from its parent.
+2. For a range, retain ordered block references, exact quoted text and surrounding context. Record the coordinate unit and normalization convention alongside any offsets. Convert UI positions at the boundary and verify the extracted quote. Test with `𠮷野` so a UTF-16 position cannot silently become a Unicode scalar index.
+3. Replay the target and trace block changes. For the P/Q split, one possible [v0.1 patch](../protocol/PROTOCOL.en.md#44-patch-operations) replaces P with the prefix and inserts Q after P. A merge can replace the surviving block and delete the other. Preserve the old references across both operations.
+4. Check the mapped text and context. Block identity alone cannot validate a range after replacement. Present one supported match for review, multiple plausible matches as ambiguous and no match as unmatched. Keep missing data separate. Treat macro and AI suggestions identically.
+5. On confirmation, save a separate correspondence with both endpoints and review provenance. Recheck the target revision before applying it. A later edit needs a fresh mapping. Publishing a correspondence follows the same review rules as other commentary.
+
 ## 11. Publish Flow
 
 The publish path should be explicit and inspectable.
 
 Recommended sequence:
 
-1. author edits local draft
-2. client computes draft delta
-3. client validates projection locally
-4. author reviews diff against accepted reading
-5. client prepares candidate revision package
-6. signing or authorship checks run
-7. candidate is submitted
-8. accepted state is later rebuilt from protocol-valid data
-
-The editor should never imply that pressing Enter already changed accepted text.
+1. Restore the chosen checkpoint. Show the base diff and label any comparison against a different reading.
+2. Resolve [reconnect choices](./DESIGN-NOTES.text-worker-editor.en.md#141-reconnect-with-a-changed-reading). Validate parent references, replay operations and inspect citation mappings. Surface unresolved notes and enforce profile requirements.
+3. Freeze the proposed payload. Review its parents, resulting text, commentary and authorship. If the draft or parents change, rebuild and review again.
+4. Run authorization and signing checks. On failure preserve the draft and stop before sending. Persist the exact signed candidate and its identity before submission.
+5. Record rejection, confirmed delivery or unknown delivery. After a timeout or restart, look up the same identity before retrying. If the outcome cannot be established, keep it unknown and offer reconciliation. Never silently generate a second candidate.
+6. Refresh the [reading decision](../reader/ACCEPTANCE.en.md) separately. A receipt establishes delivery only. Show review status only when supported by evidence.
 
 ## 12. Failure Modes to Design For
 
@@ -344,7 +348,7 @@ The first implementation should not try to provide:
 ## 15. Open Questions
 
 - What is the smallest editor schema that still supports real legal, scriptural, and historical text work?
-- How should stable anchors be represented so that commentary survives revision-heavy editing?
+- Which profiles can exchange multi-block correspondences, and which coordinate conventions do they support?
 - Which validation and rebuild functions are worth shipping in WASM first?
 - How much local action scripting is safe before a full capability model exists?
 - When should desktop-specific persistence or packaging become a separate client track?

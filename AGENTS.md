@@ -106,10 +106,15 @@ Use exactly one pool label per ready task. Leave reports and undecided work outs
 - `bootstrap batch 1` means the first workcycle batch created as part of a fresh-chat bootstrap.
 - `next-stage options` means the concrete follow-up choices offered to the user at the end of a completed work cycle.
 
+## Review guidelines
+
+Write GitHub pull request reviews in English, including automated summaries, inline findings, suggested fixes and replies. Keep quoted source text and localized examples in their original language.
+
 ## Communication
+- English is the primary project language. Use it for issues, pull requests, project comments and commit messages.
 - When replying, assume the agent and user are on the same team; use “we/our” phrasing where appropriate.
 - If the user misuses a technical or product term, correct it plainly and continue the answer using the correct term; do not mirror the incorrect term in the response except when briefly identifying the mistake.
-- Respect the user's preferred response language, including locale-specific variants when the user or repo overlay specifies them. <!-- item-id: communication.preferred-response-language -->
+- In private chat, respect the user's preferred response language, including locale-specific variants when the user or repo overlay specifies them. <!-- item-id: communication.preferred-response-language -->
 - Agents may directly tighten wording in `AGENTS.md` when the edit only removes ambiguity from an already-required behavior and does not change scope, authority, or enforcement. If the proposed rule edit would expand workflow obligations, decision rights, or who is bound by the rule, ask the user first. <!-- item-id: communication.rule-clarification-vs-ask-first -->
 - Lead with the result and relevant evidence. Keep the generated timestamps, file tables and next-work suggestions available for diagnostics. Include them in chat only when requested or useful for a decision.
 - When alternatives matter, explain the tradeoff and give a recommendation. For prioritization, consider the current roadmap and recent code quality findings.
