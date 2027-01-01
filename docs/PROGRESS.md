@@ -1,6 +1,6 @@
 # Mycel Progress View
 
-Updated 2027-01-01. The [roadmap](project/ROADMAP.md) sets the build order. The [checklist](development/IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
+Updated 2027-01-02. The [roadmap](project/ROADMAP.md) sets the build order. The [checklist](development/IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
 
 ## Current Work
 
@@ -12,7 +12,7 @@ Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` no
 
 ### [Reader R1](../apps/reader/README.md#r1-acceptance) and [R2 comparison](reader/READER-ROADMAP.en.md)
 
-Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session. R2 can align blocks, compare Unicode text and encode both passages and settings. The next browser test must reproduce the same differences after reopening a link.
+Reader R1 (alpha.1) passed its exit test. [R2](reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
 
 ## Milestone Timeline
 

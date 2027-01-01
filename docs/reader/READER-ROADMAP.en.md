@@ -59,16 +59,16 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R2 · Compare
 
-Readers can select two revisions and share their sources and settings. Integration still needs to reproduce the same visible differences in all four combinations of inline or split view and kept or ignored punctuation. [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
+[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open. Inline navigation wraps and counts a replacement as two stops. Split view has no jump controls.
 
 - [x] R2.1 — Choose two revisions and label each side with its source. [smoke-compare-picker.mjs](../../apps/reader/smoke-compare-picker.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 - [x] R2.2 — Align blocks and flag unmatched passages. [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
 - [x] R2.3 — Test Unicode differences with combining marks and rare characters. [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
-- [ ] R2.4 — Show insertions and deletions inline without relying on color alone. Isolated component · [#192](https://github.com/MycelLayer/Mycel/pull/192)
-- [ ] R2.5 — Display aligned passages side by side. [#143](https://github.com/MycelLayer/Mycel/issues/143)
-- [ ] R2.6 — Toggle punctuation filtering without changing the source text. Controls and comparison logic landed. Rendering pending. [#145](https://github.com/MycelLayer/Mycel/issues/145)
+- [ ] R2.4 — Show insertions and deletions inline without relying on color alone. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
+- [x] R2.5 — Display aligned passages side by side. [#143](https://github.com/MycelLayer/Mycel/issues/143)
+- [x] R2.6 — Toggle punctuation filtering without changing the source text. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 - [ ] R2.7 — Jump to the previous or next difference. [#144](https://github.com/MycelLayer/Mycel/issues/144)
-- [ ] R2.8 — Encode both revisions and comparison settings in a shareable link. Picker and link codec tested. Visible differences pending. [compare-links.test.mjs](../../apps/reader/compare-links.test.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
+- [x] R2.8 — Encode both revisions and comparison settings in a shareable link. [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 
 **Exit test** · Reopen a link and reproduce the same visible differences.
 
