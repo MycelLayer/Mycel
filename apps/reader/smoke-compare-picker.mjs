@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { formatCompareRoute, parseCompareRoute } from './src/compare-links.ts'
+import { checkCompareView } from './smoke-compare-view.mjs'
 
 export async function checkComparePicker(browser, base, releases, json) {
   const context = await browser.newContext()
@@ -26,8 +27,13 @@ export async function checkComparePicker(browser, base, releases, json) {
     await page.goto(base.href + fixed(first))
     await page.getByRole('link', { name: '比較修訂版本' }).press('Enter')
     await texts(page, first, first)
-    await page.getByLabel('右側修訂版本').focus()
-    await page.getByLabel('右側修訂版本').press('ArrowDown')
+    await page.locator('.compare-result').getByText('目前設定下沒有差異。').waitFor()
+    assert.equal(await page.locator('.compare-result :is(ins, del, button)').count(), 0)
+    const rightPicker = page.getByLabel('右側修訂版本')
+    await rightPicker.focus()
+    // Headless Chromium on macOS does not commit an option on ArrowDown.
+    if (process.platform === 'darwin') await rightPicker.selectOption(second.id)
+    else await rightPicker.press('ArrowDown')
     await texts(page, first, second)
     assert.deepEqual(route(page), { left: tuple(first), right: tuple(second), mode: 'split', punct: 'keep' })
     await page.waitForFunction(() => document.activeElement?.id === 'compare-right-revision')
@@ -59,6 +65,7 @@ export async function checkComparePicker(browser, base, releases, json) {
     await reopened.goto(base.href + formatCompareRoute(missing))
     await reopened.getByRole('alert').waitFor()
     assert.equal(await reopened.locator('[data-original]').count(), 0)
+    assert.equal(await reopened.locator('.compare-result').count(), 0)
     assert.deepEqual(route(reopened), missing)
     await reopened.goBack()
     await texts(reopened, third, second)
@@ -85,6 +92,11 @@ export async function checkComparePicker(browser, base, releases, json) {
     assert.ok((await right.textContent()).includes(source.credit))
     assert.ok((await right.textContent()).includes(source.rights))
     assert.deepEqual(route(reopened), cross)
+    assert.deepEqual(await reopened.locator('.compare-split em').allTextContents(),
+      ['No matching passage', 'No matching passage'])
+    assert.deepEqual(await reopened.locator('.compare-split-text').allTextContents(),
+      [await text(third), await text(edition)])
+    assert.equal(await reopened.locator('.inline-diff').count(), 0)
     await reopened.getByLabel('Left revision').selectOption(first.id)
     await reopened.locator('[data-compare-side="left"][data-revision="' + first.id + '"]').waitFor()
     assert.deepEqual(route(reopened).right, chapterIds)
@@ -143,4 +155,5 @@ export async function checkComparePicker(browser, base, releases, json) {
     await fresh.close()
     await context.close()
   }
+  await checkCompareView(browser, base, json)
 }

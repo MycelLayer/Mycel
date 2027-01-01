@@ -5,6 +5,7 @@ import { SourceLinks } from './collections'
 import { readPassage, type Passage, type readManifest } from './data'
 import { fixedRoute, shareText } from './links'
 import { formatCompareRoute, type CompareRoute, type Passage as PassageIds } from './compare-links'
+import { CompareView } from './compare-view'
 import './compare-picker.css'
 
 type Comparison = { route: CompareRoute, left: Passage, right: Passage }
@@ -81,8 +82,6 @@ export function ComparePicker({ comparison }: { comparison: Comparison }) {
   return <main className="comparison">
     <div className="compare-controls">
       <h1>{t('比較修訂版本', 'Compare revisions')}</h1>
-      <p>{t('保留兩側原文。比較模式與標點設定會一同儲存，差異呈現尚未實作。',
-        'Both originals are preserved. Mode and punctuation settings are saved; rendering differences is not yet implemented.')}</p>
       <label htmlFor="compare-mode">{t('比較模式', 'Comparison mode')}</label>
       <Picker id="compare-mode" value={route.mode} choices={[
         { value: 'split', label: t('並排', 'Split') }, { value: 'inline', label: t('行內', 'Inline') },
@@ -101,5 +100,6 @@ export function ComparePicker({ comparison }: { comparison: Comparison }) {
       <Side side="left" passage={left} onPick={revision => pick('left', revision)}/>
       <Side side="right" passage={right} onPick={revision => pick('right', revision)}/>
     </div>
+    <CompareView {...comparison}/>
   </main>
 }
