@@ -20,23 +20,29 @@ def scope(name):
     if name.startswith(".github/workflows/") and path.suffix in {".yml", ".yaml"}:
         return "actions"
     if root == "pages":
-        return "pages"
+        if path.suffix in {".html", ".css", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}:
+            return "pages"
+        return "pages-other"
     return "full"
 
 
 def classify(names):
     kinds = {scope(name) for name in names}
-    if kinds and kinds <= {"docs", "pages"}:
-        return "docs", []  # Pages may include executable content. Keep all CodeQL checks.
+    # Preserve CI job selection independently of the CodeQL language matrix.
     kinds.discard("docs")
-    if len(kinds) != 1:
-        return "full", []
-    kind = kinds.pop()
-    if kind in {"rust", "python"}:
-        return kind, [kind]
-    if kind in {"actions", "javascript-typescript"}:
-        return "full", [kind]
-    return "full", []
+    mode = "full"
+    if names and kinds <= {"pages", "pages-other"}:
+        mode = "docs"
+    elif kinds == {"python"} or kinds == {"rust"}:
+        mode = next(iter(kinds))
+
+    # An omitted language output selects all languages in codeql.yml.
+    if not kinds <= {"actions", "javascript-typescript", "pages", "python", "rust"}:
+        return mode, []
+    if "pages" in kinds:
+        kinds.remove("pages")
+        kinds.add("javascript-typescript")
+    return mode, sorted(kinds)
 
 
 def changes(event, before):
