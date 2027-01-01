@@ -4,7 +4,7 @@ Updated 2027-01-02. The `M1` gate and narrow `M2` replay, storage and rebuild sc
 
 [Reader roadmap](../reader/READER-ROADMAP.en.md) · [R1 acceptance](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
+Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -48,7 +48,7 @@ The repository does not yet have:
 
 1. In `M3`, distinguish object checks from replay of the selected state and explain ties using the deciding field.
 2. In `M4`, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
-3. Check spoken edit labels and position announcements in R2 before signing off.
+3. Connect the R3 timeline to recorded parent and child links and compare two history nodes.
 
 ### Later
 

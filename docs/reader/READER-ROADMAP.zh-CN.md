@@ -59,15 +59,15 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R2 · 比较
 
-[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。仍需实测屏幕阅读器能否正确朗读增删和当前位置。 行内导航首尾循环，替换算两站。并排视图不提供跳转。
+[2027-01-02 · #260](R2-ACCEPTANCE.en.md) · 12 组比较链接在全新浏览器会话中都能重现差异和设置。R2 已验收，屏幕阅读器的实际朗读留待 R6.5 验证。 行内导航首尾循环，替换算两站。并排视图不提供跳转。
 
 - [x] R2.1 — 选取两个版本并标明双方来源。 [smoke-compare-picker.mjs](../../apps/reader/smoke-compare-picker.mjs) · [#180](https://github.com/MycelLayer/Mycel/pull/180)
 - [x] R2.2 — 对齐块并标示无法配对的段落。 [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
 - [x] R2.3 — 用组合符号与罕见字测试 Unicode 差异比较。 [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
-- [ ] R2.4 — 在行内标出增删，让读者能靠颜色以外的提示辨识。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
+- [x] R2.4 — 在行内标出增删，让读者能靠颜色以外的提示辨识。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 - [x] R2.5 — 并排显示对齐的段落。 [#143](https://github.com/MycelLayer/Mycel/issues/143)
 - [x] R2.6 — 可切换是否忽略标点，保留原文。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
-- [ ] R2.7 — 可跳至上一处或下一处差异。 [#144](https://github.com/MycelLayer/Mycel/issues/144)
+- [x] R2.7 — 可跳至上一处或下一处差异。 [#144](https://github.com/MycelLayer/Mycel/issues/144)
 - [x] R2.8 — 将两个版本及比较设置写入分享链接。 [#224](https://github.com/MycelLayer/Mycel/pull/224) · [#260](R2-ACCEPTANCE.en.md)
 
 **验收条件** · 重新开启链接，确认显示相同差异。
@@ -120,7 +120,7 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 - [ ] R6.2 — 部署免登录、免安装的只读展示。
 - [ ] R6.3 — 引导初次造访者阅读一段示例。
 - [ ] R6.4 — 在支持的浏览器检查指定段落链接与比较功能。
-- [ ] R6.5 — 测试键盘导航、焦点顺序及标签可读性。
+- [ ] R6.5 — 测试键盘导航、焦点顺序及标签可读性。 实测[案例 04、07](R2-ACCEPTANCE.en.md#cases) 的增删、位置与总数朗读。
 - [ ] R6.6 — 检查数据收集、本地存储与导出内容的隐私风险。
 - [ ] R6.7 — 从 README 连到可运行的展示页。
 - [ ] R6.8 — 以全新的浏览器设置完成所有阅读任务。

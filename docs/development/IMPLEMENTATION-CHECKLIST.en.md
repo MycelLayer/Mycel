@@ -4,7 +4,7 @@ Updated 2027-01-02. `M1` and the narrow scope of `M2` are closed. Sections 15 an
 
 [Reader roadmap](../reader/READER-ROADMAP.en.md) · [R1 acceptance](../../apps/reader/README.md#r1-acceptance)
 
-Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
+Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 

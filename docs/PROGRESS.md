@@ -12,7 +12,7 @@ Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` no
 
 ### [Reader R1](../apps/reader/README.md#r1-acceptance) and [R2 comparison](reader/READER-ROADMAP.en.md)
 
-Reader R1 (alpha.1) passed its exit test. [R2](reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. Screen-reader checks for changes and position announcements remain open.
+Reader R1 (alpha.1) passed its exit test. [R2](reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
 ## Milestone Timeline
 

@@ -1,6 +1,6 @@
 # Reader R2 comparison acceptance matrix
 
-**Browser exit passed. Screen-reader checks remain open.** · [MVP tracker #259](https://github.com/MycelLayer/Mycel/issues/259) · [Exit review #260](https://github.com/MycelLayer/Mycel/issues/260) · [R2 checklist](READER-ROADMAP.en.md#r2--compare)
+**R2 accepted on January 2, 2027. Screen-reader speech remains unverified under R6.5.** · [MVP tracker #259](https://github.com/MycelLayer/Mycel/issues/259) · [Exit review #260](https://github.com/MycelLayer/Mycel/issues/260) · [R2 checklist](READER-ROADMAP.en.md#r2--compare)
 
 ## January 2, 2027 review
 
@@ -13,14 +13,14 @@ Tested [a7b92e0](https://github.com/MycelLayer/Mycel/commit/a7b92e0caf50ccb15a3f
 | 01 | Pass | Changed one side at a time through A/B → B/B → B/A on D and P. Both pins, credits or Git subjects and original texts followed the selected side. |
 | 02 | Pass | Helper and browser harness produced (a,a), (removed,∅), (b,b), (∅,inserted), (c,c). |
 | 03 | Pass | Equal 𠮷 ends at scalar 1. The decomposed pair is deleted and the precomposed character inserted. Both originals reconstruct exactly. |
-| 04 | Visual pass, speech pending | Grayscale showed minus and strike-through versus plus and underline in both directions. The accessibility tree exposed 刪除 乙 then 新增 丁, reversed to 刪除 丁 then 新增 乙. |
+| 04 | Visual pass, speech deferred to R6.5 | Grayscale showed minus and strike-through versus plus and underline in both directions. The accessibility tree exposed 刪除 乙 then 新增 丁, reversed to 刪除 丁 then 新增 乙. |
 | 05 | Pass | Reviewed 320 and 1280 px captures. The synthetic rows retained both named figures and two explicit 無對應段落 gaps. The real split readings kept their labels and source text at both widths. |
 | 06 | Pass | Keep → ignore → keep yielded 5 → 0 → 5 changed spans in the synthetic case and 18 → 4 → 18 on D in both views. Only line breaks remained on D with punctuation ignored. |
-| 07 | Keyboard pass, speech pending | Tab, Shift+Tab, Enter and Space reached positions 1, 2, 3, 4, 1, 4 of 4. Focus was outlined and described by the status. Tab exited. Identical and punctuation-only ignored inputs had no stops. |
+| 07 | Keyboard pass, speech deferred to R6.5 | Tab, Shift+Tab, Enter and Space reached positions 1, 2, 3, 4, 1, 4 of 4. Focus was outlined and described by the status. Tab exited. Identical and punctuation-only ignored inputs had no stops. |
 | 08 | Pass | All 12 links restored the full comparison. Omitting the query selected split/keep. See the counts below. |
 | 09 | Pass | Invalid escape and mode produced 段落連結無效. An absent revision produced 這個文集沒有你指定的版本. No stale originals or edits remained. Each valid retry restored D. |
 
-**Remaining manual checks.** Use a local test harness with the [inline component](../../apps/reader/src/inline-diff.tsx) and the synthetic inputs below. For cases 04 and 07, record the browser, screen reader, versions, actual spoken order and counter announcements in [#260](https://github.com/MycelLayer/Mycel/issues/260). Accessibility tree output alone does not establish speech. Keep the milestone open until both results are recorded and pass.
+**R6.5 follow-up.** R2 closed after maintainer review of the comparison workflow. The two speech observations remain required for the public demo. Use a local test harness with the [inline component](../../apps/reader/src/inline-diff.tsx) and the synthetic inputs below. For cases 04 and 07, record the browser, screen reader, versions, actual spoken order and counter announcements under R6.5 in [#259](https://github.com/MycelLayer/Mycel/issues/259). Accessibility tree output alone does not establish speech.
 
 ## Evidence and setup
 
