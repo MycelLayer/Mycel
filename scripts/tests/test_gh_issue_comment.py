@@ -1,6 +1,8 @@
 import subprocess
 import unittest
 from argparse import Namespace
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 import os
@@ -9,6 +11,34 @@ import scripts.gh_issue_comment as gh_issue_comment
 
 
 class GhIssueCommentTest(unittest.TestCase):
+    @mock.patch.dict(os.environ, {}, clear=True)
+    def test_run_gh_chooses_the_first_nonblank_failure_detail(self) -> None:
+        args = ["gh", "issue", "view", "12"]
+        for stderr, stdout, expected in (
+            ("  access denied\n", "other text\n", "access denied"),
+            (" \t\n", "  unavailable\n", "unavailable"),
+            ("", "", "gh command failed"),
+            ("\n", " \t", "gh command failed"),
+        ):
+            with self.subTest(stderr=stderr, stdout=stdout):
+                result = subprocess.CompletedProcess(args, 1, stdout, stderr)
+                with mock.patch.object(gh_issue_comment.subprocess, "run", return_value=result):
+                    with redirect_stdout(StringIO()) as output, self.assertRaises(SystemExit) as error:
+                        gh_issue_comment.run_gh(args)
+                self.assertEqual(error.exception.code, expected)
+                self.assertEqual(output.getvalue(), "")
+
+    @mock.patch.dict(os.environ, {}, clear=True)
+    def test_run_gh_forwards_success_output_once_without_changing_newlines(self) -> None:
+        args = ["gh", "issue", "view", "12"]
+        for stdout in ("first\nsecond\n", "no final newline"):
+            with self.subTest(stdout=stdout):
+                result = subprocess.CompletedProcess(args, 0, stdout, "warning\n")
+                with mock.patch.object(gh_issue_comment.subprocess, "run", return_value=result):
+                    with redirect_stdout(StringIO()) as output:
+                        gh_issue_comment.run_gh(args)
+                self.assertEqual(output.getvalue(), stdout)
+
     def test_comment_uses_stdin_body_file_path(self) -> None:
         with mock.patch.object(subprocess, "run") as run_mock:
             run_mock.return_value = subprocess.CompletedProcess(
