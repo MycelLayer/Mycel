@@ -7,7 +7,7 @@ Keep shared workflow rules in `AGENTS.md`.
 
 ## Communication
 
-- Use Traditional Chinese (`zh-TW`) in private chat unless the user requests another language. Follow the [English review guidelines](./AGENTS.md#review-guidelines) on GitHub.
+- Respond to the user in Traditional Chinese (`zh-TW`) in private chat unless the user requests another language. Follow the [English review guidelines](./AGENTS.md#review-guidelines) on GitHub.
 
 ## GitHub
 
