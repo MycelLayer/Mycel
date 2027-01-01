@@ -116,6 +116,43 @@ fn report_latest_json_selects_latest_finished_at_from_directory() {
 }
 
 #[test]
+fn report_latest_prefers_finish_time_over_start_time_and_filename() {
+    for (winner, other) in [
+        ("a.report.json", "z.report.json"),
+        ("z.report.json", "a.report.json"),
+    ] {
+        let temp_dir = create_temp_dir("report-latest-finish-order");
+        let later_finish = temp_dir.path().join(winner);
+        write_report(
+            &later_finish,
+            "run:long",
+            "2026-03-09T10:00:00+08:00",
+            "2026-03-09T12:00:00+08:00",
+        );
+        write_report(
+            &temp_dir.path().join(other),
+            "run:short",
+            "2026-03-09T11:00:00+08:00",
+            "2026-03-09T11:30:00+08:00",
+        );
+
+        let target = temp_dir.path().display().to_string();
+        let expected_path = later_finish.display().to_string();
+        let output = run_report(&["report", "latest", &target, "--json"]);
+        assert_success(&output);
+        let json = parse_json_stdout(&output);
+        assert_eq!(json["status"], "ok");
+        assert_eq!(json["report_count"], 2);
+        assert_eq!(json["selected"]["run_id"], "run:long");
+        assert_eq!(json["selected"]["path"], expected_path);
+
+        let output = run_report(&["report", "latest", &target, "--path-only"]);
+        assert_success(&output);
+        assert_eq!(stdout_text(&output).trim(), expected_path);
+    }
+}
+
+#[test]
 fn report_latest_json_filters_to_pass_result() {
     let temp_dir = create_temp_dir("report-latest-result-pass");
     let pass_report = temp_dir.path().join("pass.report.json");
