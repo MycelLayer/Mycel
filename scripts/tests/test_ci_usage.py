@@ -1,7 +1,8 @@
+import unittest
 from contextlib import redirect_stdout
 from datetime import date
 from io import StringIO
-import unittest
+from urllib.parse import parse_qs, urlsplit
 
 from scripts.ci_usage import pages, render, summarize, week
 
@@ -74,6 +75,54 @@ class UsageTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as output:
             render(start, end, rows, partial)
         self.assertIn("1/2 (50.0%)", output.getvalue())
+
+    def test_overlapping_days_count_each_run_once_across_refs(self):
+        workflow = ".github/workflows/checks.yml"
+        shared = {
+            "id": 7, "path": workflow + "@refs/heads/main", "run_attempt": 2,
+            "status": "completed", "conclusion": "success",
+        }
+        other = {
+            "id": 9, "path": workflow + "@refs/heads/topic", "run_attempt": 1,
+            "status": "completed", "conclusion": "failure",
+        }
+        days = {"2027-01-01": [shared], "2027-01-02": [shared, other]}
+        jobs = {
+            7: [
+                {"id": 11, "conclusion": "failure", "started_at": "2027-01-01T23:59:40Z",
+                 "completed_at": "2027-01-01T23:59:47Z"},
+                {"id": 12, "conclusion": "success", "started_at": "2027-01-01T23:59:50Z",
+                 "completed_at": "2027-01-02T00:00:03Z"},
+            ],
+            9: [
+                {"id": 21, "conclusion": "failure", "started_at": "2027-01-02T00:01:00Z",
+                 "completed_at": "2027-01-02T00:01:19Z"},
+                {"id": 22, "conclusion": "skipped"},
+            ],
+        }
+        fetched_days, fetched_jobs = [], []
+
+        def fetch(path):
+            request = urlsplit(path)
+            query = parse_qs(request.query)
+            if request.path == "runs":
+                day = query["created"][0]
+                fetched_days.append(day)
+                return {"workflow_runs": days[day], "total_count": len(days[day])}
+            self.assertEqual(query["filter"], ["all"])
+            run_id = int(request.path.split("/")[1])
+            self.assertEqual(request.path, f"runs/{run_id}/jobs")
+            fetched_jobs.append(run_id)
+            return {"jobs": jobs[run_id], "total_count": len(jobs[run_id])}
+
+        rows, partial = summarize(date(2027, 1, 1), date(2027, 1, 3), fetch)
+        self.assertCountEqual(fetched_days, days.keys())
+        self.assertCountEqual(fetched_jobs, jobs.keys())
+        self.assertFalse(partial)
+        self.assertEqual(list(rows), [workflow])
+        row = rows[workflow]
+        self.assertEqual((row["runs"], row["decided"], row["failed"], row["retries"]), (2, 2, 1, 1))
+        self.assertEqual((row["seconds"], row["missing"]), (7 + 13 + 19, 0))
 
     def test_missing_data(self):
         def fetch(path):
