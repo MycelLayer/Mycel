@@ -6,14 +6,14 @@ It exists to separate simulator structure from implementation choice.
 
 ## Layout
 
-- `peers/`: peer role definitions and peer-local configuration shape
-- `topologies/`: named peer graph and bootstrap examples
-- `tests/`: simulator test cases and expected assertions
-- `reports/`: machine-readable output shape and report conventions
-- `negative-validation/`: matrix and index for intentionally invalid validation examples
-- `SCHEMA-CROSS-CHECK.md`: consistency rules between fixture, peer, topology, test case, and report schemas
-- `SCHEMA-CROSS-CHECK.zh-TW.md`: Traditional Chinese version of the schema cross-check note
-- `runtime/`: ignored local runtime state for manual experiments
+- [`peers/`](peers/): peer role definitions and peer-local configuration shape
+- [`topologies/`](topologies/): named peer graph and bootstrap examples
+- [`tests/`](tests/): simulator test cases and expected assertions
+- [`reports/`](reports/): machine-readable output shape and report conventions
+- [`negative-validation/`](negative-validation/): matrix and index for intentionally invalid validation examples
+- [`SCHEMA-CROSS-CHECK.md`](SCHEMA-CROSS-CHECK.md): consistency rules between fixture, peer, topology, test case, and report schemas
+- [`SCHEMA-CROSS-CHECK.zh-TW.md`](SCHEMA-CROSS-CHECK.zh-TW.md): Traditional Chinese version of the schema cross-check note
+- [`runtime/`](runtime/): ignored local runtime state for manual experiments
 
 ## Build Direction
 

@@ -95,6 +95,59 @@ class RenderFilesChangedFromJsonCliTest(unittest.TestCase):
         self.assertEqual(1, proc.returncode)
         self.assertIn("row 1 must provide non-empty string values", proc.stderr)
 
+    def test_rejects_non_object_second_row_without_partial_output(self) -> None:
+        first_file = self.root / ".agent-local" / "mailboxes" / "agt_valid.md"
+        first_file.parent.mkdir(parents=True, exist_ok=True)
+        first_file.write_text("# valid row\n", encoding="utf-8")
+
+        spec = {
+            "rows": [
+                {
+                    "path": ".agent-local/mailboxes/agt_valid.md",
+                    "added": "1",
+                    "removed": "0",
+                    "note": "Valid first row.",
+                },
+                "not-an-object",
+            ]
+        }
+
+        proc = self.run_cli("--diff-key", "json-wrapper", "-", stdin_text=json.dumps(spec), check=False)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertIn("row 2 must be an object", proc.stderr)
+        self.assertEqual("", proc.stdout)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_rejects_whitespace_only_second_row_field_without_partial_output(self) -> None:
+        first_file = self.root / ".agent-local" / "mailboxes" / "agt_valid.md"
+        first_file.parent.mkdir(parents=True, exist_ok=True)
+        first_file.write_text("# valid row\n", encoding="utf-8")
+
+        spec = {
+            "rows": [
+                {
+                    "path": ".agent-local/mailboxes/agt_valid.md",
+                    "added": "1",
+                    "removed": "0",
+                    "note": "Valid first row.",
+                },
+                {
+                    "path": ".agent-local/mailboxes/agt_second.md",
+                    "added": "0",
+                    "removed": "0",
+                    "note": "   \t  ",
+                },
+            ]
+        }
+
+        proc = self.run_cli("--diff-key", "json-wrapper", "-", stdin_text=json.dumps(spec), check=False)
+
+        self.assertEqual(1, proc.returncode)
+        self.assertIn("row 2 must provide non-empty string values", proc.stderr)
+        self.assertEqual("", proc.stdout)
+        self.assertNotIn("Traceback", proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
