@@ -188,6 +188,43 @@ class CheckChecklistRefreshCliTest(unittest.TestCase):
         payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
         self.assertEqual("up-to-date", payload["status"])
 
+    def test_ignores_only_the_immediate_problem_note_of_a_nested_item(self) -> None:
+        source = self.write_file(
+            "docs/source.md",
+            """# Source
+
+- Parent <!-- item-id: item.parent -->
+  - Problem: source context
+    - Child <!-- item-id: item.child -->
+""",
+        )
+        checklist = self.write_file(
+            ".agent-local/agents/agt_doc/checklists/source-checklist.md",
+            """# Agent Item-ID Checklist Copy
+
+- Agent UID: `agt_doc`
+- Display ID: `doc-1`
+- Source: `docs/source.md`
+
+# Source
+
+- [X] Parent <!-- item-id: item.parent -->
+  - Problem: source context
+    - [!] Child <!-- item-id: item.child -->
+      - Problem: local note
+""",
+        )
+        payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
+        self.assertEqual("up-to-date", payload["status"])
+        self.assertEqual([], payload["reasons"])
+        self.assertEqual([], payload["missing_item_ids"])
+        self.assertEqual([], payload["stale_item_ids"])
+
+        source.write_text(source.read_text().replace("source context", "new context"))
+        payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
+        self.assertEqual("refresh-needed", payload["status"])
+        self.assertIn("source checklist wording or structure changed", payload["reasons"])
+
     def test_ignores_problem_subitems_when_checking_refresh(self) -> None:
         self.write_file(
             "docs/source.md",

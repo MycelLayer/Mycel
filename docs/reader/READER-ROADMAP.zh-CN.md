@@ -59,14 +59,16 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R2 · 比较
 
+三组比较函数已各自通过测试。R2 仍须在浏览器验证行内与并排两种视图，分别搭配保留及忽略标点，共四种组合。 [#141](https://github.com/MycelLayer/Mycel/issues/141) · [#145](https://github.com/MycelLayer/Mycel/issues/145) · [#146](https://github.com/MycelLayer/Mycel/issues/146)
+
 - [ ] R2.1 — 选取两个版本并标明双方来源。
-- [ ] R2.2 — 对齐块并标示无法配对的段落。
-- [ ] R2.3 — 用组合符号与罕见字测试 Unicode 差异比较。
+- [x] R2.2 — 对齐块并标示无法配对的段落。 [compare-blocks.test.mjs](../../apps/reader/compare-blocks.test.mjs)
+- [x] R2.3 — 用组合符号与罕见字测试 Unicode 差异比较。 [compare-text.test.mjs](../../apps/reader/compare-text.test.mjs)
 - [ ] R2.4 — 在行内标出增删，让读者能靠颜色以外的提示辨识。
 - [ ] R2.5 — 并排显示对齐的段落。
 - [ ] R2.6 — 可切换是否忽略标点，保留原文。
 - [ ] R2.7 — 可跳至上一处或下一处差异。
-- [ ] R2.8 — 将两个版本及比较设置写入分享链接。
+- [ ] R2.8 — 将两个版本及比较设置写入分享链接。 [链接编解码已测试](../../apps/reader/compare-links.test.mjs) · [待集成选择器 #138](https://github.com/MycelLayer/Mycel/issues/138)
 
 **验收条件** · 重新开启链接，确认显示相同差异。
 
