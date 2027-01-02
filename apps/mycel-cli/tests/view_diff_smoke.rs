@@ -114,6 +114,62 @@ fn remove_policy_catalog(store_root: &str) {
 }
 
 #[test]
+fn view_diff_json_reverses_policies_and_document_changes() {
+    let (_store_dir, store_root, base, target) = build_diff_store();
+    assert_eq!(
+        base["documents"]["doc:shared"],
+        target["documents"]["doc:shared"]
+    );
+
+    for (from, to, removed, added) in [
+        (&base, &target, "doc:beta", "doc:gamma"),
+        (&target, &base, "doc:gamma", "doc:beta"),
+    ] {
+        let output = run_mycel(&[
+            "view",
+            "diff",
+            from["view_id"].as_str().expect("source view ID"),
+            to["view_id"].as_str().expect("destination view ID"),
+            "--store-root",
+            &store_root,
+            "--json",
+        ]);
+        assert_success(&output);
+        let summary = parse_json_stdout(&output);
+        assert_eq!(summary["status"], "ok");
+        let result = &summary["result"];
+        assert_eq!(result["base_governance_policy"], from["policy"]);
+        assert_eq!(result["target_governance_policy"], to["policy"]);
+        assert_eq!(result["difference_count"], 6);
+        assert_eq!(result["maintainer_changed"], true);
+        assert_eq!(result["policy_changed"], true);
+        assert_eq!(result["timestamp_changed"], true);
+        assert_eq!(result["unchanged_document_count"], 1);
+
+        let changes = result["document_changes"]
+            .as_array()
+            .expect("document changes");
+        assert_eq!(changes.len(), 3);
+        assert!(!changes
+            .iter()
+            .any(|change| change["doc_id"] == "doc:shared"));
+        for (id, kind) in [
+            ("doc:alpha", "changed"),
+            (removed, "removed"),
+            (added, "added"),
+        ] {
+            let change = changes
+                .iter()
+                .find(|change| change["doc_id"] == id)
+                .unwrap_or_else(|| panic!("missing change for {id}"));
+            assert_eq!(change["kind"], kind);
+            assert_eq!(change.get("base_revision_id"), Some(&from["documents"][id]));
+            assert_eq!(change.get("target_revision_id"), Some(&to["documents"][id]));
+        }
+    }
+}
+
+#[test]
 fn view_diff_json_reports_deterministic_governance_changes() {
     let (_store_dir, store_root, base, target) = build_diff_store();
     let output = run_mycel(&[
