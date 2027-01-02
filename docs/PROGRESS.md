@@ -7,12 +7,16 @@ Updated 2027-01-02. The [roadmap](project/ROADMAP.md) sets the build order. The 
 Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` now focuses on explaining that choice and checking what actually happened during sync.
 
 1. Keep the `M1` checks and the agreed `M2` replay, storage and rebuild tests passing.
-2. `M3` readers need to see what decided a tie ([#77](https://github.com/MycelLayer/Mycel/issues/77)) and whether the selected state was replayed ([#78](https://github.com/MycelLayer/Mycel/issues/78)).
+2. `M3` · Distinguish revision object checks from replay of the selected state. [#78](https://github.com/MycelLayer/Mycel/issues/78)
 3. `M4` needs a one-pass sync from depth 1 to 3 ([#23](https://github.com/MycelLayer/Mycel/issues/23)) and separate checks for View and Snapshot capabilities ([#24](https://github.com/MycelLayer/Mycel/issues/24)).
 
-### [Reader R1](../apps/reader/README.md#r1-acceptance) and [R2 comparison](reader/READER-ROADMAP.en.md)
+### [Reader milestones](reader/READER-ROADMAP.en.md) · [MVP tracker](https://github.com/MycelLayer/Mycel/issues/259)
 
 Reader R1 (alpha.1) passed its exit test. [R2](reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
+
+R3 · The history helpers lay out recorded links, flag missing parents, separate claimed and observed dates, and build pinned comparisons. The browser still needs to connect these steps so readers can trace a fork and compare both parents of a merge. [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+
+R4 · Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
 
 ## Milestone Timeline
 
@@ -41,7 +45,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | `M1` | Gate passed | Object types, canonical encoding, IDs and signatures are covered. | Keep the minimal-client tests passing. |
 | `M2` | Agreed scope complete | Replay checks `state_hash`. Local stores and indexes can be rebuilt. | Broader merge authoring remains outside this milestone. |
-| `M3` | Early partial | Readers can list profiles compactly and compare filtered View history using persisted indexes. | Show what broke a tie and which state checks ran. |
+| `M3` | Early partial | Readers can list profiles compactly and compare filtered View history using persisted indexes. | Distinguish revision object checks from replay of the selected state. |
 | `M4` | Early partial | Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2. | Test a two-revision delta and each optional capability independently. |
 | `M5` | Later | Expand application support selectively. | Wait for stable core and sync behavior. |
 
@@ -49,7 +53,7 @@ flowchart LR
 
 - `M3` now persists indexes for profile, document and combined history queries ([#27](https://github.com/MycelLayer/Mycel/issues/27)). `view history` compares adjacent records after filtering and supports `--fail-on-change` and `--fail-on-policy-change` ([#43](https://github.com/MycelLayer/Mycel/issues/43)). `head profile list --summary-only` keeps ordered IDs, counts and reuse hints ([#44](https://github.com/MycelLayer/Mycel/issues/44)).
 - `M4` preserves pending roots and their dependencies for unaffected documents during `HEADS replace=true`. The [depth-3 fixture](../fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one more revision. Only one revision and its patch are missing.
-- The [simulator report](../sim/reports/README.md#reading-a-run) now distinguishes observed matches, failures, skipped checks and unsupported checks ([#76](https://github.com/MycelLayer/Mycel/issues/76)). Replay and selection findings from the [code review](./reviews/2026-12-28/code-review.md) remain open.
+- The [simulator report](../sim/reports/README.md#reading-a-run) now distinguishes observed matches, failures, skipped checks and unsupported checks ([#76](https://github.com/MycelLayer/Mycel/issues/76)). The replay finding from the [code review](./reviews/2026-12-28/code-review.md) remains open.
 
 ## Implementation Matrix
 
@@ -65,7 +69,7 @@ The matrix describes each area across milestones. The minimal-client gate is com
 | 6. Local state and storage | Mostly done | `M2` | Ingest, rebuild and recovery tests include multiple documents and competing branches. |
 | 7. Wire protocol | Partial | `M4` | Session order, sender, reachability and termination checks are covered. Test each optional message when only the other capability is present. |
 | 8. Sync workflow | Partial | `M4` | Scoped `HEADS` replacement retains pending dependencies for unaffected documents. Current tests cover depth 2 to 3. Depth 1 to 3 is open. |
-| 9. Views and head selection | Mostly done | `M3` | The reader selects a head under a fixed profile. Its trace can misidentify the deciding field when positive scores tie. |
+| 9. Views and head selection | Mostly done | `M3` | The selection trace reports which field broke a score tie after viewer filtering. [#212](https://github.com/MycelLayer/Mycel/pull/212) |
 | 10. Merge generation | Partial | `M2` | Local authoring uses a conservative merge profile. Broader generation is deferred. |
 | 11. CLI and API | Partial | `M2` / `M3` / `M4` | History filters, policy comparisons and compact profile lists are available. Inspection should distinguish object checks from state replay. |
 | 12. Interoperability tests | Partial | `M1` / `M2` / `M4` | Multi-process tests run locally. The simulator records each check. An unchecked or failed required assertion prevents a pass. |

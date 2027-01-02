@@ -6,6 +6,10 @@ Updated 2027-01-02. `M1` and the narrow scope of `M2` are closed. Sections 15 an
 
 Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
+R3 work now focuses on navigating a fork and comparing the two parents of a merge in the browser. [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+
+R4 · Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
 It now has two roles:
@@ -222,7 +226,7 @@ Use this section as the active implementation checklist for the still-open post-
 - [x] Persist the profile, document and combined history indexes in timestamp and View ID order. Support older manifests and reject invalid references. [#27](https://github.com/MycelLayer/Mycel/issues/27)
 - [x] Query inclusive ranges with `view history`. Compare adjacent records after filtering with `--fail-on-change` and `--fail-on-policy-change`. [#43](https://github.com/MycelLayer/Mycel/issues/43)
 - [x] Keep ordered IDs, counts and reuse hints in `head profile list --summary-only`. Test text, JSON and help. [#44](https://github.com/MycelLayer/Mycel/issues/44)
-- [ ] Report which comparison decided a head selection after viewer filtering, including ties with a positive score. [#77](https://github.com/MycelLayer/Mycel/issues/77)
+- [x] Report which comparison decided a head selection after viewer filtering, including ties with a positive score. [#77](https://github.com/MycelLayer/Mycel/issues/77) · [#212](https://github.com/MycelLayer/Mycel/pull/212)
 - [ ] Distinguish revision object checks from successful state replay in reader output. [#78](https://github.com/MycelLayer/Mycel/issues/78)
 
 ## 16. `M4` Wire Sync and Peer Interop Follow-Up

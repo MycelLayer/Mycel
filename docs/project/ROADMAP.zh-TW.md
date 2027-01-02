@@ -6,6 +6,10 @@
 
 Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 組比較連結在全新瀏覽器工作階段都能重現差異與設定。R2 已驗收，螢幕閱讀器的實際朗讀留待 R6.5 驗證。
 
+R3 接下來要讓讀者在瀏覽器追溯分支，並比較合併前的兩個父版本。 [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+
+R4 · 目前可將單一區塊內的選文綁定至版本、產生附固定連結的引文，並建立證據索引。複製引文與離線驗證匯出套件仍需端到端測試。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+
 這份 roadmap 將目前 README 的優先順序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 層級的實作推進順序。
 
 這份規劃刻意維持在窄版範圍：
@@ -46,7 +50,7 @@ Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 
 
 ### 下一步
 
-1. `M3` 要區分物件驗證與重播驗證，並說明同分時由哪個欄位決勝。
+1. `M3` 要區分物件驗證與重播驗證。
 2. `M4` 要確認兩種選用能力各自獨立，並證明單次同步可從深度 1 追到 3。
 3. 在 R3 時間軸串接有紀錄的父子版本，並支援選取兩個節點進行比較。
 
@@ -306,13 +310,13 @@ Implementation anchors：
 16. `head profile list --summary-only` 會保留設定檔數量、有序 ID 與重用提示，省略逐筆細節。
 17. 重建時會依設定檔、文件或兩者的組合保存歷史索引。排序先看時間戳記，再看 View ID。舊版清單可在記憶體中產生索引，並提示重建。
 18. `view history` 先依範圍篩選，時間上下限均包含在內，再比對相鄰的 View。`--fail-on-change` 檢查維護者、政策或文件對應的變動，`--fail-on-policy-change` 只檢查政策識別碼。單純的時間差不會觸發任一檢查。
+19. 套用讀者限制後，選版紀錄已能指出同分時由哪個欄位決勝。 [#212](https://github.com/MycelLayer/Mycel/pull/212)
 
 主要剩餘工作
 
-1. 套用讀者限制後，說明決定入選版本的比較欄位。正分同分時，現有說明可能誤稱分數較高。
-2. 區分檢視時的物件驗證與呈現時的狀態重播。
-3. 以具體查詢、發布或閱讀需求決定後續工具和持久化工作。
-4. 讀者、編輯維護者及 View 維護者的三方制衡仍是設計草案。計分公式、升級門檻和防女巫攻擊政策仍待確認。
+1. 區分檢視時的物件驗證與呈現時的狀態重播。
+2. 以具體查詢、發布或閱讀需求決定後續工具和持久化工作。
+3. 讀者、編輯維護者及 View 維護者的三方制衡仍是設計草案。計分公式、升級門檻和防女巫攻擊政策仍待確認。
 
 Implementation anchors：
 
@@ -469,7 +473,7 @@ Implementation anchors：
 
 近期最高價值的工作是：
 
-1. `M3` 要解釋同分時的決勝原因，區分物件驗證與狀態重播。持久化、發布及閱讀工具以具體需求為準，三方治理仍屬草案。
+1. `M3` 要區分物件驗證與狀態重播。持久化、發布及閱讀工具以具體需求為準，三方治理仍屬草案。
 2. `M4` 要驗證兩筆修訂的追趕同步及選用能力的獨立性。
 3. 每當剩餘的規則或 follow-up slice 落地，就持續補強 interop fixtures 與 negative tests
 4. 在後續工作持續落地時，維持目前已關閉的 `M2` proof surface 不被回歸破壞

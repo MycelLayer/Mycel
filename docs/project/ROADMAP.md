@@ -6,6 +6,10 @@ Updated 2027-01-02. The `M1` gate and narrow `M2` replay, storage and rebuild sc
 
 Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
+R3 work now focuses on navigating a fork and comparing the two parents of a merge in the browser. [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+
+R4 · Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
 It is intentionally narrow:
@@ -46,7 +50,7 @@ The repository does not yet have:
 
 ### Next
 
-1. In `M3`, distinguish object checks from replay of the selected state and explain ties using the deciding field.
+1. In `M3`, distinguish object checks from replay of the selected state.
 2. In `M4`, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
 3. Connect the R3 timeline to recorded parent and child links and compare two history nodes.
 
@@ -294,13 +298,13 @@ Already in progress or partially implemented:
 15. Compact profile discovery through `head profile list --summary-only`
 16. A persisted history index for profile, document and combined queries, with a fallback for older stores
 17. Inclusive time ranges and policy-aware comparisons in `view history`
+18. The selection trace reports which field broke a score tie after viewer filtering. [#212](https://github.com/MycelLayer/Mycel/pull/212)
 
 Remaining work
 
-1. Explain which comparison decided a selection, including positive score ties.
-2. Show which revision objects were checked and whether state replay succeeded.
-3. Evaluate further governance storage, publication and reader improvements against concrete use cases.
-4. Clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation and explicit separation between proposal, ratification, and public objection without yet committing to every draft escalation or anti-Sybil mechanic
+1. Show which revision objects were checked and whether state replay succeeded.
+2. Evaluate further governance storage, publication and reader improvements against concrete use cases.
+3. Clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation and explicit separation between proposal, ratification, and public objection without yet committing to every draft escalation or anti-Sybil mechanic
 
 ### Milestones in This Phase
 
@@ -512,7 +516,7 @@ These priorities apply across all phases:
 
 The highest-value near-term work is:
 
-1. `M3` should explain selection ties and separate object checks from replay. Further persistence, publication and profile work needs a specific use case. Three-role governance proposals remain drafts.
+1. `M3` should separate object checks from replay. Further persistence, publication and profile work needs a specific use case. Three-role governance proposals remain drafts.
 2. `M4` should verify the two-revision catch-up and capability isolation.
 3. continue strengthening interop fixtures and negative tests as each remaining rule or follow-up slice lands
 4. preserve the now-closed `M2` proof surface while future follow-up work lands around it
