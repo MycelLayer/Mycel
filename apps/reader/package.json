@@ -8,7 +8,8 @@
     "prepare-data": "node prepare.mjs",
     "dev": "npm run prepare-data && vite",
     "build": "npm run prepare-data && tsc --noEmit && vite build",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "test": "node --test \"*.test.mjs\""
   },
   "dependencies": {
     "react": "^19.2.0",

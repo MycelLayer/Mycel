@@ -155,6 +155,21 @@ A single-use import key signed these Mycel objects. The records contain its publ
 
 ## Reproduce the checks
 
+From the repository root, run the Reader test suite with [Node 24](../../.nvmrc).
+
+```sh
+cd apps/reader
+npm ci --ignore-scripts
+npx playwright install --with-deps chromium --only-shell
+npm test
+```
+
+If Chromium is already installed, skip the Playwright download and set `CHROMIUM_PATH` to the browser executable for either `npm test` or `npm run smoke`.
+
+`npm test` runs the top-level `*.test.mjs` files in `apps/reader` without exporting data or building the app. `npm run smoke` checks the production build, including the exported snapshots and the generated WebAssembly adapter.
+
+To run the Rust exporter tests and browser smoke test, start again at the repository root.
+
 ```sh
 cargo test --locked -p reader-export
 cd apps/reader
@@ -164,7 +179,7 @@ npx playwright install --with-deps chromium --only-shell
 npm run smoke
 ```
 
-For an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable when running the smoke test. The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample, profile switching, clipboard links and narrow screens. The test also checks all three chapter fingerprints and credits. Negative cases include an altered credit, a mismatched profile, a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
+The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample, profile switching, clipboard links and narrow screens. The test also checks all three chapter fingerprints and credits. Negative cases include an altered credit, a mismatched profile, a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
 
 ## Scope
 
