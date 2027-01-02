@@ -30,11 +30,13 @@ export async function checkLanguage(browser, base, latest, silk) {
       assert.equal(before.id, revision.id)
       if (cid === 'protocol') assert.ok(before.top > 0)
       for (const [button, lang, verify] of [
-        ['Switch to English', 'en', 'Verify again'], ['切換至繁體中文', 'zh-Hant', '重新驗證'],
+        ['Switch to English', 'en', 'Verify again'], ['切換至繁體中文', 'zh-TW', '重新驗證'],
       ]) {
         await page.getByRole('button', { name: button }).press('Enter')
         await page.getByRole('button', { name: verify, exact: true }).waitFor()
         assert.equal(await page.locator('html').getAttribute('lang'), lang)
+        assert.equal(await page.locator('html').getAttribute('dir'), 'ltr')
+        assert.equal(await page.evaluate(() => localStorage.getItem('mycel.reader.language')), lang)
         assert.equal(await page.locator('[role=status]').getAttribute('data-state'), 'passed')
         assert.equal(page.url(), base.href + hash)
         assert.deepEqual(await snapshot(), before)
