@@ -74,11 +74,11 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.
 
 ### R3 · 歷史
 
-R3 期間同步調整 [Reader 介面](READER-I18N.en.md)，採用可擴充的語言資源，初期支援英文與台灣繁體中文。 [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
+可擴充的 [Reader 語言登錄](READER-I18N.en.md) 及可移植的切換標籤已合併，支援英文與台灣繁體中文。其餘介面訊息資源遷移及新增語言測試由 [#300](https://github.com/MycelLayer/Mycel/issues/300)–[#306](https://github.com/MycelLayer/Mycel/issues/306) 追蹤。 [#297](https://github.com/MycelLayer/Mycel/issues/297) · [#298](https://github.com/MycelLayer/Mycel/issues/298) · [#308](https://github.com/MycelLayer/Mycel/issues/308)
 
 [Reader SDK](READER-SDK.en.md) · 網頁與原生客戶端共用閱讀規則。R3–R4 分離邏輯，R4–R5 比對結果，R6–R7 驗證網頁整合。MVP 後再評估原生介面。
 
-歷史資料處理函式已能排列有紀錄的版本關係、標出缺少的父版本、區分聲稱與觀測時間，並產生固定版本的比較連結。接下來要串接瀏覽器介面，讓讀者追溯分支並比較合併前的兩個父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+歷史資料處理函式已能排列有紀錄的版本關係、標出缺少的父版本、區分聲稱與觀測時間，並產生固定版本的比較連結。接下來要串接瀏覽器介面，讓讀者追溯分支並比較合併前的兩個父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#312](https://github.com/MycelLayer/Mycel/pull/312) · [#325](https://github.com/MycelLayer/Mycel/pull/325). 目前已能依資料集、文件及修訂版本成員驗證固定歷史資源的資料封裝；Rust 可解析有順序的已紀錄及未解析的父版本關係。兩者皆不代表歷史真實性或瀏覽器已通過驗收。
 
 - [ ] R3.1 — 依數位修訂紀錄建立時間軸。
 - [ ] R3.2 — 繪製修訂關係圖，標明父版本連結。
@@ -93,7 +93,7 @@ R3 期間同步調整 [Reader 介面](READER-I18N.en.md)，採用可擴充的語
 
 ### R4 · 驗證與引用
 
-目前可將單一區塊內的選文綁定至版本、產生附固定連結的引文，並建立證據索引。複製引文與離線驗證匯出套件仍需端到端測試。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+引文處理函式可將選文綁定固定版本、產生引用並建立證據索引；瀏覽器 UTF-16 偏移量可轉為精確的 Unicode 純量範圍。Rust 與網頁共用 12 組合成引文及驗證狀態案例。介面串接、複製引用、實際重播到引文的證據及離線資料包驗證仍待完成。 [#319](https://github.com/MycelLayer/Mycel/pull/319) · [#320](https://github.com/MycelLayer/Mycel/issues/320) · [#324](https://github.com/MycelLayer/Mycel/issues/324) · [#103](https://github.com/MycelLayer/Mycel/issues/103)
 
 - [ ] R4.1 — 將選取的引文與修訂及區塊識別碼連結。
 - [ ] R4.2 — 複製含來源、段落及固定連結的引用。
@@ -109,6 +109,8 @@ R3 期間同步調整 [Reader 介面](READER-I18N.en.md)，採用可擴充的語
 **驗收條件** · 離線驗證原始資料包，分辨內容遭改動與資料缺失。
 
 ### R5 · 治理視角
+
+目前已有僅針對測試資料的驗證，檢查兩個虛構治理設定僅在 View 接納規則上有差異（[#318](https://github.com/MycelLayer/Mycel/pull/318)）。選版矩陣（[#101](https://github.com/MycelLayer/Mycel/issues/101)）及實際切換治理設定驗收仍待完成。
 
 - [ ] R5.1 — 啟用選擇功能前，將 R0 認可規則對應至回歸測試。
 - [ ] R5.2 — 列出兩個虛構團體的治理設定與規則。

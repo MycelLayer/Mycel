@@ -74,11 +74,11 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R3 · 历史
 
-R3 期间同步调整 [Reader 界面](READER-I18N.en.md)，采用可扩展的语言资源，初期支持英语和台湾繁体中文。 [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
+可扩展的 [Reader 语言注册表](READER-I18N.en.md) 及可移植的切换标签已合并，支持英语和台湾繁体中文。其余界面消息资源迁移及新增语言测试由 [#300](https://github.com/MycelLayer/Mycel/issues/300)–[#306](https://github.com/MycelLayer/Mycel/issues/306) 跟踪。 [#297](https://github.com/MycelLayer/Mycel/issues/297) · [#298](https://github.com/MycelLayer/Mycel/issues/298) · [#308](https://github.com/MycelLayer/Mycel/issues/308)
 
 [Reader SDK](READER-SDK.en.md) · 网页与原生客户端共用阅读规则。R3–R4 分离逻辑，R4–R5 比对结果，R6–R7 验证网页集成。MVP 后再评估原生接口。
 
-历史数据处理函数已能排列有记录的版本关系、标出缺失的父版本、区分声明与观测时间，并生成固定版本的比较链接。接下来要接入浏览器界面，让读者追溯分支并比较合并前的两个父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+历史数据处理函数已能排列有记录的版本关系、标出缺失的父版本、区分声明与观测时间，并生成固定版本的比较链接。接下来要接入浏览器界面，让读者追溯分支并比较合并前的两个父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#312](https://github.com/MycelLayer/Mycel/pull/312) · [#325](https://github.com/MycelLayer/Mycel/pull/325). 目前已能依数据集、文档及修订版本成员验证固定历史资源的数据封装；Rust 可解析有顺序的已记录及未解析的父版本关系。两者均不代表历史真实性或浏览器已通过验收。
 
 - [ ] R3.1 — 依数字修订记录建立时间轴。
 - [ ] R3.2 — 绘制修订关系图，标明父版本链接。
@@ -93,7 +93,7 @@ R3 期间同步调整 [Reader 界面](READER-I18N.en.md)，采用可扩展的语
 
 ### R4 · 验证与引用
 
-目前可将单个文本块内的选文绑定到版本、生成附固定链接的引文，并建立证据索引。复制引文与离线验证导出的数据包仍需端到端测试。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+引文处理函数可将选文绑定固定版本、生成引用并建立证据索引；浏览器 UTF-16 偏移量可转为精确的 Unicode 标量范围。Rust 与网页共用 12 组合成引文及验证状态案例。界面接入、复制引用、实际重播到引文的证据及离线数据包验证仍待完成。 [#319](https://github.com/MycelLayer/Mycel/pull/319) · [#320](https://github.com/MycelLayer/Mycel/issues/320) · [#324](https://github.com/MycelLayer/Mycel/issues/324) · [#103](https://github.com/MycelLayer/Mycel/issues/103)
 
 - [ ] R4.1 — 将选取的引文与修订及块标识符链接。
 - [ ] R4.2 — 复制含来源、段落及固定链接的引用。
@@ -109,6 +109,8 @@ R3 期间同步调整 [Reader 界面](READER-I18N.en.md)，采用可扩展的语
 **验收条件** · 离线验证原始数据包，分辨内容遭改动与数据缺失。
 
 ### R5 · 治理视角
+
+目前已有仅针对测试数据的验证，检查两个虚构治理设置仅在 View 接纳规则上有差异（[#318](https://github.com/MycelLayer/Mycel/pull/318)）。选版矩阵（[#101](https://github.com/MycelLayer/Mycel/issues/101)）及实际切换治理设置验收仍待完成。
 
 - [ ] R5.1 — 启用选择功能前，将 R0 认可规则对应至回归测试。
 - [ ] R5.2 — 列出两个虚构团体的治理设置与规则。

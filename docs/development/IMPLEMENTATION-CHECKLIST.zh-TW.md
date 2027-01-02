@@ -6,9 +6,11 @@
 
 Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 組比較連結在全新瀏覽器工作階段都能重現差異與設定。R2 已驗收，螢幕閱讀器的實際朗讀留待 R6.5 驗證。
 
-R3 接下來要讓讀者在瀏覽器追溯分支，並比較合併前的兩個父版本。 [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+R3 · 歷史資料處理函式及固定版本的歷史資源解碼器已合併；Rust 可解析有紀錄及不可用的父版本關係，不推測傳承。時間軸、關係圖、父子版本控制項及瀏覽器比較驗收仍待完成。 [#312](https://github.com/MycelLayer/Mycel/pull/312) · [#325](https://github.com/MycelLayer/Mycel/pull/325) · [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#283](https://github.com/MycelLayer/Mycel/issues/283) · [#284](https://github.com/MycelLayer/Mycel/issues/284) · [#287](https://github.com/MycelLayer/Mycel/issues/287)
 
-R4 · 目前可將單一區塊內的選文綁定至版本、產生附固定連結的引文，並建立證據索引。複製引文與離線驗證匯出套件仍需端到端測試。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+R4 · 引文處理函式可將選文綁定固定版本、產生引用並建立證據索引；瀏覽器 UTF-16 偏移量可轉為精確的 Unicode 純量範圍。Rust 與網頁共用 12 組合成引文及驗證狀態案例。介面串接、複製引用、實際重播到引文的證據及離線資料包驗證仍待完成。 [#319](https://github.com/MycelLayer/Mycel/pull/319) · [#320](https://github.com/MycelLayer/Mycel/issues/320) · [#324](https://github.com/MycelLayer/Mycel/issues/324) · [#103](https://github.com/MycelLayer/Mycel/issues/103)
+
+並行 Reader 工作 · 可擴充的英文／台灣繁體中文語言登錄及可移植的語言切換標籤已合併；其餘訊息資源遷移及其他語言測試仍待完成。 [#298](https://github.com/MycelLayer/Mycel/issues/298) · [#308](https://github.com/MycelLayer/Mycel/issues/308) · [#300](https://github.com/MycelLayer/Mycel/issues/300)–[#306](https://github.com/MycelLayer/Mycel/issues/306)。[Reader SDK](../reader/READER-SDK.en.md) 仍是逐步分離邏輯，並非原生版本發布。
 
 這份清單把 v0.1 規格轉成偏實作導向的建置計畫，目標是一個最小但可互通的客戶端。
 

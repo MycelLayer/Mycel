@@ -74,11 +74,11 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R3 · History
 
-Alongside R3, migrate the [Reader interface](READER-I18N.en.md) to extensible locale catalogs. Initially support English and Taiwan Traditional Chinese. [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
+The extensible [Reader locale registry](READER-I18N.en.md) and portable switch-label catalog are landed for English and Taiwan Traditional Chinese. Remaining UI catalog migration and additional-locale tests are tracked by [#300](https://github.com/MycelLayer/Mycel/issues/300)–[#306](https://github.com/MycelLayer/Mycel/issues/306). [#297](https://github.com/MycelLayer/Mycel/issues/297) · [#298](https://github.com/MycelLayer/Mycel/issues/298) · [#308](https://github.com/MycelLayer/Mycel/issues/308)
 
 [Reader SDK](READER-SDK.en.md) · Share reading rules across Web and native clients. R3–R4 isolate logic, R4–R5 compare results, R6–R7 exercise the Web integration. Evaluate native bindings after MVP.
 
-The history helpers lay out recorded links, flag missing parents, separate claimed and observed dates, and build pinned comparisons. The browser still needs to connect these steps so readers can trace a fork and compare both parents of a merge. [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+The history helpers lay out recorded links, flag missing parents, separate claimed and observed dates, and build pinned comparisons. The browser still needs to connect these steps so readers can trace a fork and compare both parents of a merge. [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#312](https://github.com/MycelLayer/Mycel/pull/312) · [#325](https://github.com/MycelLayer/Mycel/pull/325). The pinned history envelope is now validated against its dataset/document and revision membership; Rust resolves ordered recorded and unresolved parent edges. Neither establishes history authenticity or a browser exit.
 
 - [ ] R3.1 — Build a timeline from recorded digital revisions.
 - [ ] R3.2 — Draw the revision graph with labeled parent links.
@@ -93,7 +93,7 @@ The history helpers lay out recorded links, flag missing parents, separate claim
 
 ### R4 · Verify and cite
 
-Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+Quotation helpers bind selections to pinned revisions, format citations and index evidence; browser UTF-16 offsets can be converted to exact Unicode scalar ranges. Rust and Web share 12 synthetic quotation and verification-status cases. UI wiring, copying citations, real replay-to-quote evidence and offline bundle verification remain open. [#319](https://github.com/MycelLayer/Mycel/pull/319) · [#320](https://github.com/MycelLayer/Mycel/issues/320) · [#324](https://github.com/MycelLayer/Mycel/issues/324) · [#103](https://github.com/MycelLayer/Mycel/issues/103)
 
 - [ ] R4.1 — Bind a selected quotation to its revision and block IDs.
 - [ ] R4.2 — Copy a citation with source, passage and stable link.
@@ -109,6 +109,8 @@ Helpers now bind a selection within one block, format a citation with a pinned l
 **Exit test** · Verify a genuine bundle offline and distinguish alteration from missing data.
 
 ### R5 · Perspectives
+
+Fixture-only verification now checks the two fictional profiles differ only in View admission ([#318](https://github.com/MycelLayer/Mycel/pull/318)). The selection matrix ([#101](https://github.com/MycelLayer/Mycel/issues/101)) and actual profile-switching exit remain open.
 
 - [ ] R5.1 — Map the R0 acceptance rules to regression tests before enabling selection.
 - [ ] R5.2 — List the two fictional profiles with their governing rules.

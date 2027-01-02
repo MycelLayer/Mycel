@@ -15,7 +15,7 @@ Reader API v1 specifies static resources and links. An independent client can im
 | Selections, history and comparisons | [Quotation](../../apps/reader/src/quote-ranges.ts), [history](../../apps/reader/src/history-graph.ts) and [comparison](../../apps/reader/src/compare-text.ts) helpers | Move portable rules behind a Rust library boundary as each behavior gains shared tests |
 | Language and presentation | [Resource contract](READER-I18N.en.md) and React components | Clients share JSON messages and codes. Each owns text layout, native controls and accessibility |
 
-The [Rust Reader module](../../apps/reader-export/src/reader.rs) reconstructs quotations and interprets reported check outcomes from decoded JSON. Rust and Web run the same [portable cases](../../fixtures/reader-conformance/README.md). The Web client still uses TypeScript. Call the verifier separately to check original evidence bytes.
+The [Rust Reader module](../../apps/reader-export/src/reader.rs) reconstructs quotations and interprets reported check outcomes from decoded JSON. Rust and Web run the same [portable cases](../../fixtures/reader-conformance/README.md). The Web client still uses TypeScript. Call the verifier separately to check original evidence bytes. The [Rust history module](../../apps/reader-export/src/history.rs) now resolves recorded parent edges in input order, preserves unavailable parents and rejects duplicate revision IDs or cycles (#325). The Web [history resource decoder](../../apps/reader/src/history-resource.ts) checks pinned dataset/document identity and revision membership (#312); neither replaces evidence verification. Cross-client history parity and Web integration remain pending.
 
 ## Boundary for new work
 

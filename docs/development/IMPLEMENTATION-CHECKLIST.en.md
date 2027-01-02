@@ -6,9 +6,11 @@ Updated 2027-01-02. `M1` and the narrow scope of `M2` are closed. Sections 15 an
 
 Reader R1 (alpha.1) passed its exit test. [R2](../reader/R2-ACCEPTANCE.en.md) · All 12 shared comparisons reproduced the visible differences and settings in fresh browser sessions. R2 accepted. Screen-reader speech remains unverified and is tracked under R6.5.
 
-R3 work now focuses on navigating a fork and comparing the two parents of a merge in the browser. [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+R3 · History helpers and the pinned history resource decoder are landed; Rust can resolve recorded and unavailable parent edges without inferring ancestry. Timeline, diagram, parent/child controls and the browser comparison exit test remain open. [#312](https://github.com/MycelLayer/Mycel/pull/312) · [#325](https://github.com/MycelLayer/Mycel/pull/325) · [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#283](https://github.com/MycelLayer/Mycel/issues/283) · [#284](https://github.com/MycelLayer/Mycel/issues/284) · [#287](https://github.com/MycelLayer/Mycel/issues/287)
 
-R4 · Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+R4 · Quotation helpers bind selections to pinned revisions, format citations and index evidence; browser UTF-16 offsets can be converted to exact Unicode scalar ranges. Rust and Web share 12 synthetic quotation and verification-status cases. UI wiring, copying citations, real replay-to-quote evidence and offline bundle verification remain open. [#319](https://github.com/MycelLayer/Mycel/pull/319) · [#320](https://github.com/MycelLayer/Mycel/issues/320) · [#324](https://github.com/MycelLayer/Mycel/issues/324) · [#103](https://github.com/MycelLayer/Mycel/issues/103)
+
+Parallel Reader work · The extensible EN/zh-TW locale registry and portable switch-label catalog are landed; migrating the remaining message catalogs and testing further locales are still open. [#298](https://github.com/MycelLayer/Mycel/issues/298) · [#308](https://github.com/MycelLayer/Mycel/issues/308) · [#300](https://github.com/MycelLayer/Mycel/issues/300)–[#306](https://github.com/MycelLayer/Mycel/issues/306). [Reader SDK](../reader/READER-SDK.en.md) remains an incremental extraction, not a native release.
 
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
