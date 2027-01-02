@@ -74,6 +74,8 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.
 
 ### R3 · 歷史
 
+歷史資料處理函式已能排列有紀錄的版本關係、標出缺少的父版本、區分聲稱與觀測時間，並產生固定版本的比較連結。接下來要串接瀏覽器介面，讓讀者追溯分支並比較合併前的兩個父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+
 - [ ] R3.1 — 依數位修訂紀錄建立時間軸。
 - [ ] R3.2 — 繪製修訂關係圖，標明父版本連結。
 - [ ] R3.3 — 從任一修訂前往各個可用的父子版本。
@@ -86,6 +88,8 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.
 **驗收條件** · 追溯合併的兩個父版本並比較段落。
 
 ### R4 · 驗證與引用
+
+目前可將單一區塊內的選文綁定至版本、產生附固定連結的引文，並建立證據索引。複製引文與離線驗證匯出套件仍需端到端測試。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
 
 - [ ] R4.1 — 將選取的引文與修訂及區塊識別碼連結。
 - [ ] R4.2 — 複製含來源、段落及固定連結的引用。

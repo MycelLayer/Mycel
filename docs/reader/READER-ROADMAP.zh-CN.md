@@ -74,6 +74,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R3 · 历史
 
+历史数据处理函数已能排列有记录的版本关系、标出缺失的父版本、区分声明与观测时间，并生成固定版本的比较链接。接下来要接入浏览器界面，让读者追溯分支并比较合并前的两个父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+
 - [ ] R3.1 — 依数字修订记录建立时间轴。
 - [ ] R3.2 — 绘制修订关系图，标明父版本链接。
 - [ ] R3.3 — 从任一修订前往各个可用的父子版本。
@@ -86,6 +88,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 **验收条件** · 追溯合并的两个父版本并比较段落。
 
 ### R4 · 验证与引用
+
+目前可将单个文本块内的选文绑定到版本、生成附固定链接的引文，并建立证据索引。复制引文与离线验证导出的数据包仍需端到端测试。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
 
 - [ ] R4.1 — 将选取的引文与修订及块标识符链接。
 - [ ] R4.2 — 复制含来源、段落及固定链接的引用。

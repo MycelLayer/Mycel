@@ -6,6 +6,10 @@
 
 Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 12 組比較連結在全新瀏覽器工作階段都能重現差異與設定。R2 已驗收，螢幕閱讀器的實際朗讀留待 R6.5 驗證。
 
+R3 接下來要讓讀者在瀏覽器追溯分支，並比較合併前的兩個父版本。 [#223](https://github.com/MycelLayer/Mycel/issues/223) · [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#265](https://github.com/MycelLayer/Mycel/pull/265)
+
+R4 · 目前可將單一區塊內的選文綁定至版本、產生附固定連結的引文，並建立證據索引。複製引文與離線驗證匯出套件仍需端到端測試。 [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
+
 這份清單把 v0.1 規格轉成偏實作導向的建置計畫，目標是一個最小但可互通的客戶端。
 
 它現在分成兩個角色：
@@ -222,7 +226,7 @@ Reader R1（alpha.1）已通過驗收。 [R2](../reader/R2-ACCEPTANCE.en.md) · 
 - [x] 按時間戳記及 View ID 排序，儲存依設定檔、文件或兩者組合查詢的歷史索引。支援舊版清單並拒絕無效參照。[#27](https://github.com/MycelLayer/Mycel/issues/27)
 - [x] 用 `view history` 查詢含首尾的時間區間，篩選後用 `--fail-on-change` 和 `--fail-on-policy-change` 比對相鄰紀錄。[#43](https://github.com/MycelLayer/Mycel/issues/43)
 - [x] `head profile list --summary-only` 保留有序 ID、數量及重用提示，覆蓋文字、JSON 與說明輸出。[#44](https://github.com/MycelLayer/Mycel/issues/44)
-- [ ] 套用讀者限制後，說明決定入選版本的比較條件，涵蓋正分同分的情況。[#77](https://github.com/MycelLayer/Mycel/issues/77)
+- [x] 套用讀者限制後，說明決定入選版本的比較條件，涵蓋正分同分的情況。[#77](https://github.com/MycelLayer/Mycel/issues/77) · [#212](https://github.com/MycelLayer/Mycel/pull/212)
 - [ ] 在閱讀器輸出中區分修訂物件檢查與成功的狀態重播。[#78](https://github.com/MycelLayer/Mycel/issues/78)
 
 ## 16. `M4` Wire Sync 與 Peer Interop Follow-Up

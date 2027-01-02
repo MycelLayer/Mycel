@@ -48,10 +48,10 @@
         <p class="lead">Mycel can reconstruct stored text and select a reading. Work on <code>M3</code> and <code>M4</code> now focuses on explaining that choice and checking what actually happened during sync.</p>
         <ol class="lane-list">
           <li>Keep the <code>M1</code> checks and the agreed <code>M2</code> replay, storage and rebuild tests passing.</li>
-          <li><code>M3</code> readers need to see what decided a tie (<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>) and whether the selected state was replayed (<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>).</li>
+          <li><code>M3</code> · Distinguish revision object checks from replay of the selected state. <a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a></li>
           <li><code>M4</code> needs a one-pass sync from depth 1 to 3 (<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>) and separate checks for View and Snapshot capabilities (<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>).</li>
         </ol>
-        <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reader/READER-ROADMAP.en.md">Reader roadmap</a> · Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session. R2 can align blocks, compare Unicode text and encode both passages and settings. The next browser test must reproduce the same differences after reopening a link.</p>
+        <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reader/READER-ROADMAP.en.md">Reader roadmap</a> · R1 and R2 passed their exit tests. All 12 shared comparisons reopened with the same differences and settings. R3 work now focuses on navigating a fork and comparing the two parents of a merge in the browser. Screen-reader speech remains open under R6.5.</p>
       </header>
 
       <section class="panel section-panel">
@@ -82,7 +82,7 @@
             <div class="status partial">Early partial</div>
             <ul>
               <li>Readers can list profiles compactly and compare filtered View history using persisted indexes.</li>
-              <li>Show what broke a tie and which state checks ran.</li>
+              <li>Distinguish revision object checks from replay of the selected state.</li>
             </ul>
           </article>
           <article class="card">
@@ -171,7 +171,7 @@
               <td data-label="Area">9. Views and head selection</td>
               <td data-label="Status">Mostly done</td>
               <td data-label="Milestone">M3</td>
-              <td data-label="Current evidence">The reader selects a head under a fixed profile. Its trace can misidentify the deciding field when positive scores tie.</td>
+              <td data-label="Current evidence">The selection trace reports which field broke a score tie after viewer filtering.</td>
             </tr>
             <tr>
               <td data-label="Area">10. Merge generation</td>

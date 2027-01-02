@@ -74,6 +74,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 ### R3 · History
 
+The history helpers lay out recorded links, flag missing parents, separate claimed and observed dates, and build pinned comparisons. The browser still needs to connect these steps so readers can trace a fork and compare both parents of a merge. [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
+
 - [ ] R3.1 — Build a timeline from recorded digital revisions.
 - [ ] R3.2 — Draw the revision graph with labeled parent links.
 - [ ] R3.3 — Navigate from a revision to every available parent and child.
@@ -86,6 +88,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 **Exit test** · Trace both parents of a merge and compare their passages.
 
 ### R4 · Verify and cite
+
+Helpers now bind a selection within one block, format a citation with a pinned link and index evidence. Copying the citation and verifying an exported bundle offline still need an end-to-end test. [#267](https://github.com/MycelLayer/Mycel/pull/267) · [#270](https://github.com/MycelLayer/Mycel/pull/270) · [#271](https://github.com/MycelLayer/Mycel/pull/271)
 
 - [ ] R4.1 — Bind a selected quotation to its revision and block IDs.
 - [ ] R4.2 — Copy a citation with source, passage and stable link.

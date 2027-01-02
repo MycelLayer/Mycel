@@ -89,7 +89,7 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 ## 目前狀態
 
 - 協定階段：`v0.1` 概念規格，並持續擴充 profile 與 design-note 層
-- [R1 驗收](./apps/reader/README.md#r1-acceptance) · Reader R1（alpha.1）已通過驗收。在全新的瀏覽器工作階段開啟固定連結，即可讀到指定版本與段落。
+- [R1 驗收](./apps/reader/README.md#r1-acceptance) · R1、R2 已通過驗收。重新開啟 12 組比較連結，都能重現相同的差異與設定。R3 接下來要讓讀者在瀏覽器追溯分支，並比較合併前的兩個父版本。
 - `M3` 聚焦閱讀版本的選取依據與治理歷史索引，`M4` 聚焦節點同步與模擬結果的驗證。詳見[目前進度](./docs/PROGRESS.md)與[實作清單](./docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md)。
 - 目前 CLI 邊界：適合在本 repo 內做驗證、物件檢視、物件驗證、accepted-head 檢視/render、報告檢視與模擬器執行
 - 尚未交付：正式可上線的節點行為、公開網路 wire sync、或完整的終端使用者客戶端
@@ -169,7 +169,7 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 ## 近期優先事項
 
-1. 說明分數相同時的決勝依據，區分物件驗證與狀態重播。
+1. 區分修訂物件驗證與所選版本的狀態重播。
 2. 驗證節點能一次補齊兩筆修訂，並確認每種選用訊息都需要對應的能力宣告。
 
 ## 授權

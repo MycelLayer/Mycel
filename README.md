@@ -89,7 +89,7 @@ Open the file named by `report_path` in the second summary. Look for `seed-adver
 ## Current Status
 
 - Protocol stage: `v0.1` conceptual specification with growing profile and design-note layers
-- [R1 acceptance](./apps/reader/README.md#r1-acceptance) · Reader R1 (alpha.1) passed its exit test. A fixed link opens the exact revision and passage in a fresh browser session.
+- [R1 acceptance](./apps/reader/README.md#r1-acceptance) · R1 and R2 passed their exit tests. All 12 shared comparisons reopened with the same differences and settings. R3 work now focuses on navigating a fork and comparing the two parents of a merge in the browser.
 - `M3` covers reader decisions and indexed governance history. `M4` covers peer sync and evidence from simulator runs. See [current progress](./docs/PROGRESS.md) and the [implementation checklist](./docs/development/IMPLEMENTATION-CHECKLIST.en.md).
 - Current CLI boundary: suitable for internal validation, object inspection, object verification, accepted-head inspection/render with human/debug text modes plus JSON detail, report inspection, and simulator runs inside this repository
 - Not yet delivered: production node behavior, public-network wire sync, or a finished end-user client
@@ -172,7 +172,7 @@ If you want the design layer behind current decisions:
 
 ## Near-Term Priorities
 
-1. Explain the decisive comparison when scores tie and distinguish object checks from state replay.
+1. Distinguish revision object checks from replay of the selected state.
 2. Prove that a peer can fetch two missing revisions in one pass and that each optional message requires its own capability.
 
 ## License

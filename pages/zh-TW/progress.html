@@ -48,10 +48,10 @@
         <p class="lead">Mycel 已能從儲存的資料重建文本，並依規則選出閱讀版本。目前的 <code>M3</code> 與 <code>M4</code> 著重解釋選取依據，以及核對節點同步時實際發生的事。</p>
         <ol class="lane-list">
           <li>保留 <code>M1</code> 的驗收測試，持續驗證 <code>M2</code> 已完成的重播、儲存與重建功能。</li>
-          <li><code>M3</code> 要讓讀者看出同分時由哪個條件決勝（<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>），也要標明是否已重播所選版本的狀態（<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>）。</li>
+          <li><code>M3</code> · 區分修訂物件驗證與所選版本的狀態重播。 <a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a></li>
           <li><code>M4</code> 要驗證一次同步能從深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分別檢查 View 與快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>）。</li>
         </ol>
-        <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reader/READER-ROADMAP.zh-TW.md">Reader 路線圖</a> · Reader R1（alpha.1）已通過驗收。在全新的瀏覽器工作階段開啟固定連結，即可讀到指定版本與段落。R2 已能對齊區塊、比較 Unicode 文字，並將兩側段落與設定編入連結。下一步要在瀏覽器重新開啟連結，驗證能否重現相同差異。</p>
+        <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reader/READER-ROADMAP.zh-TW.md">Reader 路線圖</a> · R1、R2 已通過驗收。重新開啟 12 組比較連結，都能重現相同的差異與設定。R3 接下來要讓讀者在瀏覽器追溯分支，並比較合併前的兩個父版本。螢幕閱讀器的實際朗讀留待 R6.5 驗證。</p>
       </header>
 
       <section class="panel section-panel">
@@ -82,7 +82,7 @@
             <div class="status partial">部分完成</div>
             <ul>
               <li>讀者可查看精簡的設定檔清單，並透過持久化索引篩選、比較 View 歷史。</li>
-              <li>說明同分時的決勝條件與實際執行的狀態檢查。</li>
+              <li>區分修訂物件驗證與所選版本的狀態重播。</li>
             </ul>
           </article>
           <article class="card">
@@ -171,7 +171,7 @@
               <td data-label="領域">9. View 與版本選取</td>
               <td data-label="狀態">大致完成</td>
               <td data-label="里程碑">M3</td>
-              <td data-label="驗證現況">讀者依固定設定檔選出版本。正分平手時，決策紀錄可能誤判勝出原因。</td>
+              <td data-label="驗證現況">套用讀者限制後，選版紀錄已能指出同分時由哪個欄位決勝。</td>
             </tr>
             <tr>
               <td data-label="領域">10. 產生合併修訂</td>
