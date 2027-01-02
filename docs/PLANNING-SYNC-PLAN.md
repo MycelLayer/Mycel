@@ -285,9 +285,9 @@ Ownership:
 - review affected docs in the same change and leave a planning note if another agent must follow up
 - `sync doc` is due at 30 commits
 - `sync issue` is due at 20 commits
-- Check `sync pr` every 5 first-parent commits since the last `Sync-PR: checked` line in a commit message. Planning edits do not reset this count. Review [external candidates](AGENT-ENVIRONMENT.md#pull-request-review) before picking overlapping work. After successful triage, include the marker in the next ordinary commit. Leave the review due if data is incomplete.
+- [Tracker #314](https://github.com/MycelLayer/Mycel/issues/314) records completed PR audits directly. Only backlog uses the [commit handoff](AGENT-ENVIRONMENT.md#sync-tracker-handoff).
 - Run `sync backlog` every 10 first-parent commits since the last `Sync-Backlog: checked` line. Check [pool targets and independence](../AGENTS.md#issue-first-development) with current issue and PR data. Record a complete review in the next normal commit. Keep it due when data is missing. The PR and planning clocks are independent.
-- Maintainers use [tracker #314](https://github.com/MycelLayer/Mycel/issues/314) for pending PR and backlog audits. Follow the [handoff procedure](AGENT-ENVIRONMENT.md#sync-tracker-handoff). Git history determines all five clocks.
+- Run `sync pr` automatically only when at least 10 unreviewed external PRs are ready or the oldest of them has waited more than 12 hours. Include drafts in the audit but exclude them from both triggers. See [review queue rules](AGENT-ENVIRONMENT.md#pull-request-review).
 - `sync web` is due at 50 commits
 
 At each backlog review, check GitHub's native **Blocked by** relationships. Report blocked work and unblocked `[Plan]` issues awaiting review separately. Neither counts as available. Confirm prerequisite results on main, including after closures or reopenings, before [opening a task for claims](../AGENTS.md#planned-work-and-dependencies). Unknown dependency data keeps the audit incomplete.

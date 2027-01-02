@@ -17,7 +17,7 @@ class TrackerTest(unittest.TestCase):
                          updates={"314": "tracker", "10": "issue", "11": "pr"}, comments=[])
         self.report = dict(login="Mycel-agent", repository="MycelLayer/Mycel", head=self.head,
                            issues=[314, 10], pull_requests=[11], sync_tracker=self.data)
-        self.add_pending("PR", 12)
+        self.add(12, f"Mycel-Sync-v1 PR {self.head} {'a' * 64} complete\n\nLegacy")
         self.add_pending("Backlog", 13)
 
     def state(self):
@@ -33,14 +33,16 @@ class TrackerTest(unittest.TestCase):
 
     def test_inventory_changes_only_invalidate_relevant_audits(self):
         self.data["updates"]["314"] = "new comment"
-        self.assertEqual(self.state()["pending"], {"PR": 12, "Backlog": 13})
+        self.assertEqual(self.state()["pending"], {"Backlog": 13})
         self.data["updates"]["10"] = "changed claim"
-        self.assertEqual(self.state()["pending"], {"PR": 12})
+        self.assertEqual(self.state()["pending"], {})
+        self.data["updates"]["10"] = "issue"
         self.data["updates"]["11"] = "new draft"
         self.assertEqual(self.state()["pending"], {})
 
     def test_edited_and_external_comments_cannot_set_markers(self):
-        self.data["comments"][0]["user"]["login"] = "outsider"
+        self.add_pending("Backlog", 16)
+        self.data["comments"][-1]["user"]["login"] = "outsider"
         self.data["comments"][1]["updated_at"] = "edited"
         self.add(14, "Mycel-Sync-v1 PR " + self.head + " " + "b" * 64 + " partial")
         self.assertEqual(self.state()["pending"], {})
@@ -55,11 +57,11 @@ class TrackerTest(unittest.TestCase):
             tracker.inspect(self.report, "b" * 40, self.now)
 
     def test_changed_main_and_late_receipt(self):
-        self.add_pending("PR", 15)
-        self.add(16, "Mycel-Recorded-v1 12 " + "c" * 40)
-        self.assertEqual(self.state()["pending"]["PR"], 15)
+        self.add_pending("Backlog", 15)
+        self.add(16, "Mycel-Recorded-v1 13 " + "c" * 40)
+        self.assertEqual(self.state()["pending"]["Backlog"], 15)
         self.head = self.report["head"] = "c" * 40
-        self.assertEqual(self.state()["recheck"], {"PR": 15, "Backlog": 13})
+        self.assertEqual(self.state()["recheck"], {"Backlog": 15})
         self.assertEqual(self.state()["recorded"], {})
 
     def test_real_commit_and_receipt_reconciliation(self):
@@ -76,18 +78,18 @@ class TrackerTest(unittest.TestCase):
             git("commit", "-qm", "base")
             self.head = self.report["head"] = git("rev-parse", "HEAD")
             self.data["comments"].clear()
-            self.add_pending("PR", 18)
+            self.add_pending("Backlog", 18)
             context = root / "context.json"
             context.write_text(json.dumps(self.report))
             message = tracker.commit_message("ordinary change", str(context))
-            self.assertEqual(message.count("Sync-PR: checked"), 1)
+            self.assertEqual(message.count("Sync-Backlog: checked"), 1)
             with self.assertRaises(ValueError):
                 tracker.commit_message(message, str(context))
             (root / "f").write_text("updated")
             git("commit", "-qam", message)
             self.assertEqual(tracker.status(root, self.report)["status"], "unknown")
             sha = self.report["head"] = git("rev-parse", "HEAD")
-            self.assertFalse(tracker.status(root, self.report)["recorded"]["PR"]["receipt"])
+            self.assertFalse(tracker.status(root, self.report)["recorded"]["Backlog"]["receipt"])
             self.add(19, "Mycel-Recorded-v1 18 " + sha)
-            self.assertTrue(tracker.status(root, self.report)["recorded"]["PR"]["receipt"])
+            self.assertTrue(tracker.status(root, self.report)["recorded"]["Backlog"]["receipt"])
             self.assertEqual(tracker.status(root, self.report)["pending"], {})

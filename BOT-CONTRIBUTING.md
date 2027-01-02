@@ -79,7 +79,8 @@ The JSON output includes:
 - `highest_commit_distance`
 - `remaining_commits`
 - `checks[]`
-- `surfaces[]` with `doc`, `issue`, `web`, `pr` and `backlog` thresholds, commit counts and status
+- `surfaces[]` with `doc`, `issue`, `web` and `backlog` commit clocks
+- `pr_queue` for [external review triggers](docs/AGENT-ENVIRONMENT.md#pull-request-review) of at least 10 unreviewed ready PRs or a wait over 12 hours
 - `pr_review` with [external PR candidates](docs/AGENT-ENVIRONMENT.md#pull-request-review) when checked
 - `backlog` with pool inventory, shortfalls and candidates when checked
 - `due_surfaces[]`

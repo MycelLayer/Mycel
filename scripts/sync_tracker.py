@@ -14,8 +14,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKER = 314
-KINDS = ("PR", "Backlog")
-PENDING = re.compile(r"Mycel-Sync-v1 (PR|Backlog) ([0-9a-f]{40}) ([0-9a-f]{64}) complete")
+PENDING = re.compile(r"Mycel-Sync-v1 (Backlog) ([0-9a-f]{40}) ([0-9a-f]{64}) complete")
 RECEIPT = re.compile(r"Mycel-Recorded-v1 ([1-9][0-9]*) ([0-9a-f]{40})")
 
 
@@ -63,7 +62,7 @@ def inspect(report, head, now, landed=None):
         pairs = [(n, updates[str(n)]) for n in sorted(numbers)]
         return hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
 
-    digests = {"PR": fingerprint(prs), "Backlog": fingerprint((issues | prs) - {TRACKER})}
+    digests = {"Backlog": fingerprint((issues | prs) - {TRACKER})}
     latest, receipts = {}, {}
     if not isinstance(data["comments"], list):
         raise ValueError("missing tracker comments")

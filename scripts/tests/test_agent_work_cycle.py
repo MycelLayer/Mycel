@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -952,46 +953,28 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             self.load_next_work_items_markdown(agent_uid, 1),
         )
 
-    def test_pr_review_recurs_independently_of_planning_edits(self) -> None:
+    def test_pr_review_ignores_commit_count(self):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
-
-        def check(expected: int, code: int, backlog_due: bool = False) -> None:
-            head = self.run_git("rev-parse", "HEAD").stdout.strip()
+        for index in range(6):
+            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
+        head = self.run_git("rev-parse", "HEAD").stdout.strip()
+        for count in (9, 10):
+            numbers = list(range(1, count + 1))
             context = {"repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
-                       "pull_requests": [3], "pr_details": [
-                           {"number": 3, "author": "contributor", "title": "fix", "draft": False}]}
+                       "pull_requests": numbers, "pr_details": [
+                           {"number": n, "author": "contributor", "title": "fix", "draft": False,
+                            "reviewed": False, "ready_since": datetime.now(timezone.utc).isoformat()}
+                           for n in numbers]}
             result = subprocess.run(
                 [sys.executable, "scripts/check-plan-refresh.py", "--json", "--github-context", "-"],
                 input=json.dumps(context), cwd=self.root, capture_output=True, text=True)
-            self.assertEqual(code, result.returncode, result.stdout)
+            self.assertEqual(int(count == 10), result.returncode, result.stderr)
             data = json.loads(result.stdout)
-            due = ["pr"] if expected >= 5 else []
-            if backlog_due:
-                due.append("backlog")
-            self.assertEqual(due, data["due_surfaces"])
-            self.assertEqual([3], data["pr_review"]["external"])
-            pr = next(s for s in data["surfaces"] if s["name"] == "pr")
-            self.assertEqual(expected, pr["commit_count"])
-            self.assertEqual(max(0, 5 - expected), pr["remaining_commits"])
-
-        for index in range(4):
-            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
-        check(4, 0)
-        for edition in (self.root / "docs").glob("*/*.md"):
-            edition.write_text("Updated\n", encoding="utf-8")
-        self.run_git("commit", "-am", "refresh planning docs")
-        check(5, 1)
-        self.run_git("commit", "--allow-empty", "-m", "another change")
-        check(6, 1)
-        self.run_git("commit", "--allow-empty", "-m", "regular work\n\nSync-PR: checked")
-        check(0, 0)
-        for index in range(5):
-            self.run_git("commit", "--allow-empty", "-m", f"next {index}")
-        check(5, 1, backlog_due=True)
-        self.run_git("commit", "--allow-empty", "-m", "audit\n\nSync-Backlog: checked")
-        check(6, 1)
+            self.assertEqual(["pr"] if count == 10 else [], data["due_surfaces"])
+            self.assertEqual(count, data["pr_queue"]["count"])
+            self.assertEqual(6, data["surfaces"][-1]["commit_count"])
 
     def test_backlog_events_do_not_advance_the_commit_clocks(self):
         self.install_plan_refresh_checker()
@@ -1071,7 +1054,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 "目前 sync cadence：sync doc 已到期（30/30 commits）、"
                 "sync issue 已到期（30/20 commits）、"
                 "sync web 尚未到期（30/50 commits，還有 20 commits）、"
-                "sync pr 已到期（30/5 commits）、sync backlog 已到期（30/10 commits）"
+                "sync backlog 已到期（30/10 commits）"
             ),
             cadence_item["text"],
         )

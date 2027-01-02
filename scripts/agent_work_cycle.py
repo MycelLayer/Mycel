@@ -786,6 +786,11 @@ def build_sync_cadence_next_work_item(
                 f"sync {name} is not due ({distance}/{threshold} commits, {remaining} remaining)"
             )
 
+    queue = cadence.get("pr_queue", {})
+    if queue.get("status") == "due":
+        due_names.append("pr")
+        surface_summaries.append("sync pr 已到期" if locale == "zh-TW" else "sync pr is due")
+
     if locale == "zh-TW":
         text = f"目前 sync cadence：{'、'.join(surface_summaries)}"
         if due_names:

@@ -83,7 +83,11 @@ Read every page of open PRs, including drafts. Provide all numbers in `pull_requ
 
 The initial filter excludes `ctf2090`, `Mycel-agent`, Dependabot, Renovate and routine GitHub Actions maintenance. Check source, diff and linked issues for ambiguous candidates. An unfamiliar bot or a dependency label alone does not disqualify a contribution. Review new external work first, including submissions against `external-only`. Keep drafts visible without treating them as ready to merge. Avoid repeat notices for the same PR number.
 
-When `sync pr` is due, `python3 scripts/check-plan-refresh.py` queries the verified CLI. With a connector run `python3 scripts/check-plan-refresh.py --github-context REPORT --json` using fresh data matching HEAD. Check the output even when the exit code is 1, which can mean a review is due. Follow the [checkpoint rule](../AGENTS.md#external-pr-review) only after successful triage. If the checkpoint is outside shallow history, review now. This read-only check and the separate private notification schedule do not write to GitHub.
+Trigger automatic `sync pr` only at 10 or more distinct unreviewed external ready PRs or when the oldest has waited **over** 43,200 seconds. Exactly 12 hours does not suffice. A ready PR has no draft flag. Use the latest ready-for-review or reopen event, falling back to creation for a PR opened ready. Pushes, comments and CI updates do not restart that clock. A non-dismissed approval or change request by a verified maintainer on the current head counts as review. Check every review page. A comment or an automated finding alone does not count.
+
+Run `python3 scripts/check-plan-refresh.py --github-context REPORT --json` with a fresh snapshot matching HEAD. Include a boolean `reviewed` for each eligible external PR and a UTC `ready_since` timestamp for every waiting one in `pr_details`. Without a report the CLI reads timelines for known maintainers ctf2090 and Mycel-agent. Use a connector report for additional verified maintainers. The separate `pr_queue` result includes reasons, waiting numbers and oldest age. Missing observations give unknown. Do not infer an empty queue from offline Git history.
+
+The private automation samples both conditions hourly, including quiet periods. Suppress repeat notices for unchanged batches and reasons. A newly overdue PR can trigger a new report. On complete triage record the UTC time, main SHA, reasons, PR numbers, heads and ready times directly on #314. No PR commit marker or receipt is needed. The local checker is read-only. Explicit audits and routine startup visibility remain available.
 
 ### Publish through the connector
 
@@ -95,7 +99,7 @@ When `sync pr` is due, `python3 scripts/check-plan-refresh.py` queries the verif
 
 ## Sync tracker handoff
 
-[Tracker #314](https://github.com/MycelLayer/Mycel/issues/314) is the shared maintainer log. Bootstrap is read-only. It reports `sync_tracker` in solo and coordinated modes. Use `python3 scripts/check-plan-refresh.py --json` for all five live clocks. Doc, issue and web follow planning-file history. Only PR and backlog use audit markers.
+[Tracker #314](https://github.com/MycelLayer/Mycel/issues/314) is the shared maintainer log. Bootstrap is read-only. It reports `sync_tracker` in solo and coordinated modes. Use `python3 scripts/check-plan-refresh.py --json` for the review queue and four commit clocks. Doc, issue and web follow planning-file history. Only backlog uses an audit marker.
 
 ### Observe
 
@@ -117,12 +121,12 @@ The fragment illustrates a repository with only the tracker open. Collect every 
 
 ### Record and consume
 
-1. Complete the corresponding PR or backlog audit under AGENTS.md. Verify assignments, claims, native blockers, PR heads, drafts and scope manually. The update-time fingerprint detects inventory changes but cannot attest to the quality of a review or replace those checks. Confirm main and inventory have stayed current.
+1. Complete the backlog audit under AGENTS.md. Verify assignments, claims, native blockers, PR heads, drafts and scope manually. The update-time fingerprint detects inventory changes but cannot attest to the quality of a review or replace those checks. Confirm main and inventory have stayed current.
 2. With existing publication authority, post one comment as Mycel-agent on #314 per completed audit. Use the first line below, replacing all placeholders. On subsequent lines include the UTC observation time, evidence, result and any limitations. Use the helper's fingerprint for that kind. Never publish partial results as complete. If no authority to post, report the pending audit privately.
    ```text
-   Mycel-Sync-v1 <PR|Backlog> <full-main-sha> <fingerprint> complete
+   Mycel-Sync-v1 Backlog <full-main-sha> <fingerprint> complete
    ```
-3. Read back the comment. The newest unedited Mycel-agent record per kind wins. PR covers PR numbers and update times. Backlog includes issues as well, excluding tracker activity. If the base or inventory changed, recheck the affected audit and append a replacement. Do not edit prior comments.
+3. Read back the comment. The newest unedited Mycel-agent record per kind wins. Backlog covers open issues and PR update times, excluding tracker activity. If the base or inventory changed, recheck the affected audit and append a replacement. Do not edit prior comments.
 4. Before the next ordinary maintainer commit fetch fresh observations. For verified `pending` entries add `--sync-context REPORT` (or `--sync-context gh`) before the path separator in agent_safe_commit.py. It appends only the eligible markers and audit IDs. It refuses an empty change, stale-only report or duplicate manual marker. With no pending record omit the option. For a maintainer-authored merge use the verified lines in the main first-parent merge message only if the same reviewed base and inventory still apply. Otherwise leave the audit for recheck. Never ask a fork author to carry a marker.
 5. Recheck immediately before publication. If main or the relevant inventory changed, stop and refresh the audit before recreating the commit. Never carry markers through an unchecked rebase. After push fetch main and rerun the helper there. It recognizes the audited parent, exact marker and matching audit ID in first-parent history and stops offering the consumed entry. A local commit, branch, failed push or receipt alone cannot clear it.
 6. For each `recorded` result with `receipt: false`, verify the landed SHA and append a receipt on #314 with the following first line. Re-read the tracker to confirm. A newer pending record always survives an older receipt. A shallow checkout missing the matching commit requires fetching history before reconciliation. The helper never posts to GitHub.

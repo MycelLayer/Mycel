@@ -27,7 +27,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--doc-threshold", type=int, default=30)
     parser.add_argument("--issue-threshold", type=int, default=20)
     parser.add_argument("--web-threshold", type=int, default=50)
-    parser.add_argument("--pr-threshold", type=int, default=5)
     parser.add_argument("--backlog-threshold", type=int, default=10)
     parser.add_argument("--claimed-issue", type=int, action="append", default=[],
                         help="repeat for all newly claimed issue numbers since the last backlog audit")
@@ -39,7 +38,7 @@ def parse_args() -> argparse.Namespace:
 
     if any(number < 1 for number in args.claimed_issue):
         parser.error("claimed issue numbers must be positive")
-    for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "pr_threshold", "backlog_threshold"):
+    for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "backlog_threshold"):
         value = getattr(args, field_name)
         if value < 0:
             parser.error(f"{field_name.upper()} must be a non-negative integer")
@@ -132,7 +131,6 @@ def main() -> int:
             print(f"ok\t{commit_count} commits since {short_commit}\t{file}")
 
     try:
-        checkpoint, pr_count, partial = checkpoint_distance(repo_root, "PR")
         backlog_marker, backlog_count, incomplete = checkpoint_distance(repo_root, "Backlog")
     except SystemExit as exc:
         fail(str(exc), json_mode=args.json, repo_root=repo_root)
@@ -151,7 +149,6 @@ def main() -> int:
         ("doc", args.doc_threshold, max_count),
         ("issue", args.issue_threshold, max_count),
         ("web", args.web_threshold, max_count),
-        ("pr", args.pr_threshold, pr_count),
         ("backlog", args.backlog_threshold, backlog_count),
     ]
     surface_results: list[dict[str, object]] = []
@@ -159,7 +156,7 @@ def main() -> int:
     smallest_remaining: int | None = None
 
     for name, threshold, distance in surfaces:
-        if (distance >= threshold or (name == "pr" and partial)
+        if (distance >= threshold
                 or (name == "backlog" and (incomplete or events))):
             status = "due"
             remaining = 0
@@ -192,29 +189,29 @@ def main() -> int:
         surface["name"] for surface in surface_results if surface["status"] == "due"
     ]
 
-    if partial and not args.json:
-        print("PR checkpoint unavailable in shallow history. Check open PRs now.")
     if incomplete and not args.json:
         print("Backlog checkpoint unavailable in shallow history. Check inventory now.")
-    review = backlog = None
-    if "pr" in due_surfaces or "backlog" in due_surfaces or args.github_context:
-        from agent_environment import coordinated_selection, review_open_prs
-        from agent_transport import read_connector
-        try:
-            report = read_connector(args.github_context) if args.github_context else None
-            if report and report["head"] != git_output(repo_root, "rev-parse", "HEAD"):
-                raise ValueError("PR observations do not match HEAD")
-            if "backlog" in due_surfaces or args.github_context:
-                selection = coordinated_selection(repo_root, report)
-                backlog, review = selection["backlog"], selection["pr_review"]
-            else:
-                review = review_open_prs(repo_root, report)
-        except (ValueError, OSError, SystemExit) as exc:
-            fail(str(exc), json_mode=args.json, repo_root=repo_root)
-        if not args.json:
+    from agent_environment import coordinated_selection, read_review_queue
+    from agent_transport import read_connector
+    backlog = None
+    try:
+        report = read_connector(args.github_context) if args.github_context else None
+        if report and report["head"] != git_output(repo_root, "rev-parse", "HEAD"):
+            raise ValueError("PR observations do not match HEAD")
+        review, queue = read_review_queue(repo_root, report)
+        if "backlog" in due_surfaces or args.github_context:
+            backlog = coordinated_selection(repo_root, report)["backlog"]
+    except (ValueError, OSError, SystemExit) as exc:
+        fail(str(exc), json_mode=args.json, repo_root=repo_root)
+    if queue["status"] == "due":
+        due_surfaces.append("pr")
+        overall_due = True
+    if not args.json:
+        print("pr_queue: " + json.dumps(queue))
+        if queue["status"] == "due" or args.github_context:
             print("pr_review: " + json.dumps(review))
-            if "backlog" in due_surfaces or args.github_context:
-                print("backlog: " + json.dumps(backlog))
+        if "backlog" in due_surfaces or args.github_context:
+            print("backlog: " + json.dumps(backlog))
 
     if args.json:
         payload = {
@@ -223,8 +220,7 @@ def main() -> int:
             "backlog_checkpoint": backlog_marker or None,
             "backlog_history_incomplete": incomplete,
             "pr_review": review,
-            "pr_checkpoint": checkpoint or None,
-            "pr_history_incomplete": partial,
+            "pr_queue": queue,
             "status": "due" if overall_due else "ok",
             "repo_root": str(repo_root),
             "highest_commit_distance": max_count,
@@ -239,7 +235,7 @@ def main() -> int:
         print(f"highest commit distance across tracked files: {max_count}")
     else:
         print(
-            f"plan refresh not due: {remaining} commits remain before the next threshold"
+            f"commit clocks: {remaining} commits remain before the next threshold"
         )
 
     return 1 if overall_due else 0

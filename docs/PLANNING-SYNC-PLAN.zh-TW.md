@@ -283,9 +283,9 @@ python3 scripts/check-plan-refresh.py
 
 - `sync doc` 在 30 commits 時到門檻
 - `sync issue` 在 20 commits 時到門檻
-- `sync pr` 從最近一次提交訊息中獨立成行的 `Sync-PR: checked` 起算，沿主線第一父提交每 5 次檢查一次。更新規劃文件不會重設計數。優先檢查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重複開發。成功檢查後，在下一筆正常提交加上標記。資料不完整時保留到期提醒。
+- 僅在未審查且可審查的外部 PR 達 10 筆，或其中等待最久的一筆超過 12 小時時，自動執行 `sync pr`。草稿列入盤點但不計入門檻。詳見[計算方式](AGENT-ENVIRONMENT.md#pull-request-review)。
 - 每 10 次主線第一父提交執行一次 `sync backlog`，從上次獨立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核對[各池目標和任務獨立性](../AGENTS.md#issue-first-development)。完成盤點後在下一筆正常提交加上標記。資料不足時保留提醒。PR 與規劃同步各自計數。
-- 維護者在 [#314](https://github.com/MycelLayer/Mycel/issues/314) 交接已完成、尚未提交的 PR 與 backlog 稽核。請依[交接流程](AGENT-ENVIRONMENT.md#sync-tracker-handoff)核對，五項週期仍以 Git 紀錄為準。
+- PR 盤點完成後直接記入 [#314](https://github.com/MycelLayer/Mycel/issues/314)。只有 backlog 使用[提交交接](AGENT-ENVIRONMENT.md#sync-tracker-handoff)。
 - `sync web` 在 50 commits 時到門檻
 
 每次盤點都要核對 GitHub 原生的 **Blocked by** 關係。分開列出仍有前置工作的任務，以及前置工作已關閉或沒有相依項目、待審查的 `[Plan]`。兩者都不計入可認領數。前置任務關閉或重開後，須核對 main 上的實際成果，再依[開放認領流程](../AGENTS.md#planned-work-and-dependencies)處理。相依資料不全時保留到期提醒。

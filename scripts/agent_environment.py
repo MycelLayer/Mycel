@@ -183,7 +183,7 @@ def open_prs(root: Path, env: dict) -> dict:
     """Read every page, including drafts. Only pass typed metadata to the classifier."""
     raw = probe([
         "gh", "api", "--paginate", f"repos/{REPOSITORY}/pulls?state=open&per_page=100",
-        "--jq", "map({number, author: .user.login, title, draft, body}) | @json",
+        "--jq", "map({number, author: .user.login, title, draft, body, created_at, head_sha: .head.sha}) | @json",
     ], root, env)
     if not raw:
         return {}
@@ -234,6 +234,70 @@ def pr_review(report: dict) -> dict:
             if row["draft"]:
                 drafts.append(number)
     return {"status": "ok", "external": external, "drafts": drafts, "excluded": excluded}
+
+
+def queue_status(report: dict, now: datetime) -> dict:
+    """A ready queue is independent of Git history. Never count missing observations."""
+    review = pr_review(report)
+    unknown = {"status": "unknown", "reasons": []}
+    if review["status"] != "ok":
+        return unknown
+    eligible = set(review["external"]) - set(review["drafts"])
+    waits = {}
+    for row in report["pr_details"]:
+        if row["number"] not in eligible:
+            continue
+        if type(row.get("reviewed")) is not bool:
+            return unknown
+        if row["reviewed"]:
+            continue
+        try:
+            ready = datetime.fromisoformat(row["ready_since"].replace("Z", "+00:00"))
+            age = (now - ready).total_seconds()
+        except (KeyError, ValueError, AttributeError, TypeError):
+            return unknown
+        if age < 0:
+            return unknown
+        waits[row["number"]] = age
+    reasons = []
+    if len(waits) >= 10:
+        reasons.append("count")
+    if max(waits.values(), default=0) > 43200:
+        reasons.append("age")
+    return {"status": "due" if reasons else "ok", "reasons": reasons,
+            "count": len(waits), "oldest_seconds": max(waits.values(), default=None),
+            "waiting": sorted(waits, key=waits.get, reverse=True)}
+
+
+def read_review_queue(root: Path, report: dict | None) -> tuple[dict, dict]:
+    if report is None:
+        env = cli_environment()
+        report = {}
+        if shutil.which("gh") and github_login(root, env) == ACTOR:
+            report = open_prs(root, env)
+            review = pr_review(report)
+            for row in report.get("pr_details", []):
+                if row["draft"] or row["number"] not in (review["external"] or []):
+                    continue
+                number = row["number"]
+                raw = probe(["gh", "api", "--paginate", "--slurp",
+                             f"repos/{REPOSITORY}/issues/{number}/timeline?per_page=100"], root, env)
+                try:
+                    pages = json.loads(raw or "null")
+                    if not isinstance(pages, list) or not pages or not all(isinstance(p, list) for p in pages):
+                        continue
+                    events = [event for page in pages for event in page]
+                    times = [row["created_at"]] + [e["created_at"] for e in events
+                                                   if e["event"] in ("ready_for_review", "reopened")]
+                    row["ready_since"] = max(times)
+                    row["reviewed"] = any(
+                        e["event"] == "reviewed" and e["state"].upper() in ("APPROVED", "CHANGES_REQUESTED")
+                        and e["commit_id"] == row["head_sha"]
+                        and e["user"]["login"].casefold() in {"ctf2090", ACTOR.casefold()}
+                        for e in events)
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    continue
+    return pr_review(report), queue_status(report, datetime.now(timezone.utc))
 
 
 def review_open_prs(root: Path, connector: dict | None) -> dict:
