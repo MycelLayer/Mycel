@@ -24,7 +24,7 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         (self.root / ".agent-local" / "mailboxes").mkdir(parents=True, exist_ok=True)
 
         self.write("AGENTS.md", "# Agents\n")
-        self.write("AGENTS-LOCAL.md", "# Agents Local\n")
+        self.write(".agent-local/preferences.md", "# Private preferences\n")
         self.write("docs/DEV-SETUP.md", "# Dev Setup\n")
         self.write("docs/AGENT-ENVIRONMENT.md", "# Portable workflow")
         self.write("docs/AGENT-HANDOFF.md", "# Agent Handoff\n")
@@ -109,6 +109,8 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.assertIn("scripts", manifest["categories"])
         paths = {entry["path"] for entry in manifest["files"]}
         self.assertIn("AGENTS.md", paths)
+        self.assertNotIn("AGENTS-LOCAL.md", paths)
+        self.assertNotIn(".agent-local/preferences.md", paths)
         self.assertIn("docs/ROLE-CHECKLISTS/agent.md", paths)
         self.assertNotIn("docs/ROLE-CHECKLISTS/coding.md", paths)
         self.assertIn("scripts/agent_tasks.py", paths)

@@ -39,7 +39,7 @@ from render_next_work_items import NextWorkItemsError, render_payload as render_
 ROOT_DIR = Path(__file__).resolve().parent.parent
 AGENT_LOCAL_DIR = (ROOT_DIR / ".agent-local").resolve()
 MAILBOX_DIR = (AGENT_LOCAL_DIR / "mailboxes").resolve()
-AGENTS_LOCAL_PATH = ROOT_DIR / "AGENTS-LOCAL.md"
+LOCAL_PREFERENCES_PATH = ROOT_DIR / ".agent-local" / "preferences.md"
 REGISTRY_SCRIPT = ROOT_DIR / "scripts" / "agent_registry.py"
 CODEX_THREAD_METADATA_SCRIPT = ROOT_DIR / "scripts" / "codex_thread_metadata.py"
 PLAN_REFRESH_SCRIPT = ROOT_DIR / "scripts" / "check-plan-refresh.py"
@@ -813,9 +813,9 @@ def build_sync_cadence_next_work_item(
 
 
 def resolve_preferred_response_locale() -> str | None:
-    if not AGENTS_LOCAL_PATH.exists():
+    if not LOCAL_PREFERENCES_PATH.exists():
         return None
-    for line in AGENTS_LOCAL_PATH.read_text(encoding="utf-8").splitlines():
+    for line in LOCAL_PREFERENCES_PATH.read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
         if "Respond to the user" not in stripped:
             continue

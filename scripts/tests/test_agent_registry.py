@@ -737,7 +737,6 @@ class AgentRegistryCliTest(unittest.TestCase):
     def test_work_checklist_writes_markdown_under_agent_local(self) -> None:
         now = datetime.now(TAIPEI_TZ).replace(microsecond=0)
         (self.root / "AGENTS.md").write_text("# repo instructions\n", encoding="utf-8")
-        (self.root / "AGENTS-LOCAL.md").write_text("# local overlay\n", encoding="utf-8")
         (self.root / "docs").mkdir(parents=True, exist_ok=True)
         (self.root / "docs" / "PLANNING-SYNC-PLAN.md").write_text("# plan\n", encoding="utf-8")
         (self.root / ".agent-local" / "dev-setup-status.md").write_text(
@@ -817,7 +816,6 @@ class AgentRegistryCliTest(unittest.TestCase):
     def test_work_checklist_mark_updates_one_item_by_id(self) -> None:
         now = datetime.now(TAIPEI_TZ).replace(microsecond=0)
         (self.root / "AGENTS.md").write_text("# repo instructions\n", encoding="utf-8")
-        (self.root / "AGENTS-LOCAL.md").write_text("# local overlay\n", encoding="utf-8")
         (self.root / "docs").mkdir(parents=True, exist_ok=True)
         (self.root / "docs" / "PLANNING-SYNC-PLAN.md").write_text("# plan\n", encoding="utf-8")
         self.write_registry(

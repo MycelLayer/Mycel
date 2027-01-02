@@ -146,7 +146,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         )
         path.chmod(0o755)
 
-    def write_agents_local(self, locale: str = "zh-TW", *, fixed_response_language: bool = False) -> None:
+    def write_local_preferences(self, locale: str = "zh-TW", *, fixed_response_language: bool = False) -> None:
         if fixed_response_language:
             communication_line = (
                 f"- Respond to the user in Traditional Chinese (`{locale}`) regardless of the language used "
@@ -157,9 +157,10 @@ class AgentBootstrapCliTest(unittest.TestCase):
                 f"- Respond to the user in Traditional Chinese (`{locale}`) by default unless the user explicitly "
                 "asks for another language.\n"
             )
-        (self.root / "AGENTS-LOCAL.md").write_text(
+        (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
+        (self.root / ".agent-local" / "preferences.md").write_text(
             (
-                "# AGENTS-LOCAL.md\n\n"
+                "# Local preferences\n\n"
                 "## Communication\n\n"
                 f"{communication_line}"
             ),
@@ -387,7 +388,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertEqual(
             [
                 "scan the repo root with ls",
-                "read AGENTS-LOCAL.md and .agent-local/dev-setup-status.md if present",
+                "read .agent-local/preferences.md and .agent-local/dev-setup-status.md if present",
                 "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md and any existing .agent-local/agents.json",
                 "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
                 "check the latest completed CI result for the previous push before implementation or delivery work",
@@ -809,7 +810,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertIn("## Latest Same-Role Handoff Review", checklist_text)
 
     def test_bootstrap_does_not_emit_same_role_handoff_summary_for_locale_overlay_during_fresh_bootstrap(self) -> None:
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         mailbox_dir = self.root / ".agent-local" / "mailboxes"
         mailbox_dir.mkdir(parents=True, exist_ok=True)
         (mailbox_dir / "agt_prev.md").write_text(
@@ -875,7 +876,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertIn("先檢查來自 coding-7", proc.stdout)
 
     def test_bootstrap_does_not_emit_same_role_handoff_next_action_for_fixed_response_language_overlay(self) -> None:
-        self.write_agents_local("zh-TW", fixed_response_language=True)
+        self.write_local_preferences("zh-TW", fixed_response_language=True)
         mailbox_dir = self.root / ".agent-local" / "mailboxes"
         mailbox_dir.mkdir(parents=True, exist_ok=True)
         (mailbox_dir / "agt_prev.md").write_text(

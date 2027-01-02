@@ -27,7 +27,7 @@ CODEX_THREAD_METADATA_SCRIPT = ROOT_DIR / "scripts" / "codex_thread_metadata.py"
 MAILBOX_DIR = (ROOT_DIR / ".agent-local" / "mailboxes").resolve()
 FAST_PATH_STEPS = [
     "scan the repo root with ls",
-    "read AGENTS-LOCAL.md and .agent-local/dev-setup-status.md if present",
+    "read .agent-local/preferences.md and .agent-local/dev-setup-status.md if present",
     "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md and any existing .agent-local/agents.json",
     "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
 ]
@@ -392,7 +392,7 @@ def extract_localized_list_fields(text: str, *, label: str) -> dict[str, list[st
 
 
 def resolve_preferred_response_locale() -> str | None:
-    path = ROOT_DIR / "AGENTS-LOCAL.md"
+    path = ROOT_DIR / ".agent-local" / "preferences.md"
     if not path.exists():
         return None
     for line in path.read_text(encoding="utf-8").splitlines():

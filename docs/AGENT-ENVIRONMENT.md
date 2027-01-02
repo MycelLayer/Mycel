@@ -1,6 +1,20 @@
 # Starting Mycel in a fresh environment
 
-Start from [AGENTS.md](../AGENTS.md) and the [GitHub identity policy](../AGENTS-LOCAL.md). A solo task needs Git, Python 3.10+ and a checkout. The commands below use `python3`. On Windows, `py -3` also works when it selects a compatible interpreter. Keep your Git author, the verified GitHub account and the session UID separate.
+Start from the [role selection in AGENTS.md](../AGENTS.md#choose-your-role-first). This guide is for authorized maintainer work. Outside contributors use their own accounts and forks, and follow the issue-specific checks without internal bootstrap or publishing helpers. A solo maintainer task needs Git, Python 3.10+ and a checkout. The commands below use `python3`. On Windows, `py -3` also works when it selects a compatible interpreter. Keep your Git author, the verified GitHub account and the session UID separate.
+
+## Maintainer GitHub identity
+
+For authorized writes to MycelLayer/Mycel, use `Mycel-agent` and verify the authenticated account for the selected connection before writing. Git author, session UID and local configuration cannot establish the publisher's identity. Use any verified route below for that same account; no shell profile, token variable or particular host is required across all routes.
+
+Never fall back to a personal account, ambient workspace token or another connector login. An exception requires explicit user direction for that work. Keep credentials out of chat, logs, reports and commits. Reuse existing authorization only when account and scope match. If no safe route is available, return a private patch with base, verification and pending status. This policy grants no additional permission to post comments or change other GitHub resources.
+
+Private chat language follows the user's own preferences; GitHub reviews and project communication remain English. For localized helper output, a user may optionally create an ignored `.agent-local/preferences.md` containing a response-language line with a backtick-delimited locale, for example:
+
+```markdown
+- Respond to the user in Traditional Chinese (`zh-TW`).
+```
+
+With no local preference, helpers use their normal default. Never commit or include this file in workflow exports. The setting does not change the GitHub identity policy.
 
 ## Reconstruct the work
 

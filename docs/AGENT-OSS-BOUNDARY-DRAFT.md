@@ -95,8 +95,8 @@ spun out.
 
 - `AGENTS.md`
   This is Mycel's shared working agreement, not a generic product guide.
-- `AGENTS-LOCAL.md`
-  Explicitly local and user-specific by design.
+- [Maintainer GitHub identity](AGENT-ENVIRONMENT.md#maintainer-github-identity)
+  The public policy is role-scoped; private preferences remain ignored local state and must not be exported.
 - `docs/ROLE-CHECKLISTS/agent.md`
 - `scripts/agent_tasks.py`
   These define the Mycel task checks and compatibility with legacy roles.

@@ -31,7 +31,7 @@ setting survived the move.
 - Confirm the repository owner, default branch and access to issues, pull
   requests, discussions and releases.
 - Review team access, review requests, branch rules and issue assignment.
-  Follow [the publishing policy](../AGENTS-LOCAL.md) for agent writes.
+  Follow [the maintainer publishing policy](AGENT-ENVIRONMENT.md#maintainer-github-identity) for agent writes.
 - Check workflow permissions, deployment environments, secrets, variables,
   webhooks, installed apps, deploy keys and package ownership.
 - Check the latest CI and Pages runs. Verify the

@@ -33,7 +33,6 @@ MAILBOX_DIR = ROOT_DIR / ".agent-local" / "mailboxes"
 AGENT_LOCAL_DIR = ROOT_DIR / ".agent-local"
 DEV_SETUP_STATUS_PATH = AGENT_LOCAL_DIR / "dev-setup-status.md"
 AGENTS_PATH = ROOT_DIR / "AGENTS.md"
-AGENTS_LOCAL_PATH = ROOT_DIR / "AGENTS-LOCAL.md"
 PLANNING_SYNC_PLAN_PATH = ROOT_DIR / "docs" / "PLANNING-SYNC-PLAN.md"
 ALLOWED_STATUSES = {"active", "inactive", "paused", "blocked", "done"}
 REGISTRY_VERSION = 2
@@ -381,7 +380,6 @@ def render_work_checklist(entry: dict[str, Any], *, generated_at: str) -> str:
         ),
         checklist_item_line("bootstrap.dev-setup-ready", dev_setup_ready, "Workspace dev setup status is marked `ready`."),
         checklist_item_line("bootstrap.agents-md", AGENTS_PATH.exists(), "`AGENTS.md` is available for repo-wide instructions."),
-        checklist_item_line("bootstrap.agents-local-md", AGENTS_LOCAL_PATH.exists(), "`AGENTS-LOCAL.md` overlay is available."),
         "",
         "## Current Command Workflow",
         checklist_item_line("workflow.work-cycle-active", status == "active", "Current work cycle is active for this command."),

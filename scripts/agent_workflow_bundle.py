@@ -21,7 +21,6 @@ DEFAULT_EXPORT_CATEGORIES = ("docs", "templates", "scripts")
 CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
     "docs": (
         "AGENTS.md",
-        "AGENTS-LOCAL.md",
         "docs/DEV-SETUP.md",
         "docs/AGENT-REGISTRY.md",
         "docs/AGENT-HANDOFF.md",

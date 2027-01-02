@@ -185,7 +185,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def write_agents_local(self, locale: str = "zh-TW", *, fixed_response_language: bool = False) -> None:
+    def write_local_preferences(self, locale: str = "zh-TW", *, fixed_response_language: bool = False) -> None:
         if fixed_response_language:
             communication_line = (
                 f"- Respond to the user in Traditional Chinese (`{locale}`) regardless of the language used "
@@ -196,8 +196,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 f"- Respond to the user in Traditional Chinese (`{locale}`) by default unless the user explicitly "
                 "asks for another language.\n"
             )
-        (self.root / "AGENTS-LOCAL.md").write_text(
-            "# AGENTS-LOCAL.md\n\n"
+        (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
+        (self.root / ".agent-local" / "preferences.md").write_text(
+            "# Local preferences\n\n"
             "## Communication\n\n"
             f"{communication_line}",
             encoding="utf-8",
@@ -1019,7 +1020,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_doc_bootstrap_batch_reports_current_sync_cadence_in_next_work_items(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
@@ -1260,7 +1261,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_uses_repo_local_locale_for_next_work_items(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         self.write_fake_codex_thread_metadata()
         self.write_codex_rollout(
             "019d23a1-c85f-7d53-a4bb-075ea6504302",
@@ -1314,7 +1315,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_uses_fixed_response_language_overlay_for_next_work_items(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW", fixed_response_language=True)
+        self.write_local_preferences("zh-TW", fixed_response_language=True)
         self.write_fake_codex_thread_metadata()
         self.write_codex_rollout(
             "019d23a1-c85f-7d53-a4bb-075ea6504302",
@@ -1368,7 +1369,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_skips_english_handoff_items_when_locale_prefers_zh_tw(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         self.write_fake_codex_thread_metadata()
         self.write_codex_rollout(
             "019d23a1-c85f-7d53-a4bb-075ea6504302",
@@ -1452,7 +1453,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_prefers_zh_tw_localized_handoff_items_when_present(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         self.write_fake_codex_thread_metadata()
         self.write_codex_rollout(
             "019d23a1-c85f-7d53-a4bb-075ea6504302",
@@ -1532,7 +1533,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_uses_bootstrap_reviewed_same_role_handoff_in_bootstrap_batch_next_items(self) -> None:
         self.write_agents_md()
-        self.write_agents_local("zh-TW")
+        self.write_local_preferences("zh-TW")
         self.write_fake_codex_thread_metadata()
         self.write_codex_rollout(
             "019d23a1-c85f-7d53-a4bb-075ea6504302",
