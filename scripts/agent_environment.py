@@ -350,12 +350,13 @@ def discover(root: Path, task: str, *, offline: bool, connector: dict | None) ->
     }
 
 
-def portable_start(root: Path, args) -> dict:
+def portable_start(root: Path, args, report: dict | None = None) -> dict:
     if args.role in TASKS and args.task and args.role != args.task:
         raise ValueError("conflicting tasks")
     task = args.task or (args.role if args.role in TASKS else "coding")
     check_peers(root)
-    report = read_connector(args.github_context) if args.github_context else None
+    if report is None and args.github_context:
+        report = read_connector(args.github_context)
     result = discover(root, task, offline=args.offline, connector=report)
     return {
         "startup_mode": "solo", "agent_uid": "solo_" + uuid4().hex, "role": AGENT_ROLE,

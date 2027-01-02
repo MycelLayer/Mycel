@@ -34,6 +34,7 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.write("scripts/gh_cli_env.py", "# GitHub CLI environment\n")
         self.write("scripts/agent_checklist_gc.py", "# Checklist cleanup\n")
         self.write("scripts/agent_environment.py", "# Environment")
+        self.write("scripts/sync_tracker.py", "# Tracker")
         self.write("scripts/agent_transport.py", "# Transport")
         self.write("scripts/agent_tasks.py", "# Shared task selection\n")
         self.write("scripts/agent_bootstrap_ci.py", "# CI lookup\n")

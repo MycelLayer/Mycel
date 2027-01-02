@@ -35,7 +35,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_BOOTSTRAP, self.root / "scripts" / "agent_bootstrap.py")
         shutil.copy2(SOURCE_BOOTSTRAP_CI, self.root / "scripts" / "agent_bootstrap_ci.py")
-        for name in ("agent_environment.py", "agent_transport.py", "gh_cli_env.py"):
+        for name in ("agent_environment.py", "agent_transport.py", "gh_cli_env.py", "sync_tracker.py"):
             shutil.copy2(REPO_ROOT / "scripts" / name, self.root / "scripts" / name)
         shutil.copy2(SOURCE_WORK_CYCLE, self.root / "scripts" / "agent_work_cycle.py")
         shutil.copy2(SOURCE_REGISTRY, self.root / "scripts" / "agent_registry.py")

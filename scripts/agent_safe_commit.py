@@ -51,6 +51,7 @@ def parse_args() -> argparse.Namespace:
         help="optional explicit state_*.sqlite path passed through to codex_thread_metadata.py",
     )
     parser.add_argument("-m", "--message", required=True, help="commit message")
+    parser.add_argument("--sync-context", help="fresh maintainer connector report or gh for tracker #314")
     parser.add_argument(
         "--allow-empty",
         action="store_true",
@@ -325,6 +326,14 @@ def main() -> int:
                     f"staged diff differs from allowlist. Extra: {sorted(actual - expected)}. "
                     f"Missing: {sorted(expected - actual)}"
                 )
+            if args.sync_context:
+                if not actual:
+                    raise AgentSafeCommitError("checkpoint requires an ordinary nonempty commit")
+                from sync_tracker import commit_message
+                try:
+                    args.message = commit_message(args.message, args.sync_context)
+                except (OSError, ValueError) as exc:
+                    raise AgentSafeCommitError(str(exc)) from exc
             result = create_commit(args, index, model, effort)
         print(result)
         return 0

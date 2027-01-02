@@ -31,6 +31,10 @@ Use one GitHub issue per independently deliverable task. Future tasks may be pla
 
 Use exactly one pool label per ready task. Leave reports and undecided work outside the pools. Missing data requires a live check. During `sync backlog`, count available tasks separately from total open issues. Check pending claims, blockers, stale scopes and file overlap. Report gaps and propose independent work. Only the post-merge procedure below replenishes a pool automatically. Record a complete audit with the exact line `Sync-Backlog: checked` in the next ordinary commit. Never reset the count on a failed or partial check or with an empty commit.
 
+### Maintainer sync handoff
+
+Use [tracker #314](https://github.com/MycelLayer/Mycel/issues/314) and the [handoff procedure](docs/AGENT-ENVIRONMENT.md#sync-tracker-handoff) for completed PR and backlog audits. At bootstrap and before a normal maintainer commit check pending records against fresh main and live inventory. Pass `--sync-context REPORT` or `--sync-context gh` to the safe commit helper for eligible records. Confirm the first-parent markers on main before posting receipts. If a push fails, leave the records pending. External contributors have no marker or tracker duties. Doc, issue and web retain their file-based clocks.
+
 ### Planned work and dependencies
 
 - For future work, use a `[Plan] ` title prefix and the [`planned` label](docs/LABELS.md#planned). Record the outcome, intended audience, boundaries, checks and direct prerequisites. Add each prerequisite in GitHub **Relationships → Mark as blocked by**. Verify the direction and check for cycles. A reference in the description alone does not create a dependency.
