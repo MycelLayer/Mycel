@@ -21,6 +21,21 @@ Use these terms consistently:
 - `sync backlog` — Audit available work, claims, dependencies and overlapping files in all three pools.
 - `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
 
+### Sync refill
+
+Use `sync help` to list commands and `sync help refill` for this table. These are chat instructions. Only a direct publishing request authorizes Mycel-agent to create new issues. Help, `sync plan` and `sync backlog` never trigger a refill.
+
+| Command | Effect on available tasks |
+| --- | --- |
+| `sync refill` | Fill external-only from below 8 to 15 and open-pool from below 10 to 20. Evaluate each separately. |
+| `sync refill dry` | Preview the default refill with no writes. |
+| `sync refill external` | Fill only external-only to 15. |
+| `sync refill open` | Fill only open-pool to 20. |
+| `sync refill internal` | Fill only internal-only to 5. |
+| `sync refill external 5` | Add up to 5 external-only tasks within the target. |
+
+An explicit pool bypasses the minimum trigger. Any named pool accepts a positive integer limit. With 3 external tasks available, `sync refill external` can add 12. With 13 available, `sync refill external 5` can add only 2. Reject invalid arguments without writing. Follow the [manual refill rules](../AGENTS.md#manual-refill). Report any gap if fewer independent tasks qualify.
+
 ## 1. Scope
 
 This plan applies to:

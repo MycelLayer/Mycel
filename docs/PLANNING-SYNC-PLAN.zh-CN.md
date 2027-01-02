@@ -21,6 +21,21 @@
 - `sync backlog` — 盘点三个任务池的可用任务、认领情况、依赖关系和文件重叠。
 - `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`。所有涉及的多语版本须在同一批次更新。
 
+### Sync refill
+
+用 `sync help` 列出命令，用 `sync help refill` 查看下表。这些是聊天命令。只有维护者直接要求发布时，Mycel-agent 才能按命令新增议题。查询帮助、`sync plan` 和 `sync backlog` 都不会触发补充。
+
+| 命令 | 按可认领数量补充 |
+| --- | --- |
+| `sync refill` | 分别判断。外部专属少于 8 个时补至 15 个，共用少于 10 个时补至 20 个。 |
+| `sync refill dry` | 预览默认补充清单，不写入 GitHub。 |
+| `sync refill external` | 只将外部专属池补至 15 个。 |
+| `sync refill open` | 只将共用池补至 20 个。 |
+| `sync refill internal` | 只将内部专属池补至 5 个。 |
+| `sync refill external 5` | 最多新增 5 个外部专属任务，不超过目标。 |
+
+指定任务池时，即使已达最低门槛也能补充。池名后可加正整数限制新增数量。外部专属池剩 3 个可认领任务时，`sync refill external` 最多新增 12 个。若已有 13 个，`sync refill external 5` 最多新增 2 个。参数有误时不写入。按[手动补充规则](../AGENTS.md#manual-refill)检查任务独立性，合适任务不足时报告缺口。
+
 ## 1. 适用范围
 
 这份计划适用于：

@@ -72,6 +72,15 @@ Trial for seven days from adoption on 2027-01-01. On 2027-01-08 compare claims a
 3. Prefer independent, ready Reader roadmap slices and reviewed plan promotions. Include useful zero-setup docs, regression tests and small fixes. Apply issue-first checks, the appropriate pool label and survey rules. Check recently completed work. Leave new tasks unassigned. Report a gap if useful work runs out.
 4. Use one publisher. Cap each batch at the target minus starting availability for that pool. Count promotions toward the cap. Before each write recheck live inventory, file scopes and PRs. Stop at the target, cap or uncertainty. Verify each result before retrying. Never release reservations or move existing tasks between pools for quota. Report links and final counts.
 
+### Manual refill
+
+Use [sync help](docs/PLANNING-SYNC-PLAN.md#sync-refill) for the command table. These are chat commands. `sync help` lists the sync terms, including refill. `sync help refill` explains syntax, current targets, examples and publication scope without running a refill. Only a direct maintainer request to run a valid publishing form authorizes Mycel-agent to create the corresponding issues in this batch. Examples, quoted commands, help, cadence checks, `sync backlog` and `sync plan` do not invoke refill. Keep the automatic post-merge procedure separate.
+
+- `sync refill` targets only outside-facing pools strictly below their minimum, each up to its upper target. `sync refill dry` previews the same candidates, counts and gaps without GitHub writes.
+- `sync refill external`, `sync refill open` and `sync refill internal` select only `external-only`, `open-pool` and `internal-only` respectively, even at or above the minimum. An optional positive decimal integer after the pool caps additions. Reject any other arguments before writing. Never infer a pool from a bare number.
+- Apply steps 2–4 above, including the survey and verification rules. Use the [pool table](#issue-first-development) and actual availability, since the checker reports zero refill above the minimum. Limit additions to the smaller of the requested count (if given) and remaining capacity at batch start. Recheck capacity before each write and never expand the initial budget. Create new unassigned issues only. Preserve existing tasks, claims and plans.
+- Prefer independent Reader MVP work. For comparable value, favor implementation, regression tests, developer tooling, then documentation. Check the existing mix and avoid repetitive tasks. Stop short when useful work runs out. Report before and after counts, links and remaining gaps. A refill alone earns no cadence checkpoint.
+
 ### Trial measurements at sync backlog (#233)
 
 Report pool × primary deliverable (implementation, testing, tooling/CI, docs or unknown). Classify by expected output, including tests of tooling under testing. Record open free, held, blocked and uncertain counts separately. Bucket free time since ready into [0,12), [12,24), [24,48), [48,72) and 72+ hours. List free IDs aged at least 24 hours. These observations never change pool counts, eligibility clocks, cadence, labels or reservations.
