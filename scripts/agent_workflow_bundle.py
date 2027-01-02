@@ -39,6 +39,7 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
         "scripts/agent_bootstrap.py",
         "scripts/agent_bootstrap_ci.py",
         "scripts/agent_environment.py",
+        "scripts/sync_tracker.py",
         "scripts/agent_transport.py",
         "scripts/gh_cli_env.py",
         "scripts/agent_tasks.py",

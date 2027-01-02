@@ -23,6 +23,8 @@ Use it together with:
 
 Independent contributors can start on `external-only` and `open-pool` issues. The first 24 hours after a shared issue opens are reserved for outside contributors. Leave `internal-only` to maintainers. Check assignees, comments and open PRs including drafts. Self-assign or leave a short claim with your scope if you cannot assign yourself. Respect the first claim, then submit a PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
 
+Outside contributors do not manage sync markers. Maintainers check [#314](https://github.com/MycelLayer/Mycel/issues/314) using the [handoff procedure](docs/AGENT-ENVIRONMENT.md#sync-tracker-handoff).
+
 Maintainer agents follow [issue-first development](AGENTS.md#issue-first-development) before editing.
 
 ## Agent Onboarding

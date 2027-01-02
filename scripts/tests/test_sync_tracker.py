@@ -1,0 +1,93 @@
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from scripts import sync_tracker as tracker
+
+
+class TrackerTest(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime.now(timezone.utc)
+        self.head = "a" * 40
+        self.data = dict(number=314, complete=True, observed_at=self.now.isoformat(),
+                         updates={"314": "tracker", "10": "issue", "11": "pr"}, comments=[])
+        self.report = dict(login="Mycel-agent", repository="MycelLayer/Mycel", head=self.head,
+                           issues=[314, 10], pull_requests=[11], sync_tracker=self.data)
+        self.add_pending("PR", 12)
+        self.add_pending("Backlog", 13)
+
+    def state(self):
+        return tracker.inspect(self.report, self.head, self.now)
+
+    def add_pending(self, kind, number):
+        digest = self.state()["fingerprints"][kind]
+        self.add(number, f"Mycel-Sync-v1 {kind} {self.head} {digest} complete\n\nReviewed")
+
+    def add(self, number, body):
+        self.data["comments"].append(dict(id=number, user={"login": "Mycel-agent"},
+                                          created_at="t", updated_at="t", body=body))
+
+    def test_inventory_changes_only_invalidate_relevant_audits(self):
+        self.data["updates"]["314"] = "new comment"
+        self.assertEqual(self.state()["pending"], {"PR": 12, "Backlog": 13})
+        self.data["updates"]["10"] = "changed claim"
+        self.assertEqual(self.state()["pending"], {"PR": 12})
+        self.data["updates"]["11"] = "new draft"
+        self.assertEqual(self.state()["pending"], {})
+
+    def test_edited_and_external_comments_cannot_set_markers(self):
+        self.data["comments"][0]["user"]["login"] = "outsider"
+        self.data["comments"][1]["updated_at"] = "edited"
+        self.add(14, "Mycel-Sync-v1 PR " + self.head + " " + "b" * 64 + " partial")
+        self.assertEqual(self.state()["pending"], {})
+
+    def test_incomplete_or_old_context_is_rejected(self):
+        for field, value in [("complete", False), ("number", 315), ("updates", {}),
+                             ("observed_at", (self.now - timedelta(minutes=6)).isoformat())]:
+            with self.subTest(field=field), patch.dict(self.data, {field: value}):
+                with self.assertRaises(ValueError):
+                    self.state()
+        with self.assertRaises(ValueError):
+            tracker.inspect(self.report, "b" * 40, self.now)
+
+    def test_changed_main_and_late_receipt(self):
+        self.add_pending("PR", 15)
+        self.add(16, "Mycel-Recorded-v1 12 " + "c" * 40)
+        self.assertEqual(self.state()["pending"]["PR"], 15)
+        self.head = self.report["head"] = "c" * 40
+        self.assertEqual(self.state()["recheck"], {"PR": 15, "Backlog": 13})
+        self.assertEqual(self.state()["recorded"], {})
+
+    def test_real_commit_and_receipt_reconciliation(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(tracker, "ROOT", Path(folder)):
+            root = Path(folder)
+
+            def git(*args):
+                return subprocess.check_output(["git", "-c", "user.name=Test", "-c",
+                    "user.email=test@example.invalid", *args], cwd=root, text=True).strip()
+
+            git("init", "-q", "-b", "main")
+            (root / "f").write_text("base")
+            git("add", "f")
+            git("commit", "-qm", "base")
+            self.head = self.report["head"] = git("rev-parse", "HEAD")
+            self.data["comments"].clear()
+            self.add_pending("PR", 18)
+            context = root / "context.json"
+            context.write_text(json.dumps(self.report))
+            message = tracker.commit_message("ordinary change", str(context))
+            self.assertEqual(message.count("Sync-PR: checked"), 1)
+            with self.assertRaises(ValueError):
+                tracker.commit_message(message, str(context))
+            (root / "f").write_text("updated")
+            git("commit", "-qam", message)
+            self.assertEqual(tracker.status(root, self.report)["status"], "unknown")
+            sha = self.report["head"] = git("rev-parse", "HEAD")
+            self.assertFalse(tracker.status(root, self.report)["recorded"]["PR"]["receipt"])
+            self.add(19, "Mycel-Recorded-v1 18 " + sha)
+            self.assertTrue(tracker.status(root, self.report)["recorded"]["PR"]["receipt"])
+            self.assertEqual(tracker.status(root, self.report)["pending"], {})

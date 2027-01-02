@@ -946,9 +946,14 @@ def rollback_bootstrap_agent(agent_uid: str) -> str | None:
 
 
 def build_result(args: argparse.Namespace) -> dict[str, Any]:
+    from sync_tracker import status
     if not args.coordinated:
         from agent_environment import portable_start
-        return portable_start(ROOT_DIR, args)
+        from agent_transport import read_connector
+        context = read_connector(args.github_context) if args.github_context else None
+        result = portable_start(ROOT_DIR, args, context)
+        result["sync_tracker"] = status(ROOT_DIR, {} if args.offline else context)
+        return result
 
     report = None
     if args.github_context:
@@ -1157,6 +1162,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
             f"{'/' + current_effort if current_effort else ''})"
         ),
     }
+    result["sync_tracker"] = status(ROOT_DIR, {} if args.offline else report)
     return result
 
 
@@ -1323,6 +1329,8 @@ def main() -> int:
     else:
         from agent_environment import print_portable
         print_portable(result, args.concise)
+    if not args.json:
+        print("sync_tracker:", json.dumps(result["sync_tracker"]))
     return 0
 
 

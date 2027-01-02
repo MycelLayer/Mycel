@@ -285,6 +285,7 @@ python3 scripts/check-plan-refresh.py
 - `sync issue` 在 20 commits 时到门槛
 - `sync pr` 从最近一次提交消息中独立成行的 `Sync-PR: checked` 起算，沿主线第一父提交每 5 次检查一次。更新规划文档不会重置计数。优先检查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重复开发。成功检查后，在下一笔正常提交加上标记。数据不完整时保留到期提醒。
 - 每 10 次主线第一父提交执行一次 `sync backlog`，从上次独立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核对[各池目标和任务独立性](../AGENTS.md#issue-first-development)。完成盘点后在下一次正常提交加上标记。数据不足时保留提醒。PR 与规划同步分别计数。
+- 维护者在 [#314](https://github.com/MycelLayer/Mycel/issues/314) 交接已完成、尚未提交的 PR 与 backlog 审核。请依[交接流程](AGENT-ENVIRONMENT.md#sync-tracker-handoff)核对，五项周期仍以 Git 记录为准。
 - `sync web` 在 50 commits 时到门槛
 
 每次盘点都要核对 GitHub 原生的 **Blocked by** 关系。分别列出仍有前置工作的任务，以及前置工作已关闭或没有依赖项、待审核的 `[Plan]`。两者都不计入可认领数。前置任务关闭或重新打开后，须核对 main 上的实际成果，再依[开放认领流程](../AGENTS.md#planned-work-and-dependencies)处理。依赖数据不全时保留到期提醒。
