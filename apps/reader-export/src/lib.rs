@@ -1,4 +1,5 @@
 //! Shared verification for Reader exports and the browser.
+pub mod history;
 pub mod reader;
 use mycel_core::protocol::{parse_json_value_strict, parse_patch_object, parse_revision_object};
 use mycel_core::replay::{replay_revision_from_index, RevisionReplaySummary};
