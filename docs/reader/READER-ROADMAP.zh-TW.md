@@ -76,6 +76,8 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.
 
 R3 期間同步調整 [Reader 介面](READER-I18N.en.md)，採用可擴充的語言資源，初期支援英文與台灣繁體中文。 [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
 
+[Reader SDK](READER-SDK.en.md) · 網頁與原生客戶端共用閱讀規則。R3–R4 分離邏輯，R4–R5 比對結果，R6–R7 驗證網頁整合。MVP 後再評估原生介面。
+
 歷史資料處理函式已能排列有紀錄的版本關係、標出缺少的父版本、區分聲稱與觀測時間，並產生固定版本的比較連結。接下來要串接瀏覽器介面，讓讀者追溯分支並比較合併前的兩個父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
 
 - [ ] R3.1 — 依數位修訂紀錄建立時間軸。

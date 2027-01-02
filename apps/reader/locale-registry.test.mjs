@@ -38,3 +38,16 @@ test('fallback applies per message and per missing catalog', () => {
   assert.equal(t('reader.back'), 'Back')
   assert.equal(translator(catalog, 'unknown')('reader.verify'), 'Verify')
 })
+
+test('native readers can consume the same switch strings as the Web registry', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const resource = new URL('./locales/language.messages.json', import.meta.url)
+  const catalog = JSON.parse(await readFile(resource, 'utf8'))
+  assert.deepEqual(Object.keys(catalog).sort(), locales.map(item => item.tag).sort())
+  for (const { tag, name, switchLabel } of locales) {
+    assert.deepEqual(catalog[tag], { 'language.name': name, 'language.switch': switchLabel })
+    assert.ok(name.trim() && switchLabel.trim())
+  }
+  assert.equal(catalog.en['language.switch'], 'Switch to English')
+  assert.equal(catalog['zh-TW']['language.switch'], '切換至繁體中文')
+})

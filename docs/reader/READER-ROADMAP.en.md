@@ -76,6 +76,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 
 Alongside R3, migrate the [Reader interface](READER-I18N.en.md) to extensible locale catalogs. Initially support English and Taiwan Traditional Chinese. [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
 
+[Reader SDK](READER-SDK.en.md) · Share reading rules across Web and native clients. R3–R4 isolate logic, R4–R5 compare results, R6–R7 exercise the Web integration. Evaluate native bindings after MVP.
+
 The history helpers lay out recorded links, flag missing parents, separate claimed and observed dates, and build pinned comparisons. The browser still needs to connect these steps so readers can trace a fork and compare both parents of a merge. [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
 
 - [ ] R3.1 — Build a timeline from recorded digital revisions.

@@ -9,6 +9,12 @@ The initial interface languages are English (`en`) and Taiwan Traditional Chines
 - Keep complete sentences together. Use named values and locale-aware number and plural formatting when needed. Do not assemble translations by changing word order in JSX. Error producers should return stable codes and data for rendering.
 - Set the page language and direction from the active locale. Keep source text, source labels, identifiers, signed bytes, quotation offsets and pinned links independent of UI translations. Switching must preserve focus, position, selection and verification state.
 
+## Shared resource format
+
+Place each feature in `apps/reader/locales/<feature>.messages.json`. The [language switch catalog](../../apps/reader/locales/language.messages.json) is the first example. This directory travels with the static Reader build inputs. Native clients can package the same UTF-8 files without executing TypeScript.
+
+Each file contains a top-level object keyed by locale tag. Each value is a flat dictionary of semantic ID to nonempty string. Keep keys unique and identical across shipped languages. The Web adapter imports the JSON and passes it to `useMessages`. Keep the inferred key types. Native adapters decode the same object and apply the same English fallback. Keep locale preferences and direction in platform adapters. The legacy TypeScript table is temporary.
+
 ## Migration during R3
 
 | ID | Deliverable |

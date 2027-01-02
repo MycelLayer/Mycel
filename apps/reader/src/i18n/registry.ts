@@ -1,3 +1,5 @@
+import language from '../../locales/language.messages.json' with { type: 'json' }
+
 export type Locale = {
   tag: string
   name: string
@@ -5,9 +7,14 @@ export type Locale = {
   switchLabel: string
 }
 
+function locale(tag: keyof typeof language, direction: Locale['direction']): Locale {
+  const labels = language[tag]
+  return { tag, direction, name: labels['language.name'], switchLabel: labels['language.switch'] }
+}
+
 export const locales: readonly Locale[] = [
-  { tag: 'zh-TW', name: '繁中', direction: 'ltr', switchLabel: '切換至繁體中文' },
-  { tag: 'en', name: 'English', direction: 'ltr', switchLabel: 'Switch to English' },
+  locale('zh-TW', 'ltr'),
+  locale('en', 'ltr'),
 ]
 
 export function resolveLocale(tag: string | null, available = locales): Locale {

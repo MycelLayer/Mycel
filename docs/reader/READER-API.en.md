@@ -1,6 +1,6 @@
 # Reader API v1 · Static resources and passage links
 
-**R0.4 contract** · [Reader roadmap](READER-ROADMAP.en.md) · [Architecture](READER-ARCHITECTURE.en.md) · [Core API audit](READER-CORE-API-AUDIT.en.md)
+**R0.4 contract** · [Reader roadmap](READER-ROADMAP.en.md) · [Architecture](READER-ARCHITECTURE.en.md) · [Core API audit](READER-CORE-API-AUDIT.en.md) · [Portable SDK boundary](READER-SDK.en.md)
 
 A reader saves a link to **𠮷野**. A fictional group later selects **吉野**. Reopening the first link must still show the original two characters. This example follows both requests through one published dataset.
 

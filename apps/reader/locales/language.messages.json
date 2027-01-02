@@ -1,0 +1,10 @@
+{
+  "en": {
+    "language.name": "English",
+    "language.switch": "Switch to English"
+  },
+  "zh-TW": {
+    "language.name": "繁中",
+    "language.switch": "切換至繁體中文"
+  }
+}

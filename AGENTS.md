@@ -125,6 +125,10 @@ Run `python3 scripts/issue_mix.py < snapshot.json` on reviewed data. Keep the ob
 ## Local overlays
 - If [`AGENTS-LOCAL.md`](./AGENTS-LOCAL.md) exists, apply it together with this file for repo-local or user-local communication, language, timezone, or workflow overlays.
 
+## Reader portability
+
+The Web Reader is the first consumer of the Reader API, not its definition. Separate platform-independent reading semantics from presentation and I/O. Test shared behavior without a browser. Use the [Reader SDK boundary](docs/reader/READER-SDK.en.md) and portable JSON for new shared translations.
+
 ## Reader internationalization
 
 All new user-facing Reader strings must use locale-independent message identifiers. Adding a language must not require changes to application logic or individual UI components. Follow the [Reader locale contract](docs/reader/READER-I18N.en.md). Preserve source text and verification inputs verbatim.

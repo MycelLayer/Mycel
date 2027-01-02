@@ -1,6 +1,6 @@
 # ADR 001 · Deliver the Reader as a static site with offline verification
 
-**Accepted for the Reader MVP · R0.3** · [Roadmap](READER-ROADMAP.en.md) · [Core API audit](READER-CORE-API-AUDIT.en.md)
+**Accepted for the Reader MVP · R0.3** · [Roadmap](READER-ROADMAP.en.md) · [Core API audit](READER-CORE-API-AUDIT.en.md) · [Portable SDK boundary](READER-SDK.en.md)
 
 A reader should be able to open a passage, compare two editions and take a quotation away to verify without a connection. The two demo collections and two fictional profiles are known at publication time. We can compute the reading views once per release and let the reader independently check the evidence for a quotation.
 
