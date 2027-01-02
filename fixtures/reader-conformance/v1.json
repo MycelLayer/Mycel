@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "astral-and-nested",
+      "operation": "reconstructQuote",
+      "input": {"view": {"doc_id": "doc:places", "revision_id": "rev:1", "blocks": [{"block_id": "blk:1", "content": "甲𠮷野。", "children": [{"block_id": "blk:2", "content": "é\r\n末", "children": []}]}]}, "ranges": [{"block_id": "blk:1", "start": 1, "end": 3}, {"block_id": "blk:2", "start": 0, "end": 2}]},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "ranges": [{"block_id": "blk:1", "start": 1, "end": 3}, {"block_id": "blk:2", "start": 0, "end": 2}], "quote": "𠮷野\né"}
+    },
+    {
+      "id": "preserve-crlf",
+      "operation": "reconstructQuote",
+      "input": {"view": {"doc_id": "doc:places", "revision_id": "rev:1", "blocks": [{"block_id": "blk:1", "content": "甲𠮷野。", "children": [{"block_id": "blk:2", "content": "é\r\n末", "children": []}]}]}, "ranges": [{"block_id": "blk:2", "start": 1, "end": 5}]},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "ranges": [{"block_id": "blk:2", "start": 1, "end": 5}], "quote": "́\r\n末"}
+    },
+    {
+      "id": "reject-utf16-end",
+      "operation": "reconstructQuote",
+      "input": {"view": {"doc_id": "doc:places", "revision_id": "rev:1", "blocks": [{"block_id": "blk:1", "content": "甲𠮷野。", "children": [{"block_id": "blk:2", "content": "é\r\n末", "children": []}]}]}, "ranges": [{"block_id": "blk:1", "start": 1, "end": 5}]},
+      "expected": {"error": "INVALID_SELECTION"}
+    },
+    {
+      "id": "reject-reversed-blocks",
+      "operation": "reconstructQuote",
+      "input": {"view": {"doc_id": "doc:places", "revision_id": "rev:1", "blocks": [{"block_id": "blk:1", "content": "甲𠮷野。", "children": [{"block_id": "blk:2", "content": "é\r\n末", "children": []}]}]}, "ranges": [{"block_id": "blk:2", "start": 0, "end": 1}, {"block_id": "blk:1", "start": 0, "end": 1}]},
+      "expected": {"error": "INVALID_SELECTION"}
+    },
+    {
+      "id": "reject-empty-range",
+      "operation": "reconstructQuote",
+      "input": {"view": {"doc_id": "doc:places", "revision_id": "rev:1", "blocks": [{"block_id": "blk:1", "content": "甲𠮷野。", "children": [{"block_id": "blk:2", "content": "é\r\n末", "children": []}]}]}, "ranges": [{"block_id": "blk:1", "start": 2, "end": 2}]},
+      "expected": {"error": "INVALID_SELECTION"}
+    },
+    {
+      "id": "matching-report",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "match", "signature": "valid", "signing_key_ids": ["key:a"]}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "passed", "signature": "passed", "signing_key_ids": ["key:a"]}
+    },
+    {
+      "id": "different-revision",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:places", "revision_id": "rev:2", "integrity": "match", "signature": "valid", "signing_key_ids": ["key:a"]}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "incomplete", "signature": "incomplete", "signing_key_ids": []}
+    },
+    {
+      "id": "different-document",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:other", "revision_id": "rev:1", "integrity": "match", "signature": "valid", "signing_key_ids": ["key:a"]}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "incomplete", "signature": "incomplete", "signing_key_ids": []}
+    },
+    {
+      "id": "content-mismatch",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "mismatch", "signature": "valid", "signing_key_ids": ["key:a"]}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "failed", "signature": "passed", "signing_key_ids": ["key:a"]}
+    },
+    {
+      "id": "signature-invalid",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "match", "signature": "invalid", "signing_key_ids": ["key:a"]}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "passed", "signature": "failed", "signing_key_ids": ["key:a"]}
+    },
+    {
+      "id": "signature-evidence-missing",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "match", "signature": "missing-evidence", "signing_key_ids": []}},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "passed", "signature": "incomplete", "signing_key_ids": []}
+    },
+    {
+      "id": "no-report",
+      "operation": "verificationStatus",
+      "input": {"selected": {"doc_id": "doc:places", "revision_id": "rev:1"}, "report": null},
+      "expected": {"doc_id": "doc:places", "revision_id": "rev:1", "integrity": "incomplete", "signature": "incomplete", "signing_key_ids": []}
+    }
+  ]
+}
