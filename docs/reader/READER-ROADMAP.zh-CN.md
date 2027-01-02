@@ -74,6 +74,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.
 
 ### R3 · 历史
 
+R3 期间同步调整 [Reader 界面](READER-I18N.en.md)，采用可扩展的语言资源，初期支持英语和台湾繁体中文。 [I18N-01](https://github.com/MycelLayer/Mycel/issues/297)
+
 历史数据处理函数已能排列有记录的版本关系、标出缺失的父版本、区分声明与观测时间，并生成固定版本的比较链接。接下来要接入浏览器界面，让读者追溯分支并比较合并前的两个父版本。 [#261](https://github.com/MycelLayer/Mycel/pull/261) · [#264](https://github.com/MycelLayer/Mycel/pull/264) · [#265](https://github.com/MycelLayer/Mycel/pull/265) · [#266](https://github.com/MycelLayer/Mycel/pull/266) · [#223](https://github.com/MycelLayer/Mycel/issues/223)
 
 - [ ] R3.1 — 依数字修订记录建立时间轴。
