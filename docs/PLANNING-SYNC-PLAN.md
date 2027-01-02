@@ -16,14 +16,14 @@ Use these terms consistently:
 
 - `sync doc`: Markdown-only sync. This covers planning/public-summary `.md` files such as `docs/project/ROADMAP.*`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and any related README wording.
 - `sync web`: GitHub Pages-only sync. This covers Pages HTML summary surfaces such as `pages/progress.html`, localized progress pages, and non-issue landing-page wording. A `sync web` batch is only complete when every maintained language variant of the touched Pages surface is updated together.
-- `sync issue`: GitHub Issues only.
+- `sync issue`: reconcile GitHub Issues against landed work and PRs, then audit claims, dependencies, overlapping files and available work in all three pools, including trial measurements.
 - `sync pr` — Read-only review of external pull requests, including drafts.
-- `sync backlog` — Audit available work, claims, dependencies and overlapping files in all three pools.
-- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
+- The former `sync backlog` is retired as a separate command. A direct legacy request means the complete `sync issue` audit.
+- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
 
 ### Sync refill
 
-Use `sync help` to list commands and `sync help refill` for this table. These are chat instructions. Only a direct publishing request authorizes Mycel-agent to create new issues. Help, `sync plan` and `sync backlog` never trigger a refill.
+Use `sync help` to list commands and `sync help refill` for this table. These are chat instructions. Only a direct publishing request authorizes Mycel-agent to create new issues. Help, `sync plan` and `sync issue` never trigger a refill.
 
 | Command | Effect on available tasks |
 | --- | --- |
@@ -276,7 +276,7 @@ Update planning surfaces immediately when:
 
 ### 7.2 Commit-count refresh
 
-Run `scripts/check-plan-refresh.py` to check the refresh schedule. The checker counts commits since the last change to each of the six roadmap and checklist files. The oldest update determines when a review is due.
+Run `scripts/check-plan-refresh.py` to check the refresh schedule. For doc and web, the checker counts commits since the last change to each of the six roadmap and checklist files; the oldest update determines when a review is due. Issue uses its own audited first-parent clock.
 
 Ownership:
 
@@ -284,13 +284,12 @@ Ownership:
 - any agent can run `python3 scripts/check-plan-refresh.py` when planning a sync
 - review affected docs in the same change and leave a planning note if another agent must follow up
 - `sync doc` is due at 30 commits
-- `sync issue` is due at 20 commits
-- [Tracker #314](https://github.com/MycelLayer/Mycel/issues/314) records completed PR audits directly. Only backlog uses the [commit handoff](AGENT-ENVIRONMENT.md#sync-tracker-handoff).
-- Run `sync backlog` every 10 first-parent commits since the last `Sync-Backlog: checked` line. Check [pool targets and independence](../AGENTS.md#issue-first-development) with current issue and PR data. Record a complete review in the next normal commit. Keep it due when data is missing. The PR and planning clocks are independent.
+- Run `sync issue` every 10 first-parent commits since the last `Sync-Issue: checked` line with its `Sync-Audit: #314 comment ID` reference. Run early on three distinct new claims, an external merge, or a prerequisite closure. Until a first combined audit is recorded, Issue is due. Old backlog-only markers and planning-file edits cannot reset this clock.
+- [Tracker #314](https://github.com/MycelLayer/Mycel/issues/314) records completed PR audits directly. Only the combined Issue audit uses the [commit handoff](AGENT-ENVIRONMENT.md#sync-tracker-handoff). Both reconciliation and backlog coverage must be complete; incomplete or stale results do not earn a checkpoint.
 - Run `sync pr` automatically only when at least 10 unreviewed external PRs are ready or the oldest of them has waited more than 12 hours. Include drafts in the audit but exclude them from both triggers. See [review queue rules](AGENT-ENVIRONMENT.md#pull-request-review).
 - `sync web` is due at 50 commits
 
-At each backlog review, check GitHub's native **Blocked by** relationships. Report blocked work and unblocked `[Plan]` issues awaiting review separately. Neither counts as available. Confirm prerequisite results on main, including after closures or reopenings, before [opening a task for claims](../AGENTS.md#planned-work-and-dependencies). Unknown dependency data keeps the audit incomplete.
+At each combined issue sync, check GitHub's native **Blocked by** relationships. Report blocked work and unblocked `[Plan]` issues awaiting review separately. Neither counts as available. Confirm prerequisite results on main, including after closures or reopenings, before [opening a task for claims](../AGENTS.md#planned-work-and-dependencies). Unknown dependency data keeps the audit incomplete.
 
 If it reports `due`, refresh the reported surfaces:
 
@@ -301,7 +300,7 @@ If it reports `due`, refresh the reported surfaces:
 - `docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md`
 - `docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md`
 - Markdown planning surfaces such as `docs/PROGRESS.md` when `sync doc` is due
-- aligned GitHub Issues when `sync issue` is due
+- GitHub Issues reconciliation and the pool/dependency audit when `sync issue` is due
 - GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording when `sync web` is due
 - maintained localized Pages variants should be checked for both semantic alignment and obvious untranslated UI text when `sync web` is due
 
@@ -329,10 +328,11 @@ For a `sync plan` batch:
    fourth, fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` when they exist
 2. ignore archived mailboxes unless a current mailbox explicitly points to an unresolved entry there
 3. run the planning-refresh cadence checker
-4. refresh Markdown planning surfaces such as `docs/project/ROADMAP.md`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording when `sync doc` is due
-5. realign GitHub Issues when `sync issue` is due
-6. update GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording when `sync web` is due
-7. ensure the GitHub Pages planning summary matches the refreshed roadmap/checklist/issues state
+4. refresh Markdown planning surfaces such as `docs/project/ROADMAP.md`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording as needed
+5. run the complete combined issue sync once (see below); never refill implicitly
+6. update GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording as needed
+7. run `sync pr` as the separate PR audit using the shared observations as appropriate
+8. ensure the GitHub Pages planning summary matches the refreshed roadmap/checklist/issues state
 
 For a `sync doc` batch:
 
@@ -355,6 +355,12 @@ For a `sync web` batch:
 2. ignore archived mailboxes unless a current mailbox explicitly points to an unresolved entry there
 3. run the planning-refresh cadence checker
 4. update GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording
+
+### Combined issue sync
+
+1. Read current main, roadmap/checklist, all open issues and PRs/drafts; inspect relevant recent landed work, issue timelines, claims and native dependencies. Reconcile stale scopes/status against actual acceptance evidence; do not independently close reserved external work or supersede active owners. Record authorized corrections, unresolved items and limitations.
+2. With the same observations, audit all three pools: total open versus genuinely available, held, blocked, uncertain, overlap, plan promotion readiness and independence. Apply existing trial measurements and report gaps; no implicit refill or issue creation. An authorized external-merge closeout may refill under its separate policy. Recheck changed inventory before finalizing.
+3. Only when both reconciliation and backlog audit are complete, post one Issue record to #314 with both attestations and evidence per [the handoff procedure](AGENT-ENVIRONMENT.md#sync-tracker-handoff). Record the checkpoint on the next ordinary verified main commit; do not manufacture an empty commit or claim completion from a partial audit. Doc/web and PR remain independent.
 
 ## 9. Anti-Drift Rules
 

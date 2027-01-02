@@ -14,7 +14,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKER = 314
-PENDING = re.compile(r"Mycel-Sync-v1 (Backlog) ([0-9a-f]{40}) ([0-9a-f]{64}) complete")
+PENDING = re.compile(r"Mycel-Sync-v1 (Issue|Backlog) ([0-9a-f]{40}) ([0-9a-f]{64}) complete")
 RECEIPT = re.compile(r"Mycel-Recorded-v1 ([1-9][0-9]*) ([0-9a-f]{40})")
 
 
@@ -62,7 +62,7 @@ def inspect(report, head, now, landed=None):
         pairs = [(n, updates[str(n)]) for n in sorted(numbers)]
         return hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
 
-    digests = {"Backlog": fingerprint((issues | prs) - {TRACKER})}
+    digests = {"Issue": fingerprint((issues | prs) - {TRACKER})}
     latest, receipts = {}, {}
     if not isinstance(data["comments"], list):
         raise ValueError("missing tracker comments")
@@ -73,20 +73,33 @@ def inspect(report, head, now, landed=None):
         match = PENDING.fullmatch(first)
         if match and row["body"].partition("\n")[2].strip():
             kind, base, digest = match.groups()
+            if kind == "Issue":
+                # Explicit attestations distinguish a full combined sync from
+                # a pool-only report. The maintainer still verifies evidence.
+                lines = row["body"].splitlines()[1:]
+                if not {"Issue-Reconciliation: complete", "Backlog-Audit: complete"}.issubset(lines):
+                    continue
+                if not any(line.strip() and line not in {"Issue-Reconciliation: complete", "Backlog-Audit: complete"}
+                           for line in lines):
+                    continue
             latest[kind] = (int(row["id"]), base, digest)
         receipt = RECEIPT.fullmatch(first)
         if receipt and int(receipt[1]) < int(row["id"]):
             receipts[int(receipt[1])] = receipt[2]
-    pending, stale, recorded = {}, {}, {}
+    pending, stale, recorded, legacy = {}, {}, {}, {}
     for kind, (event, base, digest) in latest.items():
         commit = landed(kind, event, base) if base != head and landed else None
         if commit:
             recorded[kind] = {"comment": event, "commit": commit, "receipt": receipts.get(event) == commit}
+        elif kind == "Backlog":
+            # Legacy backlog-only audits can reconcile old landed receipts,
+            # but cannot establish completeness of the combined Issue audit.
+            legacy[kind] = event
         elif event not in receipts and base == head and digests[kind] == digest:
             pending[kind] = event
         else:
             stale[kind] = event
-    return {"issue": TRACKER, "pending": pending, "recheck": stale, "recorded": recorded, "fingerprints": digests}
+    return {"issue": TRACKER, "pending": pending, "recheck": stale, "recorded": recorded, "legacy_unrecorded": legacy, "fingerprints": digests}
 
 
 def status(root, report=None):
@@ -113,7 +126,7 @@ def commit_message(message, source):
     state = status(ROOT, None if source == "gh" else read_connector(source))
     if not state.get("pending"):
         raise ValueError("no verified pending checkpoint on current main")
-    if re.search(r"^Sync-(PR|Backlog|Audit):", message, re.M):
+    if re.search(r"^Sync-(PR|Backlog|Issue|Audit):", message, re.M):
         raise ValueError("do not mix handoff and manual markers")
     lines = [message.rstrip(), ""]
     for kind, event in state["pending"].items():

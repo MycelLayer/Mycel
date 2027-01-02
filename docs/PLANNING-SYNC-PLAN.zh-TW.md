@@ -16,14 +16,14 @@
 
 - `sync doc`：只同步 Markdown。包含 `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md`，以及相關 README 文案。
 - `sync web`：只同步 GitHub Pages。包含 `pages/progress.html` 與各語系 landing pages 中不屬於 issue 入口的 HTML 摘要文案。
-- `sync issue`：只同步 GitHub Issues。
+- `sync issue`：依 main 已落地成果與 PR 核對 GitHub Issues，並以同一份資料盤點三個任務池的可用題目、認領、相依性、檔案重疊及試行統計。
 - `sync pr` — 唯讀檢查外部貢獻的 PR，包含草稿。
-- `sync backlog` — 盤點三個任務池的可用題目、認領情形、相依性和檔案重疊。
-- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`。所有涉及的多語版本須在同一批次更新。
+- 舊 `sync backlog` 不再獨立執行；直接使用舊指令時，執行完整 `sync issue`。
+- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr`。所有涉及的多語版本須在同一批次更新。
 
 ### Sync refill
 
-用 `sync help` 列出指令，用 `sync help refill` 查看下表。這些是聊天指令。只有維護者直接要求發布時，Mycel-agent 才能依指令新增議題。查詢說明、`sync plan` 和 `sync backlog` 都不會觸發補充。
+用 `sync help` 列出指令，用 `sync help refill` 查看下表。這些是聊天指令。只有維護者直接要求發布時，Mycel-agent 才能依指令新增議題。查詢說明、`sync plan` 和 `sync issue` 都不會觸發補充。
 
 | 指令 | 依可認領數量補充 |
 | --- | --- |
@@ -220,6 +220,8 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 ### 5.3 Issue lifecycle
 
+同一批次先以主線已落地成果及 PR 核對議題狀態，再盤點三個池的可認領、已認領、受阻、不確定及重疊範圍，並記錄試行統計。同步不自動發新題；若依另外授權進行補充或修正，須重新核對異動後的清單。只有兩部分皆完整時，才依[交接流程](AGENT-ENVIRONMENT.md#sync-tracker-handoff)以 `Mycel-Sync-v1 Issue` 記錄 #314，附 `Issue-Reconciliation: complete`、`Backlog-Audit: complete` 與實際證據，並於下一筆正常非空提交記錄標記。舊 backlog 收據保留為歷史；不完整或過期的盤點不得清除提醒。
+
 執行 `sync issue` 時，依[選題報告](AGENT-ENVIRONMENT.md#issue-selection)分別列出開放及可認領數量。試行目標為外部專屬 8–15、共用 10–20、內部專屬 3–5。新增 3 個不同議題的認領、合併外部 PR 或關閉前置議題時，提前盤點並檢查受影響的計畫。未受阻計畫少於 5 個時提醒維護者。依[補充規則](../AGENTS.md#external-issue-replenishment)處理缺口，唯讀檢查不發布議題。2027-01-08 檢討試行結果。
 
 採用以下生命周期：
@@ -277,18 +279,17 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 python3 scripts/check-plan-refresh.py
 ```
 
-工具逐一計算三種語言的路線圖與實作清單共六份文件自上次更新以來的提交數，依其中最大的數字判斷是否該同步。
+doc 與 web 依三種語言的六份路線圖與實作清單自上次更新以來的最大提交數判斷到期；issue 使用獨立的聯合盤點標記。
 
 補充規則：
 
 - `sync doc` 在 30 commits 時到門檻
-- `sync issue` 在 20 commits 時到門檻
 - 僅在未審查且可審查的外部 PR 達 10 筆，或其中等待最久的一筆超過 12 小時時，自動執行 `sync pr`。草稿列入盤點但不計入門檻。詳見[計算方式](AGENT-ENVIRONMENT.md#pull-request-review)。
-- 每 10 次主線第一父提交執行一次 `sync backlog`，從上次獨立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核對[各池目標和任務獨立性](../AGENTS.md#issue-first-development)。完成盤點後在下一筆正常提交加上標記。資料不足時保留提醒。PR 與規劃同步各自計數。
-- PR 盤點完成後直接記入 [#314](https://github.com/MycelLayer/Mycel/issues/314)。只有 backlog 使用[提交交接](AGENT-ENVIRONMENT.md#sync-tracker-handoff)。
+- `sync issue` 每 10 次主線第一父提交到期，從最後一筆含 `Sync-Issue: checked` 與 `Sync-Audit: #314 comment ID` 的提交起算；三個不同新認領、外部合併或前置議題關閉時提前執行。第一個完整聯合盤點尚未記錄前保持到期；舊 backlog 標記與規劃文件更新不能重設。
+- PR 盤點完成後直接記入 [#314](https://github.com/MycelLayer/Mycel/issues/314)。只有完整的 issue 與 backlog 聯合盤點使用[提交交接](AGENT-ENVIRONMENT.md#sync-tracker-handoff)。
 - `sync web` 在 50 commits 時到門檻
 
-每次盤點都要核對 GitHub 原生的 **Blocked by** 關係。分開列出仍有前置工作的任務，以及前置工作已關閉或沒有相依項目、待審查的 `[Plan]`。兩者都不計入可認領數。前置任務關閉或重開後，須核對 main 上的實際成果，再依[開放認領流程](../AGENTS.md#planned-work-and-dependencies)處理。相依資料不全時保留到期提醒。
+每次聯合盤點都要核對 GitHub 原生的 **Blocked by** 關係。分開列出仍有前置工作的任務，以及前置工作已關閉或沒有相依項目、待審查的 `[Plan]`。兩者都不計入可認領數。前置任務關閉或重開後，須核對 main 上的實際成果，再依[開放認領流程](../AGENTS.md#planned-work-and-dependencies)處理。相依資料不全時保留到期提醒。
 
 若它回報 `due`，則在下一個 planning-sync batch 更新被點名的表面：
 
@@ -325,10 +326,11 @@ python3 scripts/check-plan-refresh.py
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
 3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
-4. 若 `sync doc` 到門檻，refresh `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
-5. 若 `sync issue` 到門檻，對齊 GitHub Issues
-6. 若 `sync web` 到門檻，再更新 `pages/progress.html` 與各語系 landing pages 的非 issue HTML 摘要
-7. 確認 GitHub Pages 上的 planning 摘要與刷新後的 roadmap/checklist/issues 狀態一致
+4. 依需要同步 `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
+5. 執行一次完整 `sync issue`（見 Issue lifecycle），不得隱含補充任務
+6. 依需要更新 `pages/progress.html` 與各語系 landing pages 的非 issue HTML 摘要
+7. 獨立執行 `sync pr`，適當共用已取得的資料
+8. 確認 GitHub Pages 上的 planning 摘要與刷新後的 roadmap/checklist/issues 狀態一致
 
 對一個 `sync doc` 批次：
 

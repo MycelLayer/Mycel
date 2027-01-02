@@ -326,6 +326,8 @@ def main() -> int:
                     f"staged diff differs from allowlist. Extra: {sorted(actual - expected)}. "
                     f"Missing: {sorted(expected - actual)}"
                 )
+            if re.search(r"^Sync-(Issue|Backlog|Audit):", args.message, re.M):
+                raise AgentSafeCommitError("checkpoint markers require a verified --sync-context; do not supply them manually")
             if args.sync_context:
                 if not actual:
                     raise AgentSafeCommitError("checkpoint requires an ordinary nonempty commit")

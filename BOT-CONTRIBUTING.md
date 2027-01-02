@@ -81,9 +81,10 @@ The JSON output includes:
 - `highest_commit_distance`
 - `remaining_commits`
 - `checks[]`
-- `surfaces[]` with `doc`, `issue`, `web` and `backlog` commit clocks
+- `surfaces[]` with `doc`, `issue` and `web` commit clocks (Issue includes backlog and uses a 10-commit checkpoint)
 - `pr_queue` for [external review triggers](docs/AGENT-ENVIRONMENT.md#pull-request-review) of at least 10 unreviewed ready PRs or a wait over 12 hours
 - `pr_review` with [external PR candidates](docs/AGENT-ENVIRONMENT.md#pull-request-review) when checked
+- `issue_events`, `issue_checkpoint` and `issue_history_incomplete` for combined issue cadence
 - `backlog` with pool inventory, shortfalls and candidates when checked
 - `due_surfaces[]`
 - `error` when the script itself cannot complete

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,11 +26,10 @@ def parse_args() -> argparse.Namespace:
         description="Check whether planning-surface refresh is due."
     )
     parser.add_argument("--doc-threshold", type=int, default=30)
-    parser.add_argument("--issue-threshold", type=int, default=20)
+    parser.add_argument("--issue-threshold", type=int, default=10)
     parser.add_argument("--web-threshold", type=int, default=50)
-    parser.add_argument("--backlog-threshold", type=int, default=10)
     parser.add_argument("--claimed-issue", type=int, action="append", default=[],
-                        help="repeat for all newly claimed issue numbers since the last backlog audit")
+                        help="repeat for all newly claimed issue numbers since the last combined issue audit")
     parser.add_argument("--external-merge", action="store_true", help="review pools after an external merge")
     parser.add_argument("--closed-prerequisite", action="store_true", help="review dependent plans now")
     parser.add_argument("--github-context", help="read complete issue and PR observations from a connector JSON path or -")
@@ -38,7 +38,7 @@ def parse_args() -> argparse.Namespace:
 
     if any(number < 1 for number in args.claimed_issue):
         parser.error("claimed issue numbers must be positive")
-    for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "backlog_threshold"):
+    for field_name in ("doc_threshold", "issue_threshold", "web_threshold"):
         value = getattr(args, field_name)
         if value < 0:
             parser.error(f"{field_name.upper()} must be a non-negative integer")
@@ -78,8 +78,21 @@ def fail(message: str, *, json_mode: bool, repo_root: Path) -> None:
 
 def checkpoint_distance(root: Path, label: str) -> tuple[str, int, bool]:
     """Count first-parent transitions independently of planning edits."""
-    checkpoint = git_output(root, "log", "--first-parent", "-1", "--format=%H",
-                            f"--grep=^Sync-{label}: checked$")
+    candidates = git_output(root, "log", "--first-parent", "--format=%H",
+                            f"--grep=^Sync-{label}: checked$").splitlines()
+    checkpoint = ""
+    for candidate in candidates:
+        body = git_output(root, "show", "-s", "--format=%B", candidate)
+        if not re.search(r"^Sync-Audit: #314 comment [1-9][0-9]*$", body, re.M):
+            continue
+        parent = git_output(root, "show", "-s", "--format=%P", candidate).split()
+        if not parent:
+            # A valid parent may be missing at a shallow boundary. Remain due.
+            continue
+        if git_output(root, "show", "-s", "--format=%T", candidate) == git_output(root, "show", "-s", "--format=%T", parent[0]):
+            continue
+        checkpoint = candidate
+        break
     revision = f"{checkpoint}..HEAD" if checkpoint else "HEAD"
     count = int(git_output(root, "rev-list", "--first-parent", "--count", revision))
     partial = not checkpoint and git_output(root, "rev-parse", "--is-shallow-repository") == "true"
@@ -131,7 +144,7 @@ def main() -> int:
             print(f"ok\t{commit_count} commits since {short_commit}\t{file}")
 
     try:
-        backlog_marker, backlog_count, incomplete = checkpoint_distance(repo_root, "Backlog")
+        issue_marker, issue_count, incomplete = checkpoint_distance(repo_root, "Issue")
     except SystemExit as exc:
         fail(str(exc), json_mode=args.json, repo_root=repo_root)
 
@@ -143,13 +156,12 @@ def main() -> int:
     if args.closed_prerequisite:
         events.append("closed-prerequisite")
     if events and not args.json:
-        print("Early backlog review: " + ", ".join(events))
+        print("Early issue sync: " + ", ".join(events))
 
     surfaces = [
         ("doc", args.doc_threshold, max_count),
-        ("issue", args.issue_threshold, max_count),
+        ("issue", args.issue_threshold, issue_count),
         ("web", args.web_threshold, max_count),
-        ("backlog", args.backlog_threshold, backlog_count),
     ]
     surface_results: list[dict[str, object]] = []
     overall_due = False
@@ -157,7 +169,7 @@ def main() -> int:
 
     for name, threshold, distance in surfaces:
         if (distance >= threshold
-                or (name == "backlog" and (incomplete or events))):
+                or (name == "issue" and (not issue_marker or events))):
             status = "due"
             remaining = 0
             overall_due = True
@@ -189,8 +201,8 @@ def main() -> int:
         surface["name"] for surface in surface_results if surface["status"] == "due"
     ]
 
-    if incomplete and not args.json:
-        print("Backlog checkpoint unavailable in shallow history. Check inventory now.")
+    if not issue_marker and not args.json:
+        print("No combined issue checkpoint in available history. Complete sync issue now.")
     from agent_environment import coordinated_selection, read_review_queue
     from agent_transport import read_connector
     backlog = None
@@ -199,7 +211,7 @@ def main() -> int:
         if report and report["head"] != git_output(repo_root, "rev-parse", "HEAD"):
             raise ValueError("PR observations do not match HEAD")
         review, queue = read_review_queue(repo_root, report)
-        if "backlog" in due_surfaces or args.github_context:
+        if "issue" in due_surfaces or args.github_context:
             backlog = coordinated_selection(repo_root, report)["backlog"]
     except (ValueError, OSError, SystemExit) as exc:
         fail(str(exc), json_mode=args.json, repo_root=repo_root)
@@ -210,15 +222,15 @@ def main() -> int:
         print("pr_queue: " + json.dumps(queue))
         if queue["status"] == "due" or args.github_context:
             print("pr_review: " + json.dumps(review))
-        if "backlog" in due_surfaces or args.github_context:
+        if "issue" in due_surfaces or args.github_context:
             print("backlog: " + json.dumps(backlog))
 
     if args.json:
         payload = {
-            "backlog_events": events,
+            "issue_events": events,
             "backlog": backlog,
-            "backlog_checkpoint": backlog_marker or None,
-            "backlog_history_incomplete": incomplete,
+            "issue_checkpoint": issue_marker or None,
+            "issue_history_incomplete": incomplete,
             "pr_review": review,
             "pr_queue": queue,
             "status": "due" if overall_due else "ok",

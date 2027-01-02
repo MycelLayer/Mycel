@@ -268,6 +268,12 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"# {relative_path}\n", encoding="utf-8")
 
+    def seed_issue_checkpoint(self) -> None:
+        # Simulate a real, ordinary first-parent commit with an audit reference.
+        for path in (self.root / "docs").glob("*/*.md"):
+            path.write_text(path.read_text(encoding="utf-8") + "\nVerified.\n", encoding="utf-8")
+        self.run_git("commit", "-am", "combined audit", "-m", "Sync-Issue: checked\nSync-Audit: #314 comment 123")
+
     def set_checklist_state(self, relative_path: str, item_id: str, state: str, label: str) -> None:
         path = self.root / relative_path
         content = path.read_text(encoding="utf-8")
@@ -958,6 +964,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
+        self.seed_issue_checkpoint()
         for index in range(6):
             self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
         head = self.run_git("rev-parse", "HEAD").stdout.strip()
@@ -975,12 +982,13 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             data = json.loads(result.stdout)
             self.assertEqual(["pr"] if count == 10 else [], data["due_surfaces"])
             self.assertEqual(count, data["pr_queue"]["count"])
-            self.assertEqual(6, data["surfaces"][-1]["commit_count"])
+            self.assertEqual(6, next(r["commit_count"] for r in data["surfaces"] if r["name"] == "issue"))
 
-    def test_backlog_events_do_not_advance_the_commit_clocks(self):
+    def test_issue_events_do_not_advance_the_commit_clocks(self):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
+        self.seed_issue_checkpoint()
         for args, events in [
             (["--claimed-issue", "2"] * 3, []),
             (["--claimed-issue", "1", "--claimed-issue", "2", "--claimed-issue", "3"], ["three-claims"]),
@@ -991,14 +999,48 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                                  cwd=self.root, capture_output=True, text=True)
             data = json.loads(run.stdout)
             self.assertEqual(int(bool(events)), run.returncode)
-            self.assertEqual(events, data["backlog_events"])
-            self.assertEqual(["backlog"] if events else [], data["due_surfaces"])
-            self.assertEqual(0, data["surfaces"][-1]["commit_count"])
+            self.assertEqual(events, data["issue_events"])
+            self.assertEqual(["issue"] if events else [], data["due_surfaces"])
+            self.assertEqual(0, next(r["commit_count"] for r in data["surfaces"] if r["name"] == "issue"))
+
+    def test_issue_clock_requires_combined_checkpoint_and_counts_first_parent(self):
+        self.install_plan_refresh_checker()
+        self.write_plan_refresh_surfaces()
+        self.init_git_repo()
+
+        def check():
+            proc = subprocess.run([sys.executable, "scripts/check-plan-refresh.py", "--json"],
+                                  cwd=self.root, capture_output=True, text=True)
+            data = json.loads(proc.stdout)
+            self.assertEqual(["doc", "issue", "web"], [s["name"] for s in data["surfaces"]])
+            return data, next(s for s in data["surfaces"] if s["name"] == "issue")
+
+        self.run_git("commit", "--allow-empty", "-m", "legacy", "-m", "Sync-Backlog: checked\nSync-Audit: #314 comment 10")
+        self.run_git("commit", "--allow-empty", "-m", "marker alone", "-m", "Sync-Issue: checked")
+        self.run_git("commit", "--allow-empty", "-m", "empty audit", "-m", "Sync-Issue: checked\nSync-Audit: #314 comment 11")
+        data, issue = check()
+        self.assertIsNone(data["issue_checkpoint"])
+        self.assertEqual("due", issue["status"])
+        self.seed_issue_checkpoint()
+        data, issue = check()
+        self.assertIsNotNone(data["issue_checkpoint"])
+        self.assertEqual(("ok", 0, 10), (issue["status"], issue["commit_count"], issue["threshold"]))
+        for index in range(9):
+            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
+        self.assertEqual(("ok", 9), (check()[1]["status"], check()[1]["commit_count"]))
+        # A planning-file update resets doc/web file clocks, not Issue.
+        for path in (self.root / "docs").glob("*/*.md"):
+            path.write_text("New wording\n", encoding="utf-8")
+        self.run_git("commit", "-am", "planning refresh")
+        data, issue = check()
+        self.assertEqual(("due", 10), (issue["status"], issue["commit_count"]))
+        self.assertEqual(["issue"], data["due_surfaces"])
 
     def test_plan_refresh_detects_stale_simplified_chinese_editions(self) -> None:
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
+        self.seed_issue_checkpoint()
         for edition in (self.root / "docs").glob("*/*.md"):
             if not edition.name.endswith(".zh-CN.md"):
                 edition.write_text("Updated\n", encoding="utf-8")
@@ -1024,6 +1066,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
+        self.seed_issue_checkpoint()
         for index in range(30):
             self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
 
@@ -1053,9 +1096,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(
             (
                 "目前 sync cadence：sync doc 已到期（30/30 commits）、"
-                "sync issue 已到期（30/20 commits）、"
-                "sync web 尚未到期（30/50 commits，還有 20 commits）、"
-                "sync backlog 已到期（30/10 commits）"
+                "sync issue 已到期（30/10 commits）、"
+                "sync web 尚未到期（30/50 commits，還有 20 commits）"
             ),
             cadence_item["text"],
         )
@@ -2321,6 +2363,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
+        self.seed_issue_checkpoint()
         self.init_origin_main_remote()
         agent_uid = self.prepare_second_batch(role="coding")
         self.write_mailbox(

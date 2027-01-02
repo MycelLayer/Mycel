@@ -176,6 +176,15 @@ raise SystemExit(1)
         self.assertIn("Reasoning-Effort: medium", body.stdout)
         self.assertIn("Token-Spent: 45K", body.stdout)
 
+    def test_rejects_manual_issue_checkpoint(self) -> None:
+        (self.root / "changed.md").write_text("change\n", encoding="utf-8")
+        proc = self.run_cli("--name", "Agent", "--email", "agent@example.invalid",
+                            "--agent-id", "agt_test1234", "--model-id", "test",
+                            "-m", "change\n\nSync-Issue: checked\nSync-Audit: #314 comment 12",
+                            "changed.md", check=False)
+        self.assertNotEqual(0, proc.returncode)
+        self.assertIn("checkpoint markers require a verified --sync-context", proc.stderr)
+
     def test_rejects_extra_preexisting_staged_paths(self) -> None:
         doc = self.root / "docs.md"
         other = self.root / "other.md"
