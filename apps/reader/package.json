@@ -9,7 +9,8 @@
     "dev": "npm run prepare-data && vite",
     "build": "npm run prepare-data && tsc --noEmit && vite build",
     "smoke": "node smoke.mjs",
-    "test": "node --test \"*.test.mjs\""
+    "test": "node --test \"*.test.mjs\"",
+    "release": "node release.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "fflate": "0.8.4",
     "playwright": "^1.58.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.6"

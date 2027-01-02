@@ -28,3 +28,6 @@ apps/reader/src/wasm/
 Thumbs.db
 *.swp
 *.swo
+
+# Local offline Reader release artifacts
+apps/reader/release/

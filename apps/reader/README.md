@@ -2,6 +2,21 @@
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
+## Build a downloadable offline MVP
+
+The cross-platform release command creates an HTML file, ZIP, manifest and
+checksums from the current clean checkout and validates the actual offline
+HTML in Chromium before writing the artifacts.
+
+```sh
+npm --prefix apps/reader run release
+```
+
+Install the locked dependencies, Rust/WASM toolchain and a Playwright browser
+(or use `CHROMIUM_PATH`) first. See the [Reader release guide](../../docs/reader/READER-RELEASE.en.md)
+for Windows and agent setup, output locations and verification details. This
+does not deploy Pages or publish a GitHub Release.
+
 ## Run from the repository root
 
 Use a full Git clone, [Node 24](../../.nvmrc), npm and [Rust via rustup](../../rust-toolchain.toml). For a shallow clone, run `git fetch --unshallow` first. The build reads historical blobs from the local repository. The static client needs no Git installation.
