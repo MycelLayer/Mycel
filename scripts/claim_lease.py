@@ -21,7 +21,7 @@ def instant(value):
 
 
 def classify(row, now):
-    result = {"number": row["number"], "status": "unknown"}
+    result = {"number": row["number"], "status": "unknown", "assignment_candidate": False}
 
     def finish(status, reason):
         return {**result, "status": status, "reason": reason}
@@ -34,6 +34,10 @@ def classify(row, now):
         return finish("ineligible", "internal claim")
     if row.get("history_checked") is not True or row.get("pr_links_checked") is not True or row.get("scope_checked") is not True:
         return finish("unknown", "incomplete claim, PR or scope evidence")
+    if row.get("released") is True:
+        return finish("ineligible", "claim epoch was released")
+    if row.get("released") is not False:
+        return finish("unknown", "current claim release status is not verified")
     if row.get("external") is not True:
         return finish("unknown", "claimant not verified as outside contributor")
     if any(type(row.get(k)) is not bool for k in ("blocked", "hold", "conflict", "overlap")):
@@ -43,8 +47,6 @@ def classify(row, now):
     prs = row.get("linked_open_prs")
     if not isinstance(prs, list) or any(type(n) is not int or n < 1 for n in prs):
         return finish("unknown", "missing or invalid linked PR observations")
-    if prs:
-        return finish("protected", "linked open PR (including draft)")
     claimant = row.get("claimant")
     ref = row.get("claim_ref")
     assignees = row.get("assignees")
@@ -79,8 +81,19 @@ def classify(row, now):
     result.update(claimant=claimant, claim_ref=ref, claimed_at=row["claimed_at"],
                   last_activity=latest.isoformat(), inactive_seconds=seconds,
                   assigned=bool(assignees))
+    comment_only = row["claim_kind"] == "comment" and not assignees
+    if prs:
+        # A linked open PR always protects the claim from the expiry path.
+        # Assignment needs stronger positive evidence of the claimant's PR ownership.
+        owned = row.get("claimant_owned_open_prs")
+        if (comment_only and isinstance(owned, list)
+                and all(type(n) is int and n > 0 for n in owned)
+                and set(owned) == set(prs)):
+            result["assignment_candidate"] = True
+        return finish("protected", "linked open PR (including draft)")
     if seconds >= LEASE_SECONDS:
         return finish("candidate", "six-hour claim lease expired; recheck before release")
+    result["assignment_candidate"] = comment_only
     return finish("active", "within six-hour claim lease")
 
 
@@ -95,6 +108,7 @@ def report(data):
     outcomes = [classify(row, now) for row in rows]
     return {"as_of": data["as_of"], "lease_seconds": LEASE_SECONDS,
             "candidate_ids": [r["number"] for r in outcomes if r["status"] == "candidate"],
+            "assignment_candidate_ids": [r["number"] for r in outcomes if r["assignment_candidate"]],
             "claims": outcomes}
 
 

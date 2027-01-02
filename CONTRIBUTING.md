@@ -24,7 +24,7 @@ This repository is still in an early spec-first stage. Most changes are expected
 
 ## Claiming a task
 
-Check eligibility, existing claims and PRs (including drafts) before you start. Outside claims on shared or external-only tasks use a [six-hour inactivity lease](docs/CLAIM-LEASE.md): a substantive progress comment renews the lease and a linked open PR protects it. If a claim is released, you may reclaim the issue while it is still free. If you need more time, leave a short update.
+Check eligibility, existing claims and PRs (including drafts) before you start. If you cannot self-assign, leave a clear claim comment. Maintainers add the first verified active eligible commenter to the issue assignees during `sync issue` when possible, preserving the original claim time. An unassigned valid claim is still held. Outside claims on shared or external-only tasks use a [six-hour inactivity lease](docs/CLAIM-LEASE.md): a substantive progress comment renews the lease and a linked open PR protects it. If a claim is released, you may reclaim the issue while it is still free. If you need more time, leave a short update.
 
 ## Change Expectations
 
