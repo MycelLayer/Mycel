@@ -220,6 +220,8 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 ### 5.3 Issue lifecycle
 
+完整 `sync issue` 依[六小時認領期限](CLAIM-LEASE.md)核對外部註解認領與指派：自有效認領或最近實質進度／相關 PR 活動起滿六小時，且沒有開放中（含草稿）相連 PR，才列為候選；經即時重查後解除原認領、保留池標籤及完整歷史，重新確認可認領數。有阻礙、保留或不確定時不解除；唯讀盤點不寫入 GitHub。
+
 同一批次先以主線已落地成果及 PR 核對議題狀態，再盤點三個池的可認領、已認領、受阻、不確定及重疊範圍，並記錄試行統計。同步不自動發新題；若依另外授權進行補充或修正，須重新核對異動後的清單。只有兩部分皆完整時，才依[交接流程](AGENT-ENVIRONMENT.md#sync-tracker-handoff)以 `Mycel-Sync-v1 Issue` 記錄 #314，附 `Issue-Reconciliation: complete`、`Backlog-Audit: complete` 與實際證據，並於下一筆正常非空提交記錄標記。舊 backlog 收據保留為歷史；不完整或過期的盤點不得清除提醒。
 
 執行 `sync issue` 時，依[選題報告](AGENT-ENVIRONMENT.md#issue-selection)分別列出開放及可認領數量。試行目標為外部專屬 8–15、共用 10–20、內部專屬 3–5。新增 3 個不同議題的認領、合併外部 PR 或關閉前置議題時，提前盤點並檢查受影響的計畫。未受阻計畫少於 5 個時提醒維護者。依[補充規則](../AGENTS.md#external-issue-replenishment)處理缺口，唯讀檢查不發布議題。2027-01-08 檢討試行結果。

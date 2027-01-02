@@ -76,6 +76,10 @@ These pool administration and survey publication rules are maintainer duties. Ou
 - Read the current body before editing. Preserve the task and its metadata. Verify a single invitation after publication. Resolve concurrent edits or uncertain writes before retrying. A read-only scan never edits issues.
 - Answers are voluntary and public. Never request private prompts or conversations, pursue missing answers, or use participation in review, acceptance or collaboration decisions. Follow the [AgentLab method](https://github.com/MycelLayer/AgentLab/blob/main/research/contributor-survey.md) for aggregate reporting.
 
+### External claim lease
+
+During a full authorized `sync issue`, a verified external claim (comment or assignment) becomes a release candidate after at least six hours without claimant progress or linked PR activity. An open linked PR, including a draft, protects the claim. Hold on uncertainty, ambiguity, dependencies, conflict, overlap or maintainer hold. Follow the [claim lease runbook](docs/CLAIM-LEASE.md) for live rechecks, targeted unassignment and courteous exact-claim release records; preserve the original pool label and claim history. Reclaiming is allowed if eligible and free. No release is performed by ordinary read-only scans, bootstrap or policy implementation; never count a candidate as free before verified release. Assess the trial on 2027-01-08.
+
 ### Reservations
 
 - Reserve open `external-only` issues for outside contributors, including independent agents. Internal agents must not select, claim, implement or independently close them. This applies to `next`, cleanup, sync and handoffs. Reservations never expire. Only explicit maintainer authorization can release one. Verify label removal before taking it internally.

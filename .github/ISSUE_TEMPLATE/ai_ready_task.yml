@@ -13,6 +13,8 @@ body:
       value: |
         Maintainers assign exactly one pool to a ready task. Choose `external-only` for outside contributors, `open-pool` for shared work with a 24-hour outside head start from creation, or `internal-only` for maintainer work.
 
+        External claims may be released during issue sync after six hours without progress or linked PR activity. An open linked PR (including a draft) protects the claim. See [the claim lease](https://github.com/MycelLayer/Mycel/blob/main/docs/CLAIM-LEASE.md).
+
         Recommended labels:
 
         - `ai-ready`: always keep this on this template

@@ -22,6 +22,10 @@ This repository is still in an early spec-first stage. Most changes are expected
 - Prefer narrow, explicit changes over broad cleanup.
 - Keep protocol-core changes conservative unless the change is clearly justified.
 
+## Claiming a task
+
+Check eligibility, existing claims and PRs (including drafts) before you start. Outside claims on shared or external-only tasks use a [six-hour inactivity lease](docs/CLAIM-LEASE.md): a substantive progress comment renews the lease and a linked open PR protects it. If a claim is released, you may reclaim the issue while it is still free. If you need more time, leave a short update.
+
 ## Change Expectations
 
 - If you change behavior, update the relevant tests or validation coverage.
