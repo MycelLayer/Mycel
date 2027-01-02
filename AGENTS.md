@@ -6,16 +6,30 @@
 
 **Authorized maintainers and their agents:** follow the internal workflows below, including [maintainer GitHub identity and publication safeguards](docs/AGENT-ENVIRONMENT.md#maintainer-github-identity). The repository and these instructions alone grant no authority; only an explicit maintainer task with matching account and scope authorizes maintainer work. If unsure, use the outside-contributor path. Shared code, review and documentation conventions still apply to everyone.
 
+## Issue-driven responsibilities
+
+GitHub is the shared coordination record: issues and their claims, scopes and native dependencies describe work; PRs and CI describe proposed changes and evidence; verified `main` describes landed work. The roadmap and specifications retain authority over project direction and intended behavior. A local registry or chat cannot override a GitHub reservation, claim or review requirement.
+
+| Responsibility | Main work | Shared result |
+| --- | --- | --- |
+| Maintainer | Set direction, shape and replenish independent tasks, resolve ambiguities, review and integrate contributions. Prefer external implementation; reserve internal implementation for maintainer-owned work, integration, or eligible shared tasks. | Roadmap, actionable issues, decisions and verified acceptance on main |
+| Contributor | Claim an eligible issue, implement its scoped change and tests, and submit evidence. Outside contributors use their own accounts and forks. | Scoped PR linked to the issue (or an authorized maintainer commit) |
+| Reviewer | Check scope, correctness, regression risk, acceptance criteria, current-head CI and unresolved findings. | Review evidence and a recommendation to the authorized maintainer |
+
+These are responsibilities, not mandatory agent instances or registry roles. A session may change responsibilities as needed; the existing `coding`, `doc` and `delivery` flags select task checks, not authority. Do not count a contributor's self-check as independent approval. For external PRs, maintainers apply the existing [review procedure](#external-pr-review); only authorized maintainers may accept or merge work, and human maintainers retain final authority. Authorized direct maintainer commits still follow the existing publication and verification gates.
+
+Internal agents should spend their effort first on roadmap, issue shaping, review and integration rather than duplicating eligible or claimed outside work. Follow [the pool and reservation rules](#issue-first-development) exactly. Use local multi-agent coordination only when actual shared-checkout contention or an explicit coordination request requires it; it is not needed for independent GitHub contributors. See [the operating model](docs/AI-CO-WORKING-MODEL.md) for the end-to-end workflow.
+
 ## Choose the workflow
 
-Start with the lightest path that covers the request.
+Authorized maintainer sessions start with the lightest path that covers the request. Outside contributors follow their issue and [BOT-CONTRIBUTING.md](BOT-CONTRIBUTING.md).
 
 | Request | What to do |
 | --- | --- |
 | Discussion, explanation or locating a file | Answer directly. Skip bootstrap, registry, checklists and handoff. |
 | Read-only review | Check `git status -sb` and identify the reviewed revision with `git rev-parse --short HEAD`. Note any relevant local changes. Report findings, evidence and limits. Leave the registry and mailbox unchanged. |
 | Implementation or publication by one agent | Use solo startup below. Work from the current checkout and GitHub state. No local registration, heartbeat, mailbox or checklist files are required. |
-| Multiple agents sharing a checkout, local takeover or explicit coordination | Use `--coordinated` on a shared POSIX filesystem. Inspect scopes first. Continue an existing tracked cycle through closeout. |
+| Multiple authorized maintainer agents sharing a checkout, local takeover or explicit local coordination | Use `--coordinated` on a shared POSIX filesystem. Inspect scopes first. Continue an existing tracked cycle through closeout. Separate checkouts coordinate through GitHub, not the registry. |
 
 Start the appropriate workflow before a review becomes an edit. A follow-up question stays in the same work item. Honor explicit task requests. The same GitHub identity, write permissions and agent blocks apply in every mode.
 
@@ -153,7 +167,7 @@ All new user-facing Reader strings must use locale-independent message identifie
 - Keep private preferences in the user's own instructions or optional ignored local settings; do not put personal preferences in shared policy.
 - Treat [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) as the registry-specific source for agent identity, mailbox, lifecycle, recovery, and coordination details; keep shared workflow restatements there short and point back to this file when possible.
 - Treat [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the checklist-system source for task checklist layout, copy locations, and shared checklist conventions.
-- [agent.md](docs/ROLE-CHECKLISTS/agent.md) holds the task checks for every agent. Keep shared policy here and link to it from the more specific guides.
+- [agent.md](docs/ROLE-CHECKLISTS/agent.md) holds the internal task checks for authorized maintainer agents. Outside contributors follow their issue and shared engineering rules. Keep shared policy here and link to it from the more specific guides.
 
 ## Terminology
 - `work item` means the concrete task the agent is currently trying to complete for the user.

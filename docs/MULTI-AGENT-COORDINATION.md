@@ -1,10 +1,10 @@
 # Multi-Agent Coordination Note
 
-Status: draft
+Status: active coordination guide; local tracking is optional
 
-This note describes how multiple agents should work in parallel in the Mycel repository without colliding on scope, files, push order, or handoff flow.
+GitHub issues, claims, dependencies, PRs (including drafts), CI and main are the shared coordination surfaces for independent contributors. This note describes how to avoid scope and file collisions, including the optional shared-checkout workflow for authorized maintainers.
 
-Use `--coordinated` for the local registry and mailbox steps in a shared POSIX checkout. Agents in separate clones should check branch tips, issues and draft PRs for ownership and progress. Share durable work only through authorized GitHub updates or a private handoff. Follow [the environment guide](AGENT-ENVIRONMENT.md) when starting in a different checkout.
+Default to independent issue-driven work. Outside contributors use their own accounts and forks; no local agent registration, mailboxes or helper scripts are required. Use `--coordinated` only for authorized maintainers sharing a POSIX checkout, local takeover or explicit local coordination. Separate clones check branch tips, live issues and all PRs for ownership and progress; share durable work through authorized GitHub updates or a private handoff. Follow [the environment guide](AGENT-ENVIRONMENT.md) for maintainer work.
 
 Shared agent-process source of truth: [AGENTS.md](../AGENTS.md)
 
@@ -36,19 +36,19 @@ The goal is not to maximize the number of active chats. The goal is to let multi
 
 ## Core Rule
 
-Use one agent per issue, and one active issue per agent.
+Use one active implementation owner per issue and one active implementation issue per contributor session. Maintainer planning and reviewers may address multiple issues or PRs without taking their implementation claims.
 
 If a task cannot stay mostly inside one issue boundary, split the task instead of expanding the agent scope.
 
 ## Agent Roles
 
-All tracked chats use `agent`. Select `coding`, `doc` or `delivery` checks for the current task. An agent may update implementation, tests and documentation together. If documentation work expands into code, check the latest completed CI before editing code and use the corresponding local tests.
+The project has three [responsibilities](AI-CO-WORKING-MODEL.md#4-responsibilities-not-agent-instances): maintainer (direction, task shaping and integration), contributor (scoped implementation and tests), and reviewer (independent acceptance evidence). These need not be separate agent instances and confer no authority. Outside contributors are preferred for implementation; maintainers follow pool eligibility and review rules.
 
-Use `.agent-local/agents.json` to identify owners, compare scopes and avoid overlapping edits. Each issue has one active owner.
+For optional tracked local work, all sessions use `agent`. Select `coding`, `doc` or `delivery` checks for the current task. An agent may update implementation, tests and documentation together. If documentation work expands into code, check the latest completed CI before editing code and use the corresponding local tests. Use `.agent-local/agents.json` only in the shared checkout to detect local owners and overlaps; live GitHub scope and claims take precedence. Each issue has one active implementation owner.
 
 ## Identity Model
 
-The active registry model is now:
+For authorized local tracked work only, the active registry model is:
 
 - `agent_uid`: the stable identity for the chat, never reused
 - `display_id`: the short human-facing id such as `agent-1`, recyclable after stale slot release
@@ -133,7 +133,7 @@ Recommended mapping:
 
 ## Commit and Push Discipline
 
-For this repo, agents push directly to `origin/main`, so push order matters.
+Outside contributors submit scoped PRs from their forks. Only authorized maintainer publication may push directly to `origin/main`; the serial push rules below apply to that path. PR integration is also serialized and subject to [review and publication safeguards](../AGENTS.md#git-workflow).
 
 Rules:
 
@@ -171,7 +171,7 @@ A milestone batch is complete only when all of the following are true:
 3. the related roadmap or checklist items can be closed or narrowed clearly
 4. the named verify commands for the batch have passed
 5. no new CI failure was introduced by the batch
-6. a short handoff exists for the next agent or maintainer
+6. the result and remaining work are recorded on GitHub or in an authorized private handoff; a local mailbox is needed only for relevant shared-checkout continuation
 
 Recommended completion template:
 
@@ -205,7 +205,7 @@ Do not let one agent silently invent behavior that another agent will later have
 
 ## Interrupted Chat Recovery
 
-If a chat stops unexpectedly, use the local registry and mailbox files as the recovery surface instead of relying on the lost chat state.
+If a chat stops unexpectedly, reconstruct from the current issue claim, branch/PR, main and checks. Respect existing ownership; only an authorized maintainer can transfer or release it. For a shared tracked checkout, use the local registry and mailbox as supplemental recovery evidence. The following procedure applies only to that local case.
 
 Recovery sequence:
 
@@ -230,4 +230,4 @@ Do not silently reuse the old `agent_uid` for a new chat after an interruption.
 
 ## Handoff Rule
 
-Completed solo work can close without a note. When work remains, use [AGENT-HANDOFF.md](AGENT-HANDOFF.md) to record the scope, current state, verification and next step. For planning work another agent must pick up, record the changed files and affected surfaces in a separate planning handoff. Resolve absorbed notes by exact scope.
+Completed solo work needs no local mailbox note; record issue closeout evidence where required. When work remains, use the issue or authorized branch/draft PR (or private handoff) for scope, current state, verification and next step. For optional shared-checkout work, use [AGENT-HANDOFF.md](AGENT-HANDOFF.md) for relevant local continuation and planning notes; resolve absorbed notes by exact scope.

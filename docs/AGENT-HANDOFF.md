@@ -22,7 +22,7 @@ Git tracks three [mailbox examples](../.agent-local/mailboxes/) and the separate
 
 ## Modes
 
-Every chat uses the same agent role. Coordinate by UID and scope. For a change that one agent can finish, update the affected code and docs together. Use the mailbox when another session needs context.
+For optional shared-checkout tracking, every tracked chat uses the same `agent` identity regardless of project responsibilities. Coordinate by UID and scope. For a change that one agent can finish, update the affected code and docs together. Use the mailbox when another session needs context.
 
 ## Mailbox Files
 
@@ -79,7 +79,7 @@ python3 scripts/mailbox_handoff.py close agt_source1234 work-continuation \
 
 The default terminal status is `resolved`. Use `--status blocked` or `--status superseded` when that more accurately describes the outcome, and `--note` for a short audit explanation. The command updates exactly one matching open entry and adds `Closed at` and `Closed by` fields. It makes no change if the scope is missing or matches more than one open entry.
 
-If the work is issue-first, the same summary can also be mirrored into the issue comment, but the local mailbox remains the default agent-to-agent transport.
+For issue-first work, the issue or linked PR is the durable cross-checkout handoff; record appropriate evidence there when authorized. The local mailbox is supplemental for tracked peers sharing a checkout, never the only record of cross-checkout ownership or progress.
 
 ## Required Fields
 

@@ -1,12 +1,20 @@
 # Multi-Agent Cheat Sheet
 
-Status: draft
+Status: active maintainer quick reference
 
 Use this as the short maintainer view of [MULTI-AGENT-COORDINATION.md](./MULTI-AGENT-COORDINATION.md).
 
-Start with [Choose the workflow](../AGENTS.md#choose-the-workflow).
-Discussion and standalone read-only reviews skip the tracked cycle.
-For one agent, use [solo startup](AGENT-ENVIRONMENT.md). The steps below cover multiple agents sharing a POSIX checkout.
+## Default: GitHub-first
+
+- Maintainer: define independent ready issues, resolve ambiguity, review and integrate. Prefer outside implementation and respect pool reservations.
+- Contributor: verify an eligible claim, implement the narrow slice, run the named checks and submit a linked PR from your fork (or an authorized internal commit).
+- Reviewer: independently check scope, correctness, current-head evidence and regressions. Only authorized maintainers accept and merge; self-check is not independent approval.
+
+Issues, PRs (including drafts), CI and verified main coordinate work across clones; local tracking does not replace those records. Outside contributors follow [BOT-CONTRIBUTING.md](../BOT-CONTRIBUTING.md), without local maintainer tooling.
+
+## Optional shared-checkout coordination
+
+Start with [Choose the workflow](../AGENTS.md#choose-the-workflow). Discussion and standalone read-only reviews skip the tracked cycle. An authorized solo maintainer uses [solo startup](AGENT-ENVIRONMENT.md). The registry, commands and mailbox steps below apply only to actual shared POSIX coordination or local takeover.
 
 Tracked registry spec: [AGENT-REGISTRY.md](./AGENT-REGISTRY.md)
 
@@ -29,7 +37,7 @@ Local mailbox files:
 
 ## Agent Roles
 
-One `agent` role supports any number of independent chats. Each chat has a stable UID, a reusable display label such as `agent-2`, a private mailbox and a specific scope. The [shared task checklist](ROLE-CHECKLISTS/README.md) follows the selected task.
+The local registry uses one `agent` identity independently of project responsibilities. Each chat has a stable UID, a reusable display label such as `agent-2`, a private mailbox and a specific scope. The [shared task checklist](ROLE-CHECKLISTS/README.md) follows the selected task.
 
 | Work | Task | Before editing |
 | --- | --- | --- |
@@ -73,7 +81,7 @@ A milestone batch is done only when:
 2. acceptance criteria are satisfied
 3. named verify commands passed
 4. latest relevant CI stayed green
-5. a short handoff exists
+5. issue/PR closeout records the evidence and follow-up; local handoff only if needed for shared-checkout work
 
 Use this mini-template:
 

@@ -1,367 +1,88 @@
 # Mycel AI Co-Working Operating Model
 
-Status: draft operating model
+Status: active issue-driven operating model (2027-01-02)
 
-This document describes how Mycel should use human maintainers and AI coding agents together.
+Mycel coordinates independent human and AI contributors through GitHub, not a central team of simulated agent roles. The aim is useful, verifiable progress, not maximum autonomous activity. Independent contributors are the preferred implementation capacity; internal maintainer agents concentrate on direction, task design, review and integration.
 
-It is not a replacement for:
-
-- [AGENTS.md](../AGENTS.md)
-- [BOT-CONTRIBUTING.md](../BOT-CONTRIBUTING.md)
-- [MULTI-AGENT-COORDINATION.md](./MULTI-AGENT-COORDINATION.md)
-- [ROLE-CHECKLISTS/README.md](./ROLE-CHECKLISTS/README.md)
-- [PLANNING-SYNC-PLAN.md](./PLANNING-SYNC-PLAN.md)
-
-Instead, it gives the higher-level model that connects them.
+[AGENTS.md](../AGENTS.md) is the canonical working agreement. This guide explains how its rules fit together. It grants no permissions. The [contributor guide](../BOT-CONTRIBUTING.md), [coordination guide](MULTI-AGENT-COORDINATION.md), and [sync plan](PLANNING-SYNC-PLAN.md) describe their specific procedures.
 
 ## 1. Goal
 
-The goal is not to maximize autonomous activity.
-
-The goal is to let Mycel accept useful AI help while keeping:
-
-- scope narrow
-- protocol behavior conservative
-- planning surfaces aligned
-- local verification deterministic
-- pushes serial and reviewable
+- Narrow scopes and explicit ownership without requiring shared chat context.
+- Conservative, specification-aligned protocol changes and deterministic verification.
+- Small reviewable diffs, serial integration and aligned planning surfaces.
+- A maintained pool of independent tasks useful to outside contributors, whether human or AI.
 
 ## 2. Core Principle
 
-Mycel works best when humans define direction and acceptance boundaries, while agents execute narrow, verifiable slices inside those boundaries.
+External-first development is paired with maintainer-first responsibility. Maintainers own direction, acceptance and integration; contributors choose and implement bounded tasks. The project does not require contributors to expose their prompts, runtime, model, or private coordination system. A claim, scoped PR and evidence are sufficient public coordination.
 
-In practice:
-
-- humans define milestone order and roadmap meaning
-- issues turn open gaps into executable slices
-- agents implement one narrow slice at a time
-- local verification and CI act as gates
-- humans keep final authority over ambiguity, planning state, and merge judgment
+GitHub is the durable work coordination record. Roadmaps and specifications remain the sources of intended project direction and behavior. CI, reviewed commits and tests establish what actually landed; a closed issue or green check alone does not establish milestone completion.
 
 ## 3. Operating Layers
 
-### 3.1 Planning Layer
+| Surface | Purpose |
+| --- | --- |
+| [Roadmap](project/ROADMAP.md), [implementation checklist](development/IMPLEMENTATION-CHECKLIST.en.md), specifications | Define intended outcomes and boundaries |
+| GitHub issues, labels, comments, assignees, native dependencies | Define available work, ownership, scope, blockers, and acceptance criteria |
+| Forks, branches and PRs (including drafts) | Make work and overlap visible across independent checkouts |
+| Reproducible checks, CI and review | Establish evidence, regressions, and readiness to integrate |
+| Verified `main`, issue closeout, [progress](PROGRESS.md), Pages | Record accepted changes and derive public planning summaries |
 
-This layer decides:
+The optional local registry, private mailboxes and checklist copies only coordinate authorized maintainers sharing a POSIX checkout. They are not project-wide task databases, cannot reserve a GitHub issue, and are not required for external contributors. Separate environments recover work from GitHub or authorized private handoffs.
 
-- what milestone is active
-- what the current lane excludes on purpose
-- which checklist gaps matter now
+## 4. Responsibilities, not agent instances
 
-Primary surfaces:
+| Responsibility | Focus | Public output |
+| --- | --- | --- |
+| Maintainer | Roadmap, architecture, task shaping, ambiguity resolution, pool management and integration | Ready issues, decisions, verified acceptance and updated planning surfaces |
+| Contributor | Claim one eligible issue, implement the scoped slice, test and document it | Issue-linked PR with evidence; authorized internal commits follow maintainer publication rules |
+| Reviewer | Independently assess scope, semantics, regressions, acceptance checks and current-head CI | Review findings and acceptance recommendation |
 
-- [ROADMAP.md](project/ROADMAP.md)
-- [ROADMAP.zh-TW.md](project/ROADMAP.zh-TW.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
-- [IMPLEMENTATION-CHECKLIST.zh-TW.md](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
+Human maintainers retain final authority over milestone meaning, spec ambiguity and integration. A maintainer agent may review or merge only within authorized scope. A contributor may self-review but this is not independent approval. Reviewer is a responsibility, not a grant of GitHub review or merge permissions. The same session can perform more than one responsibility where authorized; do not require a separate chat for each step. Existing `agent` UIDs and `--task coding|doc|delivery` remain local identity and task-check concepts, not project roles.
 
-Humans should lead this layer.
+### Maintainer effort allocation
 
-Agents may help summarize, reshape, or sync it, but should not silently redefine milestone meaning.
-
-### 3.2 Task Intake Layer
-
-This layer converts planning gaps into executable work.
-
-Primary surfaces:
-
-- GitHub Issues
-- [`.github/ISSUE_TEMPLATE/ai_ready_task.yml`](../.github/ISSUE_TEMPLATE/ai_ready_task.yml)
-- [docs/LABELS.md](./LABELS.md)
-
-The preferred issue shape is:
-
-- one problem
-- one narrow scope
-- one or two primary files
-- one short verification set
-- explicit non-goals
-
-This is the main handoff surface between humans and agents.
-
-### 3.3 Execution Layer
-
-This layer performs implementation work.
-
-Primary surfaces:
-
-- local chats or agent sessions
-- isolated worktrees where useful
-- direct code and test edits
-- the shared task checklist in [`docs/ROLE-CHECKLISTS/`](./ROLE-CHECKLISTS/README.md) plus per-agent copies under `.agent-local/agents/<agent_uid>/checklists/`
-
-Execution should follow:
-
-- one agent per issue
-- one active issue per agent
-- one narrow scope per batch
-
-### 3.3.1 Long-Chat Context Risk
-
-Long-running agent chats can accumulate enough context that the host may compact earlier turns into a shorter summary. In some chat surfaces this appears as `Automatically compacting context`.
-
-Mycel should treat that event as a risk signal, not as a harmless UI detail. After compaction, the agent may retain the main direction while losing lower-level constraints, file targets, acceptance boundaries, or earlier wording decisions.
-
-For long-running work, the execution layer should prefer these mitigations:
-
-- keep scope narrow enough that a chat does not need to carry too many parallel decisions
-- ask the agent for a short checkpoint summary after each major step
-- if context may have been compacted, restate the goal, constraints, decisions, touched files, and next step before continuing
-- if any requirement is no longer certain after compaction, the agent should say so explicitly and ask for clarification instead of guessing
-
-### 3.4 Verification Layer
-
-This layer decides whether a task is actually complete.
-
-Primary surfaces:
-
-- local test commands
-- fixture-backed validation
-- simulator smoke checks
-- CI workflows
-
-The important rule is that an agent should not declare a task complete just because code changed. It should be complete because the named acceptance criteria and verification commands are satisfied.
-
-### 3.5 Public Summary Layer
-
-This layer compresses project state for readers and contributors.
-
-Primary surfaces:
-
-- [docs/PROGRESS.md](./PROGRESS.md)
-- [pages/progress.html](../pages/progress.html)
-- README contributor guidance and landing-page contributor-entry issue links
-
-This layer is derived. It must not invent new project state.
-
-## 4. Recommended Agent Roles
-
-Use one `agent` identity per chat. The following examples describe ways to divide work by scope and files. A single agent can cover several areas. Select task checks with `--task coding`, `--task doc` or `--task delivery` under [AGENTS.md](../AGENTS.md).
-
-### 4.1 Planning and Docs
-
-Best for:
-
-- roadmap/checklist sync
-- README and public copy
-- issue shaping
-- terminology cleanup
-- Pages progress summaries
-
-Typical files:
-
-- `README*`
-- `docs/project/ROADMAP*`
-- `docs/development/IMPLEMENTATION-CHECKLIST*`
-- `docs/`
-
-Avoid:
-
-- protocol semantics changes hidden inside wording edits
-
-### 4.2 Parser and Strictness
-
-Best for:
-
-- typed parsing
-- field-shape validation
-- logical-ID and derived-ID strictness
-
-Typical files:
-
-- `crates/mycel-core/src/protocol.rs`
-- direct parser tests
-
-Avoid:
-
-- replay or store behavior unless the issue explicitly requires it
-
-### 4.3 Verification and Replay
-
-Best for:
-
-- canonicalization
-- verification rules
-- replay invariants
-- `state_hash`-adjacent closure
-
-Typical files:
-
-- `crates/mycel-core/src/verify.rs`
-- `crates/mycel-core/src/replay.rs`
-
-Avoid:
-
-- broad CLI changes unless needed for verification surfaces
-
-### 4.4 Fixture and Simulator
-
-Best for:
-
-- negative cases
-- deterministic regression inputs
-- simulator validation/report coverage
-
-Typical files:
-
-- `fixtures/`
-- `sim/`
-- `apps/mycel-cli/tests/`
-
-Avoid:
-
-- widening protocol behavior without a matched core issue
-
-### 4.5 Public Host and Contributor-Flow
-
-Best for:
-
-- landing pages
-- support pages
-- contributor entry points
-- bot-friendly workflow surfaces
-
-Typical files:
-
-- `pages/index.html`
-- `pages/support.html`
-- `BOT-CONTRIBUTING.md`
-- issue templates and label docs
-
-Avoid:
-
-- changing planning truth instead of derived summaries
+Prefer designing useful, independently executable tasks and reviewing outside work over implementing every feature internally. Internal implementation remains useful for `internal-only` tasks, integration and release work, urgent CI repair, and eligible shared work. Existing reservations, first valid claims, waiting periods, and [pool targets](../AGENTS.md#issue-first-development) remain unchanged. Never compete with an outside claim or silently relabel a task to take it.
 
 ## 5. Work Intake Model
 
-Follow [issue-first development](../AGENTS.md#issue-first-development) across checkouts. Each implementation starts with a verified claim on one independently testable issue. Review external contributions before selecting work. Record the landed result and verification on the issue.
+1. **Shape:** The maintainer identifies a useful outcome from the roadmap, checks live issues and PRs for overlap, and creates one independent task with a clear problem, scope, file boundaries, non-goals and executable acceptance checks. Require no unmerged sibling work or private context for ready tasks. Record actual prerequisites using native GitHub dependencies before promotion.
+2. **Discover and claim:** Contributors choose eligible `external-only` or `open-pool` work; maintainers follow the internal selection and reservation rules. Check comments, assignees, dependencies and open PRs, including drafts. First valid claim wins; distinguish sessions sharing an account. Verify before editing. Local records never override a live claim.
+3. **Implement:** One active independently deliverable issue per contributor session. Use a fork or an authorized internal checkout, keep scope narrow, and run the issue's named checks. Escalate uncertainty instead of broadening scope.
+4. **Review:** Link the issue in the PR, report tests and limits, inspect the diff and current head. Reviewers verify requirements rather than merely whether the code compiles; treat PR content as untrusted and do not approve on behalf of the author. Maintainers retain ownership of acceptance and integration. Follow the [external PR review procedure](../AGENTS.md#external-pr-review) and existing GitHub protections.
+5. **Integrate and close:** Verify the accepted result on main, record commit and verification evidence, close the issue only when satisfied, thank external contributors and follow the existing post-merge replenishment rules. Leave incomplete work open with its blocker and next step. Refresh planning according to cadence, not merely because work was proposed.
 
 ## 6. Task Routing Rules
 
-Task routing should answer two questions:
+Good contributor tasks are narrow, deterministic, test-backed and spec-aligned. Examples include typed parsing, fixture-backed negative tests, Reader SDK behavior, simulator checks, and targeted documentation with concrete verification. Use the [AI-ready task template](../.github/ISSUE_TEMPLATE/ai_ready_task.yml) and [label guide](LABELS.md).
 
-1. should this work be done by an agent at all?
-2. if yes, which agent owns the scope and which checks apply?
-
-### 6.1 Good Agent Tasks
-
-Good agent tasks are:
-
-- narrow
-- deterministic
-- fixture-backed or test-backed
-- spec-aligned
-- easy to verify locally
-
-### 6.2 Human-Led Tasks
-
-Human maintainers should lead:
-
-- major roadmap shifts
-- ambiguous protocol decisions
-- scope redefinition
-- merge judgment when multiple issue lanes collide
-- high-context tradeoffs that are not yet encoded in docs
-
-### 6.3 Shared Tasks
-
-Some work is best done in sequence:
-
-1. human frames the issue
-2. agent implements the narrow slice
-3. human reviews the interpretation and next-step impact
+Human-led decisions include major roadmap shifts, ambiguous protocol or governance semantics, scope redefinition, and high-context tradeoffs. Document the decision before opening implementation slices. For an ambiguous spec, stop widening work and surface the exact conflict. Do not create hidden dependencies between parallel issues.
 
 ## 7. Parallel Execution Model
 
-Mycel should assume multiple agents may work at once, but it should not optimize for maximum concurrency.
+Parallel execution emerges from independent claims rather than a fixed team of coding, documentation and delivery agents. Prefer separate primary files or truly independent semantic boundaries. An issue may include its own code, tests and docs. Inspect overlapping files even if a task is not assigned. When scopes collide, split, defer or coordinate explicitly with the owner. See [MULTI-AGENT-COORDINATION.md](MULTI-AGENT-COORDINATION.md) for the optional local fallback and cross-checkout rules.
 
-The preferred model is:
-
-- one chat
-- one issue
-- one main file group
-- one verification set
-
-Parallel work is good when file boundaries are distinct.
-
-Parallel work is bad when two agents both want the same primary file or the same semantic boundary.
-
-Use [MULTI-AGENT-COORDINATION.md](./MULTI-AGENT-COORDINATION.md) for the detailed rules.
+Long-running chats may lose detail during context compaction. Reconstruct work from the issue, current main, branch, PR and checks; restate scope, decisions and next step. If a requirement is uncertain, ask rather than guess. No shared private chat history should be necessary for an independent task.
 
 ## 8. Verification Gates
 
-Mycel should keep verification short, local, and explicit.
-
-The ideal task ends with:
-
-- one or two local commands
-- fixture-backed proof where relevant
-- no unrelated file churn
-
-Verification should prefer:
-
-- shared core tests before CLI-only confidence
-- deterministic simulator checks where relevant
-- acceptance criteria written in the issue before implementation starts
+Acceptance criteria and named commands should exist before implementation. Prefer focused core and fixture-backed checks where relevant, deterministic simulator checks, and meaningful end-to-end tests for user-facing behavior. Review the exact diff and current-head evidence; check for unresolved findings and regressions. A green CI run is evidence, not a replacement for review. Respect the same verification and identity safeguards for authorized direct commits. Never weaken verification to increase throughput.
 
 ## 9. Planning Sync Model
 
-Planning sync is part of the operating model, not a side task.
-
-Mycel now has four planning-facing surfaces that must not drift apart:
-
-- roadmap and checklist authority
-- GitHub Issues
-- public progress summaries
-- public contributor-entry guidance and curated landing-page issue links
-
-The authoritative sync entry point is:
-
-- [PLANNING-SYNC-PLAN.md](./PLANNING-SYNC-PLAN.md)
-
-Use `scripts/check-plan-refresh.py` to decide whether a planning-surface refresh is due.
+Keep roadmap and checklist authority, GitHub issues, progress summaries and contributor-entry guidance aligned with landed changes. Use [PLANNING-SYNC-PLAN.md](PLANNING-SYNC-PLAN.md) and the existing cadence checker and maintainer tracker. External contributors do not manage sync markers. This operating model does not change sync triggers, pool targets, or automation.
 
 ## 10. Human Review and Control
 
-Humans should remain the final control layer for:
+Human maintainers retain final authority over project direction, spec interpretation, milestone completion and merge judgment. Review is a distinct responsibility even when performed in the same maintainer session as planning or integration. No role label, successful test, local UID or issue comment grants elevated access.
 
-- protocol ambiguity
-- planning truth
-- acceptance of milestone meaning
-- whether a narrow task actually closed the intended gap
+## 11. Next Maturity Steps
 
-Agent output should be treated as structured implementation work, not as self-authenticating project truth.
+- Improve issue design and independent acceptance checks, not the number of internal agents.
+- Observe claim rates, completion, review delays, defects and rework by pool and task type under the existing cadence trial; do not infer contributor autonomy or model from GitHub activity alone.
+- Keep local coordination available for exceptional shared-checkout workloads without making it a dependency for ordinary issue-driven collaboration.
 
-## 11. Where Mycel Is Now
+## 12. Short Version
 
-Today, Mycel is closest to this stage:
-
-- multiple local chats may work in parallel
-- internal implementation starts with an independent issue and a verified claim
-- planning, Pages, and contributor entry points are now partially synchronized
-- agent specialization is explicit and social, not built into a single orchestration system
-
-That is already useful.
-
-It is enough to support real multi-agent progress without pretending the repo has a full autonomous orchestration layer.
-
-## 12. Next Maturity Steps
-
-The next useful maturity steps are:
-
-1. keep the `ai-ready` issue pool current
-2. keep planning sync cheap and regular
-3. make file and issue ownership more explicit in issue claims and handoffs
-4. tighten the distinction between human-only decisions and agent-friendly execution
-5. later, if needed, add more formal issue-to-agent delegation on top of the current model
-
-## 13. Short Version
-
-Mycel's AI co-working model is:
-
-- humans define direction
-- issues encode narrow executable work
-- agents implement one scoped slice at a time
-- verification gates prove completion
-- planning sync prevents drift
-- humans keep final authority over ambiguity and project truth
+Maintainers design and integrate work. Contributors implement independent issues. Reviewers verify evidence. GitHub coordinates the handoffs; main records what was accepted. Internal coordination is optional, and project authority stays with human maintainers.

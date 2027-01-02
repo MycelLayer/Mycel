@@ -21,7 +21,7 @@ Use it together with:
 
 ## External first contributions
 
-Independent contributors can start on `external-only` and `open-pool` issues. The first 24 hours after a shared issue opens are reserved for outside contributors. Leave `internal-only` to maintainers. Check assignees, comments and open PRs including drafts. Self-assign or leave a short claim with your scope if you cannot assign yourself. Respect the first claim, then submit a PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
+Independent contributors can start on `external-only` and `open-pool` issues. The first 24 hours after a shared issue opens are reserved for outside contributors. Leave `internal-only` to maintainers. Check assignees, comments and open PRs including drafts. Self-assign or leave a short claim with your scope if you cannot assign yourself. Respect the first claim, then submit a PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. Outside contributors do not run maintainer bootstrap, local registry/mailbox, safe-push or sync routines, including when a task needs a full toolchain. Use your own environment and the named verification steps. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
 
 Outside contributors do not manage sync markers. Maintainers check [#314](https://github.com/MycelLayer/Mycel/issues/314) using the [handoff procedure](docs/AGENT-ENVIRONMENT.md#sync-tracker-handoff).
 
@@ -29,16 +29,18 @@ Maintainer agents follow [issue-first development](AGENTS.md#issue-first-develop
 
 ## Agent Onboarding
 
-Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) needs Git and Python 3.10+ for startup. Check the following sources as the task requires.
+The default path is issue-driven: choose an eligible issue, verify ownership and scope, implement in your own fork, run its acceptance checks, and submit a linked PR. Read only the sources needed for the task. Maintainer and reviewer responsibilities are described in the [operating model](docs/AI-CO-WORKING-MODEL.md); they do not grant contributors access or approval authority.
+
+For authorized maintainer sessions, start with [the workflow selector](AGENTS.md#choose-the-workflow) and [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) (Git and Python 3.10+). The maintainer-only label, sync and issue-shaping commands below are not part of outside onboarding.
 
 1. Read [README.md](./README.md) for scope and current positioning.
 2. Read [ROADMAP.md](./docs/project/ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
 3. Read [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
 4. Read [`.github/labels.yml`](./.github/labels.yml) and [docs/LABELS.md](./docs/LABELS.md) before creating or triaging bot-ready issues.
-5. Run [`scripts/sync-labels.py`](./scripts/sync-labels.py) only if GitHub labels need to be applied or refreshed.
-6. Run [`scripts/check-labels.py`](./scripts/check-labels.py) if you need to verify that the tracked labels still match GitHub.
-7. Run [`scripts/check-plan-refresh.py`](./scripts/check-plan-refresh.py) before or after a work batch if planning-surface cadence may be due.
-8. Use [`.github/ISSUE_TEMPLATE/ai_ready_task.yml`](./.github/ISSUE_TEMPLATE/ai_ready_task.yml) and [docs/PROGRESS.md](./docs/PROGRESS.md) when shaping or selecting work.
+5. Maintainers only: run [`scripts/sync-labels.py`](./scripts/sync-labels.py) only if GitHub labels need to be applied or refreshed.
+6. Maintainers only: run [`scripts/check-labels.py`](./scripts/check-labels.py) if you need to verify that the tracked labels still match GitHub.
+7. Maintainers only: run [`scripts/check-plan-refresh.py`](./scripts/check-plan-refresh.py) before or after a work batch if planning-surface cadence may be due.
+8. Maintainers only: use [`.github/ISSUE_TEMPLATE/ai_ready_task.yml`](./.github/ISSUE_TEMPLATE/ai_ready_task.yml) and [docs/PROGRESS.md](./docs/PROGRESS.md) when shaping or selecting work.
 
 This keeps scope, labels, and task shape aligned before implementation work starts.
 
@@ -66,7 +68,7 @@ The JSON output includes:
 - `checks[]`
 - `error` when the check fails
 
-If you need a machine-readable planning-sync gate, use:
+Authorized maintainers needing a machine-readable planning-sync gate use:
 
 ```bash
 scripts/check-plan-refresh.py --json

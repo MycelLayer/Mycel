@@ -2,7 +2,7 @@
 
 Status: active local-registry protocol for multi-agent coordination
 
-Use this protocol for `--coordinated` work in a shared POSIX checkout. [Solo startup](AGENT-ENVIRONMENT.md) reads an existing registry to detect active peers and creates no registry files. A different clone will need published GitHub context or a private handoff.
+Use this optional protocol only for authorized maintainer `--coordinated` work in a shared POSIX checkout. GitHub issues and PRs, not registry records, coordinate independent contributors and define cross-checkout ownership. [Solo startup](AGENT-ENVIRONMENT.md) reads an existing registry to detect active peers and creates no registry files. A different clone will need published GitHub context or a private handoff.
 
 The local registry lives in `.agent-local/agents.json`.
 
@@ -29,7 +29,7 @@ Transition note:
 
 ## Role Model
 
-Each tracked chat owns one `agent` identity. Multiple chats can choose the same task. Coordinate by scope, issue and file ownership. See [AGENTS.md](../AGENTS.md) for when to start tracking and the [agent checklist](ROLE-CHECKLISTS/README.md) for the checks selected by each task.
+Each tracked chat owns one `agent` identity; it is not a contributor, maintainer or reviewer permission or responsibility assignment. Multiple chats can choose the same task. Coordinate by scope, issue and file ownership. See [AGENTS.md](../AGENTS.md) for when to start tracking and the [agent checklist](ROLE-CHECKLISTS/README.md) for the checks selected by each task.
 
 ```sh
 python3 scripts/agent_bootstrap.py --coordinated --model-id <model_id> --task doc --scope "planning sync"

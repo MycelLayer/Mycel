@@ -1,6 +1,8 @@
 # Agent checklist
 
-In [solo mode](../AGENT-ENVIRONMENT.md), use the task checks below without local copies. [AGENTS.md](../../AGENTS.md) defines the coordinated workflow. [agent.md](agent.md) is the single task checklist. Multiple agents can use it concurrently. Each chat owns its own UID and selects checks with `--task`.
+These checks are internal maintainer task checks, not project responsibility assignments. Outside contributors follow their issue and shared engineering rules without maintainer bootstrap or local checklist copies.
+
+In authorized [solo mode](../AGENT-ENVIRONMENT.md), use the task checks below without local copies. [AGENTS.md](../../AGENTS.md) defines the coordinated workflow. [agent.md](agent.md) is the single task checklist. Multiple agents can use it concurrently. Each chat owns its own UID and selects checks with `--task`.
 
 | Task | Checks |
 | --- | --- |
